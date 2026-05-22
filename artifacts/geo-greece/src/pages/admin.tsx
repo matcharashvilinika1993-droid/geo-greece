@@ -14,7 +14,7 @@ export default function Admin() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === "admin2024") {
+    if (password === "123456") {
       setIsAuthenticated(true);
       localStorage.setItem("adminAuth", "true");
     } else {
