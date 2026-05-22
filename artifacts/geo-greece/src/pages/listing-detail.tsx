@@ -2,12 +2,14 @@ import { useRoute } from "wouter";
 import { useLanguage } from "@/lib/language-context";
 import { useGetListing } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { MapPin, MessageSquare, Phone, ShieldCheck, Heart, Share2 } from "lucide-react";
+import { MapPin, MessageSquare, Phone, ShieldCheck, Heart, Share2, ShoppingCart } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useLocation } from "wouter";
 
 export default function ListingDetail() {
   const { t } = useLanguage();
   const [, params] = useRoute("/listings/:id");
+  const [, setLocation] = useLocation();
   const id = params?.id ? parseInt(params.id, 10) : 0;
   
   const { data: listing, isLoading } = useGetListing(id, {
@@ -91,6 +93,14 @@ export default function ListingDetail() {
             </div>
 
             <div className="space-y-3">
+              <Button 
+                onClick={() => setLocation(`/checkout/${id}`)}
+                className="w-full bg-[#d4a843] text-black hover:bg-[#c29633] font-bold" 
+                size="lg"
+              >
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                {t("Αγορά τώρα", "ყიდვა ახლავე")}
+              </Button>
               <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90" size="lg">
                 <Phone className="w-4 h-4 mr-2" />
                 {t("Εμφάνιση Τηλεφώνου", "ტელეფონის ჩვენება")}

@@ -132,6 +132,29 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Personal Shopper Promo */}
+        <section className="bg-card border border-primary/30 rounded-2xl p-8 md:p-12 overflow-hidden relative shadow-[0_0_30px_rgba(212,168,67,0.1)]">
+          <div className="absolute top-0 right-0 p-8 opacity-20 pointer-events-none w-64 h-64 bg-primary/20 rounded-full blur-3xl"></div>
+          <div className="relative z-10 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 text-primary mb-6 text-sm font-medium border border-primary/30">
+              <ShoppingBag className="w-4 h-4" />
+              {t("Νέα Υπηρεσία", "ახალი სერვისი")}
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              {t("Personal Shopper", "პირადი მყიდველი")}
+            </h2>
+            <p className="text-muted-foreground mb-8 text-lg">
+              {t("Αγοράστε από επίσημα καταστήματα (Nike, Apple, Zara κλπ) στην Ελλάδα. Εμείς ψωνίζουμε για εσάς και σας τα στέλνουμε με ασφάλεια.", 
+                 "შეუკვეთეთ ოფიციალური ბრენდის მაღაზიებიდან საბერძნეთში. ჩვენ ვყიდულობთ და გიგზავნით უსაფრთხოდ.")}
+            </p>
+            <Link href="/shopper">
+              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-lg px-8 h-14 shadow-[0_0_20px_rgba(212,168,67,0.4)]">
+                {t("Ξεκινήστε τώρα", "დაიწყეთ ახლა")}
+              </Button>
+            </Link>
+          </div>
+        </section>
+
         {/* Categories Grid */}
         <section>
           <h2 className="text-2xl font-bold mb-8">{t("Κατηγορίες", "კატეგორიები")}</h2>

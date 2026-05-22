@@ -134,6 +134,7 @@ export interface User {
   /** @nullable */
   city?: string | null;
   isVerified?: boolean;
+  isBanned?: boolean;
   isOnline?: boolean;
   rating?: number;
   reviewsCount?: number;
@@ -178,6 +179,8 @@ export interface UserUpdate {
   bio?: string;
   city?: string;
   isOnline?: boolean;
+  isVerified?: boolean;
+  isBanned?: boolean;
   membershipType?: UserUpdateMembershipType;
 }
 
@@ -255,6 +258,195 @@ export interface CategoryCount {
   count: number;
 }
 
+export interface Banner {
+  id: number;
+  imageUrl: string;
+  targetLink: string;
+  /** @nullable */
+  title?: string | null;
+  placementZone: string;
+  isActive: boolean;
+  /** @nullable */
+  expiresAt?: string | null;
+  createdAt: string;
+}
+
+export interface BannerInput {
+  imageUrl: string;
+  targetLink: string;
+  title?: string;
+  placementZone: string;
+  isActive?: boolean;
+  expiresAt?: string;
+}
+
+export interface BannerUpdate {
+  imageUrl?: string;
+  targetLink?: string;
+  title?: string;
+  placementZone?: string;
+  isActive?: boolean;
+  expiresAt?: string;
+}
+
+export type OrderPaymentMethod = typeof OrderPaymentMethod[keyof typeof OrderPaymentMethod];
+
+
+export const OrderPaymentMethod = {
+  cash: 'cash',
+  card: 'card',
+  escrow: 'escrow',
+} as const;
+
+export type OrderEscrowStatus = typeof OrderEscrowStatus[keyof typeof OrderEscrowStatus];
+
+
+export const OrderEscrowStatus = {
+  none: 'none',
+  funds_held: 'funds_held',
+  item_shipped: 'item_shipped',
+  funds_released: 'funds_released',
+  disputed: 'disputed',
+} as const;
+
+export interface Order {
+  id: number;
+  listingId: number;
+  buyerId: number;
+  sellerId: number;
+  totalAmount: number;
+  currency?: string;
+  paymentMethod: OrderPaymentMethod;
+  escrowStatus: OrderEscrowStatus;
+  /** @nullable */
+  listingTitle?: string | null;
+  /** @nullable */
+  listingImage?: string | null;
+  /** @nullable */
+  buyerName?: string | null;
+  /** @nullable */
+  sellerName?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export type OrderInputPaymentMethod = typeof OrderInputPaymentMethod[keyof typeof OrderInputPaymentMethod];
+
+
+export const OrderInputPaymentMethod = {
+  cash: 'cash',
+  card: 'card',
+  escrow: 'escrow',
+} as const;
+
+export interface OrderInput {
+  listingId: number;
+  buyerId: number;
+  sellerId: number;
+  totalAmount: number;
+  currency?: string;
+  paymentMethod: OrderInputPaymentMethod;
+  listingTitle?: string;
+  listingImage?: string;
+  buyerName?: string;
+  sellerName?: string;
+  notes?: string;
+}
+
+export type OrderUpdateEscrowStatus = typeof OrderUpdateEscrowStatus[keyof typeof OrderUpdateEscrowStatus];
+
+
+export const OrderUpdateEscrowStatus = {
+  none: 'none',
+  funds_held: 'funds_held',
+  item_shipped: 'item_shipped',
+  funds_released: 'funds_released',
+  disputed: 'disputed',
+} as const;
+
+export interface OrderUpdate {
+  escrowStatus?: OrderUpdateEscrowStatus;
+  notes?: string;
+}
+
+export type ShopperOrderStatus = typeof ShopperOrderStatus[keyof typeof ShopperOrderStatus];
+
+
+export const ShopperOrderStatus = {
+  requested: 'requested',
+  found_in_store: 'found_in_store',
+  paid: 'paid',
+  shipped: 'shipped',
+  completed: 'completed',
+} as const;
+
+export interface ShopperOrder {
+  id: number;
+  userId: number;
+  /** @nullable */
+  userName?: string | null;
+  /** @nullable */
+  userAvatar?: string | null;
+  brandName: string;
+  itemDescription: string;
+  /** @nullable */
+  size?: string | null;
+  budget: number;
+  currency?: string;
+  confirmationPhotos?: string[];
+  status: ShopperOrderStatus;
+  /** @nullable */
+  shippingAddress?: string | null;
+  /** @nullable */
+  trackingNumber?: string | null;
+  /** @nullable */
+  agentNotes?: string | null;
+  createdAt: string;
+}
+
+export interface ShopperOrderInput {
+  userId: number;
+  userName?: string;
+  brandName: string;
+  itemDescription: string;
+  size?: string;
+  budget: number;
+  currency?: string;
+  shippingAddress?: string;
+}
+
+export type ShopperOrderUpdateStatus = typeof ShopperOrderUpdateStatus[keyof typeof ShopperOrderUpdateStatus];
+
+
+export const ShopperOrderUpdateStatus = {
+  requested: 'requested',
+  found_in_store: 'found_in_store',
+  paid: 'paid',
+  shipped: 'shipped',
+  completed: 'completed',
+} as const;
+
+export interface ShopperOrderUpdate {
+  status?: ShopperOrderUpdateStatus;
+  confirmationPhotos?: string[];
+  trackingNumber?: string;
+  agentNotes?: string;
+  shippingAddress?: string;
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  totalListings: number;
+  totalOrders: number;
+  escrowHeld: number;
+  totalRevenue: number;
+  pendingShopperOrders: number;
+  activeBanners: number;
+  newUsersToday?: number;
+  newListingsToday?: number;
+}
+
 export type GetListingsParams = {
 category?: string;
 subcategory?: string;
@@ -286,5 +478,32 @@ conversationId: number;
 
 export type GetConversationsParams = {
 userId: number;
+};
+
+export type GetBannersParams = {
+zone?: string;
+};
+
+export type GetOrdersParams = {
+buyerId?: number;
+sellerId?: number;
+escrowStatus?: string;
+};
+
+export type GetShopperOrdersParams = {
+userId?: number;
+status?: string;
+};
+
+export type GetAdminUsersParams = {
+search?: string;
+limit?: number;
+offset?: number;
+};
+
+export type GetAdminListingsParams = {
+search?: string;
+limit?: number;
+offset?: number;
 };
 

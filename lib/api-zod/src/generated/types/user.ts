@@ -19,6 +19,7 @@ export interface User {
   /** @nullable */
   city?: string | null;
   isVerified?: boolean;
+  isBanned?: boolean;
   isOnline?: boolean;
   rating?: number;
   reviewsCount?: number;

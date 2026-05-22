@@ -1,0 +1,170 @@
+import { Router, type IRouter } from "express";
+import { eq, count, desc, ilike, sql } from "drizzle-orm";
+import { db, usersTable, listingsTable, ordersTable, shopperOrdersTable, bannersTable } from "@workspace/db";
+import {
+  GetAdminStatsResponse,
+  GetAdminUsersResponse,
+  AdminVerifyUserParams,
+  GetUserResponse,
+  AdminBanUserParams,
+  GetAdminListingsResponse,
+  GetAdminOrdersResponse,
+  AdminReleaseEscrowParams,
+  AdminReleaseEscrowResponse,
+  GetAdminShopperOrdersResponse,
+} from "@workspace/api-zod";
+import { serializeDates } from "../lib/serialize";
+
+const router: IRouter = Router();
+
+router.get("/admin/stats", async (_req, res): Promise<void> => {
+  const [totalUsersRow] = await db.select({ count: count() }).from(usersTable);
+  const [totalListingsRow] = await db.select({ count: count() }).from(listingsTable);
+  const [totalOrdersRow] = await db.select({ count: count() }).from(ordersTable);
+  const [activeBannersRow] = await db.select({ count: count() }).from(bannersTable).where(eq(bannersTable.isActive, true));
+  const [pendingShopperRow] = await db
+    .select({ count: count() })
+    .from(shopperOrdersTable)
+    .where(eq(shopperOrdersTable.status, "requested"));
+
+  const escrowOrders = await db
+    .select({ amount: ordersTable.totalAmount })
+    .from(ordersTable)
+    .where(eq(ordersTable.escrowStatus, "funds_held"));
+  const escrowHeld = escrowOrders.reduce((sum, o) => sum + (o.amount ?? 0), 0);
+
+  const allOrders = await db.select({ amount: ordersTable.totalAmount }).from(ordersTable);
+  const totalRevenue = allOrders.reduce((sum, o) => sum + (o.amount ?? 0), 0);
+
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+
+  const [newUsersRow] = await db
+    .select({ count: count() })
+    .from(usersTable)
+    .where(sql`${usersTable.createdAt} >= ${todayStart}`);
+
+  const [newListingsRow] = await db
+    .select({ count: count() })
+    .from(listingsTable)
+    .where(sql`${listingsTable.createdAt} >= ${todayStart}`);
+
+  res.json(GetAdminStatsResponse.parse({
+    totalUsers: totalUsersRow?.count ?? 0,
+    totalListings: totalListingsRow?.count ?? 0,
+    totalOrders: totalOrdersRow?.count ?? 0,
+    escrowHeld,
+    totalRevenue,
+    pendingShopperOrders: pendingShopperRow?.count ?? 0,
+    activeBanners: activeBannersRow?.count ?? 0,
+    newUsersToday: newUsersRow?.count ?? 0,
+    newListingsToday: newListingsRow?.count ?? 0,
+  }));
+});
+
+router.get("/admin/users", async (req, res): Promise<void> => {
+  const search = typeof req.query.search === "string" ? req.query.search : undefined;
+  const limit = req.query.limit ? parseInt(String(req.query.limit), 10) : 50;
+  const offset = req.query.offset ? parseInt(String(req.query.offset), 10) : 0;
+
+  const users = await db
+    .select()
+    .from(usersTable)
+    .where(search ? ilike(usersTable.name, `%${search}%`) : undefined)
+    .orderBy(desc(usersTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  res.json(GetAdminUsersResponse.parse(serializeDates(users)));
+});
+
+router.patch("/admin/users/:id/verify", async (req, res): Promise<void> => {
+  const params = AdminVerifyUserParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [user] = await db
+    .update(usersTable)
+    .set({ isVerified: true })
+    .where(eq(usersTable.id, params.data.id))
+    .returning();
+
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+
+  res.json(GetUserResponse.parse(serializeDates(user)));
+});
+
+router.patch("/admin/users/:id/ban", async (req, res): Promise<void> => {
+  const params = AdminBanUserParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [user] = await db
+    .update(usersTable)
+    .set({ isBanned: true })
+    .where(eq(usersTable.id, params.data.id))
+    .returning();
+
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+
+  res.json(GetUserResponse.parse(serializeDates(user)));
+});
+
+router.get("/admin/listings", async (req, res): Promise<void> => {
+  const search = typeof req.query.search === "string" ? req.query.search : undefined;
+  const limit = req.query.limit ? parseInt(String(req.query.limit), 10) : 50;
+  const offset = req.query.offset ? parseInt(String(req.query.offset), 10) : 0;
+
+  const listings = await db
+    .select()
+    .from(listingsTable)
+    .where(search ? ilike(listingsTable.title, `%${search}%`) : undefined)
+    .orderBy(desc(listingsTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  res.json(GetAdminListingsResponse.parse(serializeDates(listings)));
+});
+
+router.get("/admin/orders", async (_req, res): Promise<void> => {
+  const orders = await db.select().from(ordersTable).orderBy(desc(ordersTable.createdAt));
+  res.json(GetAdminOrdersResponse.parse(serializeDates(orders)));
+});
+
+router.post("/admin/orders/:id/release", async (req, res): Promise<void> => {
+  const params = AdminReleaseEscrowParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [order] = await db
+    .update(ordersTable)
+    .set({ escrowStatus: "funds_released" })
+    .where(eq(ordersTable.id, params.data.id))
+    .returning();
+
+  if (!order) {
+    res.status(404).json({ error: "Order not found" });
+    return;
+  }
+
+  res.json(AdminReleaseEscrowResponse.parse(serializeDates(order)));
+});
+
+router.get("/admin/shopper", async (_req, res): Promise<void> => {
+  const orders = await db.select().from(shopperOrdersTable).orderBy(desc(shopperOrdersTable.createdAt));
+  res.json(GetAdminShopperOrdersResponse.parse(serializeDates(orders)));
+});
+
+export default router;

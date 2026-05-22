@@ -14,5 +14,7 @@ export interface UserUpdate {
   bio?: string;
   city?: string;
   isOnline?: boolean;
+  isVerified?: boolean;
+  isBanned?: boolean;
   membershipType?: UserUpdateMembershipType;
 }

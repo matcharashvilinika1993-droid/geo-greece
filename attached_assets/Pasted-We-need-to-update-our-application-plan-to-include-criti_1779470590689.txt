@@ -1,0 +1,55 @@
+We need to update our application plan to include critical business features, a non-technical Admin Dashboard, Escrow payment handling, and a Personal Shopper service. Please update the backend database, API endpoints, and frontend UI to support these features:
+
+### 1. ADMIN DASHBOARD (For Non-Technical Admin Control)
+Provide a secure dashboard route `/admin` for the site owner to manage the platform visually without touching code:
+- **Banner Advertisement Management:** Admin must be able to upload promotional image banners, set destination links, and position them on the Homepage (e.g., Sponsored Ads).
+- **User & Listing Moderation:** Ability to verify users (give Verified Badges), ban fraudulent accounts, and approve/delete listings.
+- **Escrow & Order Tracking:** A panel to view and release funds for held transactions.
+
+### 2. THREE PAYMENT OPTIONS (Escrow System)
+When a user buys a product, the checkout interface must allow them to choose between three payment workflows:
+1. **Cash on Hand (ხელზე ანგარიშსწორება):** Direct physical transaction between buyer and seller.
+2. **Card Transfer (საბარათე ანგარიშსწორება):** Direct peer-to-peer card payment.
+3. **Secure Escrow via Platform (საიტის შუამავლობით):** 
+   - Buyer pays the amount, and the platform holds the money securely in a temporary account.
+   - Seller ships the item.
+   - Once the buyer clicks "Item Received & Confirmed" in their UI, the platform automatically releases the funds to the seller's account.
+
+### 3. PERSONAL SHOPPER CONCIERGE SERVICE
+Add a dedicated premium module/section called "Personal Shopper" (Order from Original Brand Stores in Greece):
+- **User Request Flow:** Users in Georgia can submit a request specifying a brand name, item details, size, and budget.
+- **Agent Workflow:** A platform representative in Greece visits the official physical store, uploads live confirmation photos of the item/receipt to the user's order thread.
+- **Shipping Status Tracking:** Once approved and paid by the user, the item is shipped from Greece to Georgia with live status updates (e.g., "Purchased", "In Transit", "Delivered").
+
+### 4. UPDATED DATABASE MODELS
+Please integrate these new models and fields into our existing database architecture:
+
+#### AD_BANNERS TABLE
+- `id` (UUID, PK)
+- `image_url` (String)
+- `target_link` (String)
+- `placement_zone` (String, e.g., 'home_top', 'sidebar')
+- `is_active` (Boolean)
+- `expires_at` (Timestamp)
+
+#### ORDERS TABLE (For Escrow and Transactions)
+- `id` (UUID, PK)
+- `listing_id` (UUID, FK -> LISTINGS.id)
+- `buyer_id` (UUID, FK -> USERS.id)
+- `seller_id` (UUID, FK -> USERS.id)
+- `total_amount` (Decimal)
+- `payment_method` (Enum: 'cash', 'card', 'escrow')
+- `escrow_status` (Enum: 'none', 'funds_held', 'item_shipped', 'funds_released', 'disputed')
+- `created_at` (Timestamp)
+
+#### PERSONAL_SHOPPER_ORDERS TABLE
+- `id` (UUID, PK)
+- `user_id` (UUID, FK -> USERS.id)
+- `brand_name` (String)
+- `item_description` (Text)
+- `budget` (Decimal)
+- `confirmation_photos` (Array of Strings)
+- `status` (Enum: 'requested', 'found_in_store', 'paid', 'shipped', 'completed')
+- `created_at` (Timestamp)
+
+Please implement the updated schema, update the API, and build the respective Admin UI views and updated client checkout steps.

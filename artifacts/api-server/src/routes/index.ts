@@ -5,6 +5,10 @@ import usersRouter from "./users";
 import messagesRouter from "./messages";
 import statsRouter from "./stats";
 import categoriesRouter from "./categories";
+import bannersRouter from "./banners";
+import ordersRouter from "./orders";
+import shopperRouter from "./shopper";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -14,5 +18,9 @@ router.use(usersRouter);
 router.use(messagesRouter);
 router.use(statsRouter);
 router.use(categoriesRouter);
+router.use(bannersRouter);
+router.use(ordersRouter);
+router.use(shopperRouter);
+router.use(adminRouter);
 
 export default router;

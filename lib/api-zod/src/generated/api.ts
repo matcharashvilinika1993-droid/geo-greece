@@ -322,6 +322,7 @@ export const GetCategoriesResponse = zod.array(GetCategoriesResponseItem)
  * @summary Get users list
  */
 export const getUsersResponseIsVerifiedDefault = false;
+export const getUsersResponseIsBannedDefault = false;
 export const getUsersResponseIsOnlineDefault = false;
 export const getUsersResponseRatingDefault = 0;
 export const getUsersResponseReviewsCountDefault = 0;
@@ -338,6 +339,7 @@ export const GetUsersResponseItem = zod.object({
   "bio": zod.string().nullish(),
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(getUsersResponseIsVerifiedDefault),
+  "isBanned": zod.boolean().default(getUsersResponseIsBannedDefault),
   "isOnline": zod.boolean().default(getUsersResponseIsOnlineDefault),
   "rating": zod.number().default(getUsersResponseRatingDefault),
   "reviewsCount": zod.number().default(getUsersResponseReviewsCountDefault),
@@ -371,6 +373,7 @@ export const GetUserParams = zod.object({
 })
 
 export const getUserResponseIsVerifiedDefault = false;
+export const getUserResponseIsBannedDefault = false;
 export const getUserResponseIsOnlineDefault = false;
 export const getUserResponseRatingDefault = 0;
 export const getUserResponseReviewsCountDefault = 0;
@@ -387,6 +390,7 @@ export const GetUserResponse = zod.object({
   "bio": zod.string().nullish(),
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(getUserResponseIsVerifiedDefault),
+  "isBanned": zod.boolean().default(getUserResponseIsBannedDefault),
   "isOnline": zod.boolean().default(getUserResponseIsOnlineDefault),
   "rating": zod.number().default(getUserResponseRatingDefault),
   "reviewsCount": zod.number().default(getUserResponseReviewsCountDefault),
@@ -412,10 +416,13 @@ export const UpdateUserBody = zod.object({
   "bio": zod.string().optional(),
   "city": zod.string().optional(),
   "isOnline": zod.boolean().optional(),
+  "isVerified": zod.boolean().optional(),
+  "isBanned": zod.boolean().optional(),
   "membershipType": zod.enum(['regular', 'vip', 'premium']).optional()
 })
 
 export const updateUserResponseIsVerifiedDefault = false;
+export const updateUserResponseIsBannedDefault = false;
 export const updateUserResponseIsOnlineDefault = false;
 export const updateUserResponseRatingDefault = 0;
 export const updateUserResponseReviewsCountDefault = 0;
@@ -432,6 +439,7 @@ export const UpdateUserResponse = zod.object({
   "bio": zod.string().nullish(),
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(updateUserResponseIsVerifiedDefault),
+  "isBanned": zod.boolean().default(updateUserResponseIsBannedDefault),
   "isOnline": zod.boolean().default(updateUserResponseIsOnlineDefault),
   "rating": zod.number().default(updateUserResponseRatingDefault),
   "reviewsCount": zod.number().default(updateUserResponseReviewsCountDefault),
@@ -565,5 +573,574 @@ export const GetCategoryCountsResponseItem = zod.object({
   "count": zod.number()
 })
 export const GetCategoryCountsResponse = zod.array(GetCategoryCountsResponseItem)
+
+
+/**
+ * @summary Get active banners for a placement zone
+ */
+export const GetBannersQueryParams = zod.object({
+  "zone": zod.coerce.string().optional()
+})
+
+export const getBannersResponseIsActiveDefault = true;
+
+export const GetBannersResponseItem = zod.object({
+  "id": zod.number(),
+  "imageUrl": zod.string(),
+  "targetLink": zod.string(),
+  "title": zod.string().nullish(),
+  "placementZone": zod.string(),
+  "isActive": zod.boolean().default(getBannersResponseIsActiveDefault),
+  "expiresAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetBannersResponse = zod.array(GetBannersResponseItem)
+
+
+/**
+ * @summary Create a new ad banner
+ */
+export const CreateBannerBody = zod.object({
+  "imageUrl": zod.string(),
+  "targetLink": zod.string(),
+  "title": zod.string().optional(),
+  "placementZone": zod.string(),
+  "isActive": zod.boolean().optional(),
+  "expiresAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Update a banner
+ */
+export const UpdateBannerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateBannerBody = zod.object({
+  "imageUrl": zod.string().optional(),
+  "targetLink": zod.string().optional(),
+  "title": zod.string().optional(),
+  "placementZone": zod.string().optional(),
+  "isActive": zod.boolean().optional(),
+  "expiresAt": zod.string().optional()
+})
+
+export const updateBannerResponseIsActiveDefault = true;
+
+export const UpdateBannerResponse = zod.object({
+  "id": zod.number(),
+  "imageUrl": zod.string(),
+  "targetLink": zod.string(),
+  "title": zod.string().nullish(),
+  "placementZone": zod.string(),
+  "isActive": zod.boolean().default(updateBannerResponseIsActiveDefault),
+  "expiresAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a banner
+ */
+export const DeleteBannerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Get orders with optional filters
+ */
+export const GetOrdersQueryParams = zod.object({
+  "buyerId": zod.coerce.number().optional(),
+  "sellerId": zod.coerce.number().optional(),
+  "escrowStatus": zod.coerce.string().optional()
+})
+
+export const getOrdersResponseCurrencyDefault = `EUR`;
+
+export const GetOrdersResponseItem = zod.object({
+  "id": zod.number(),
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().default(getOrdersResponseCurrencyDefault),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "listingTitle": zod.string().nullish(),
+  "listingImage": zod.string().nullish(),
+  "buyerName": zod.string().nullish(),
+  "sellerName": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetOrdersResponse = zod.array(GetOrdersResponseItem)
+
+
+/**
+ * @summary Create a new order
+ */
+export const CreateOrderBody = zod.object({
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().optional(),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "listingTitle": zod.string().optional(),
+  "listingImage": zod.string().optional(),
+  "buyerName": zod.string().optional(),
+  "sellerName": zod.string().optional(),
+  "notes": zod.string().optional()
+})
+
+
+/**
+ * @summary Get an order by ID
+ */
+export const GetOrderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const getOrderResponseCurrencyDefault = `EUR`;
+
+export const GetOrderResponse = zod.object({
+  "id": zod.number(),
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().default(getOrderResponseCurrencyDefault),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "listingTitle": zod.string().nullish(),
+  "listingImage": zod.string().nullish(),
+  "buyerName": zod.string().nullish(),
+  "sellerName": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Update order status
+ */
+export const UpdateOrderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateOrderBody = zod.object({
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']).optional(),
+  "notes": zod.string().optional()
+})
+
+export const updateOrderResponseCurrencyDefault = `EUR`;
+
+export const UpdateOrderResponse = zod.object({
+  "id": zod.number(),
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().default(updateOrderResponseCurrencyDefault),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "listingTitle": zod.string().nullish(),
+  "listingImage": zod.string().nullish(),
+  "buyerName": zod.string().nullish(),
+  "sellerName": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Buyer confirms receipt and releases escrow funds
+ */
+export const ReleaseEscrowParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const releaseEscrowResponseCurrencyDefault = `EUR`;
+
+export const ReleaseEscrowResponse = zod.object({
+  "id": zod.number(),
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().default(releaseEscrowResponseCurrencyDefault),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "listingTitle": zod.string().nullish(),
+  "listingImage": zod.string().nullish(),
+  "buyerName": zod.string().nullish(),
+  "sellerName": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Get personal shopper orders
+ */
+export const GetShopperOrdersQueryParams = zod.object({
+  "userId": zod.coerce.number().optional(),
+  "status": zod.coerce.string().optional()
+})
+
+export const getShopperOrdersResponseCurrencyDefault = `EUR`;
+
+export const GetShopperOrdersResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "userName": zod.string().nullish(),
+  "userAvatar": zod.string().nullish(),
+  "brandName": zod.string(),
+  "itemDescription": zod.string(),
+  "size": zod.string().nullish(),
+  "budget": zod.number(),
+  "currency": zod.string().default(getShopperOrdersResponseCurrencyDefault),
+  "confirmationPhotos": zod.array(zod.string()).optional(),
+  "status": zod.enum(['requested', 'found_in_store', 'paid', 'shipped', 'completed']),
+  "shippingAddress": zod.string().nullish(),
+  "trackingNumber": zod.string().nullish(),
+  "agentNotes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetShopperOrdersResponse = zod.array(GetShopperOrdersResponseItem)
+
+
+/**
+ * @summary Submit a personal shopper request
+ */
+export const CreateShopperOrderBody = zod.object({
+  "userId": zod.number(),
+  "userName": zod.string().optional(),
+  "brandName": zod.string(),
+  "itemDescription": zod.string(),
+  "size": zod.string().optional(),
+  "budget": zod.number(),
+  "currency": zod.string().optional(),
+  "shippingAddress": zod.string().optional()
+})
+
+
+/**
+ * @summary Get a shopper order by ID
+ */
+export const GetShopperOrderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const getShopperOrderResponseCurrencyDefault = `EUR`;
+
+export const GetShopperOrderResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "userName": zod.string().nullish(),
+  "userAvatar": zod.string().nullish(),
+  "brandName": zod.string(),
+  "itemDescription": zod.string(),
+  "size": zod.string().nullish(),
+  "budget": zod.number(),
+  "currency": zod.string().default(getShopperOrderResponseCurrencyDefault),
+  "confirmationPhotos": zod.array(zod.string()).optional(),
+  "status": zod.enum(['requested', 'found_in_store', 'paid', 'shipped', 'completed']),
+  "shippingAddress": zod.string().nullish(),
+  "trackingNumber": zod.string().nullish(),
+  "agentNotes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Update shopper order status or photos
+ */
+export const UpdateShopperOrderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateShopperOrderBody = zod.object({
+  "status": zod.enum(['requested', 'found_in_store', 'paid', 'shipped', 'completed']).optional(),
+  "confirmationPhotos": zod.array(zod.string()).optional(),
+  "trackingNumber": zod.string().optional(),
+  "agentNotes": zod.string().optional(),
+  "shippingAddress": zod.string().optional()
+})
+
+export const updateShopperOrderResponseCurrencyDefault = `EUR`;
+
+export const UpdateShopperOrderResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "userName": zod.string().nullish(),
+  "userAvatar": zod.string().nullish(),
+  "brandName": zod.string(),
+  "itemDescription": zod.string(),
+  "size": zod.string().nullish(),
+  "budget": zod.number(),
+  "currency": zod.string().default(updateShopperOrderResponseCurrencyDefault),
+  "confirmationPhotos": zod.array(zod.string()).optional(),
+  "status": zod.enum(['requested', 'found_in_store', 'paid', 'shipped', 'completed']),
+  "shippingAddress": zod.string().nullish(),
+  "trackingNumber": zod.string().nullish(),
+  "agentNotes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Get extended admin-level platform stats
+ */
+export const GetAdminStatsResponse = zod.object({
+  "totalUsers": zod.number(),
+  "totalListings": zod.number(),
+  "totalOrders": zod.number(),
+  "escrowHeld": zod.number(),
+  "totalRevenue": zod.number(),
+  "pendingShopperOrders": zod.number(),
+  "activeBanners": zod.number(),
+  "newUsersToday": zod.number().optional(),
+  "newListingsToday": zod.number().optional()
+})
+
+
+/**
+ * @summary Admin - list all users with moderation data
+ */
+export const getAdminUsersQueryLimitDefault = 50;
+export const getAdminUsersQueryOffsetDefault = 0;
+
+export const GetAdminUsersQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().default(getAdminUsersQueryLimitDefault),
+  "offset": zod.coerce.number().default(getAdminUsersQueryOffsetDefault)
+})
+
+export const getAdminUsersResponseIsVerifiedDefault = false;
+export const getAdminUsersResponseIsBannedDefault = false;
+export const getAdminUsersResponseIsOnlineDefault = false;
+export const getAdminUsersResponseRatingDefault = 0;
+export const getAdminUsersResponseReviewsCountDefault = 0;
+export const getAdminUsersResponseFollowersCountDefault = 0;
+export const getAdminUsersResponseFollowingCountDefault = 0;
+export const getAdminUsersResponseListingsCountDefault = 0;
+export const getAdminUsersResponseMembershipTypeDefault = `regular`;
+
+export const GetAdminUsersResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "email": zod.string().nullish(),
+  "avatar": zod.string().nullish(),
+  "bio": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "isVerified": zod.boolean().default(getAdminUsersResponseIsVerifiedDefault),
+  "isBanned": zod.boolean().default(getAdminUsersResponseIsBannedDefault),
+  "isOnline": zod.boolean().default(getAdminUsersResponseIsOnlineDefault),
+  "rating": zod.number().default(getAdminUsersResponseRatingDefault),
+  "reviewsCount": zod.number().default(getAdminUsersResponseReviewsCountDefault),
+  "followersCount": zod.number().default(getAdminUsersResponseFollowersCountDefault),
+  "followingCount": zod.number().default(getAdminUsersResponseFollowingCountDefault),
+  "listingsCount": zod.number().default(getAdminUsersResponseListingsCountDefault),
+  "membershipType": zod.enum(['regular', 'vip', 'premium']).default(getAdminUsersResponseMembershipTypeDefault),
+  "createdAt": zod.string()
+})
+export const GetAdminUsersResponse = zod.array(GetAdminUsersResponseItem)
+
+
+/**
+ * @summary Admin - grant verified badge to user
+ */
+export const AdminVerifyUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const adminVerifyUserResponseIsVerifiedDefault = false;
+export const adminVerifyUserResponseIsBannedDefault = false;
+export const adminVerifyUserResponseIsOnlineDefault = false;
+export const adminVerifyUserResponseRatingDefault = 0;
+export const adminVerifyUserResponseReviewsCountDefault = 0;
+export const adminVerifyUserResponseFollowersCountDefault = 0;
+export const adminVerifyUserResponseFollowingCountDefault = 0;
+export const adminVerifyUserResponseListingsCountDefault = 0;
+export const adminVerifyUserResponseMembershipTypeDefault = `regular`;
+
+export const AdminVerifyUserResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "email": zod.string().nullish(),
+  "avatar": zod.string().nullish(),
+  "bio": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "isVerified": zod.boolean().default(adminVerifyUserResponseIsVerifiedDefault),
+  "isBanned": zod.boolean().default(adminVerifyUserResponseIsBannedDefault),
+  "isOnline": zod.boolean().default(adminVerifyUserResponseIsOnlineDefault),
+  "rating": zod.number().default(adminVerifyUserResponseRatingDefault),
+  "reviewsCount": zod.number().default(adminVerifyUserResponseReviewsCountDefault),
+  "followersCount": zod.number().default(adminVerifyUserResponseFollowersCountDefault),
+  "followingCount": zod.number().default(adminVerifyUserResponseFollowingCountDefault),
+  "listingsCount": zod.number().default(adminVerifyUserResponseListingsCountDefault),
+  "membershipType": zod.enum(['regular', 'vip', 'premium']).default(adminVerifyUserResponseMembershipTypeDefault),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - ban a user account
+ */
+export const AdminBanUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const adminBanUserResponseIsVerifiedDefault = false;
+export const adminBanUserResponseIsBannedDefault = false;
+export const adminBanUserResponseIsOnlineDefault = false;
+export const adminBanUserResponseRatingDefault = 0;
+export const adminBanUserResponseReviewsCountDefault = 0;
+export const adminBanUserResponseFollowersCountDefault = 0;
+export const adminBanUserResponseFollowingCountDefault = 0;
+export const adminBanUserResponseListingsCountDefault = 0;
+export const adminBanUserResponseMembershipTypeDefault = `regular`;
+
+export const AdminBanUserResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "email": zod.string().nullish(),
+  "avatar": zod.string().nullish(),
+  "bio": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "isVerified": zod.boolean().default(adminBanUserResponseIsVerifiedDefault),
+  "isBanned": zod.boolean().default(adminBanUserResponseIsBannedDefault),
+  "isOnline": zod.boolean().default(adminBanUserResponseIsOnlineDefault),
+  "rating": zod.number().default(adminBanUserResponseRatingDefault),
+  "reviewsCount": zod.number().default(adminBanUserResponseReviewsCountDefault),
+  "followersCount": zod.number().default(adminBanUserResponseFollowersCountDefault),
+  "followingCount": zod.number().default(adminBanUserResponseFollowingCountDefault),
+  "listingsCount": zod.number().default(adminBanUserResponseListingsCountDefault),
+  "membershipType": zod.enum(['regular', 'vip', 'premium']).default(adminBanUserResponseMembershipTypeDefault),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - list all listings for moderation
+ */
+export const getAdminListingsQueryLimitDefault = 50;
+export const getAdminListingsQueryOffsetDefault = 0;
+
+export const GetAdminListingsQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().default(getAdminListingsQueryLimitDefault),
+  "offset": zod.coerce.number().default(getAdminListingsQueryOffsetDefault)
+})
+
+export const getAdminListingsResponseCurrencyDefault = `EUR`;
+export const getAdminListingsResponseUserVerifiedDefault = false;
+export const getAdminListingsResponseFavoritesCountDefault = 0;
+export const getAdminListingsResponseViewsCountDefault = 0;
+export const getAdminListingsResponseIsFavoritedDefault = false;
+
+export const GetAdminListingsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "titleGe": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "descriptionGe": zod.string().nullish(),
+  "price": zod.number().nullable(),
+  "currency": zod.string().default(getAdminListingsResponseCurrencyDefault),
+  "category": zod.string(),
+  "subcategory": zod.string().nullable(),
+  "city": zod.string(),
+  "listingType": zod.enum(['vip', 'top', 'regular']),
+  "imageUrl": zod.string().nullish(),
+  "imageUrls": zod.array(zod.string()).optional(),
+  "userId": zod.number(),
+  "userName": zod.string().nullish(),
+  "userAvatar": zod.string().nullish(),
+  "userVerified": zod.boolean().default(getAdminListingsResponseUserVerifiedDefault),
+  "favoritesCount": zod.number().default(getAdminListingsResponseFavoritesCountDefault),
+  "viewsCount": zod.number().default(getAdminListingsResponseViewsCountDefault),
+  "isFavorited": zod.boolean().default(getAdminListingsResponseIsFavoritedDefault),
+  "createdAt": zod.string()
+})
+export const GetAdminListingsResponse = zod.array(GetAdminListingsResponseItem)
+
+
+/**
+ * @summary Admin - list all escrow orders
+ */
+export const getAdminOrdersResponseCurrencyDefault = `EUR`;
+
+export const GetAdminOrdersResponseItem = zod.object({
+  "id": zod.number(),
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().default(getAdminOrdersResponseCurrencyDefault),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "listingTitle": zod.string().nullish(),
+  "listingImage": zod.string().nullish(),
+  "buyerName": zod.string().nullish(),
+  "sellerName": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetAdminOrdersResponse = zod.array(GetAdminOrdersResponseItem)
+
+
+/**
+ * @summary Admin - manually release escrowed funds
+ */
+export const AdminReleaseEscrowParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const adminReleaseEscrowResponseCurrencyDefault = `EUR`;
+
+export const AdminReleaseEscrowResponse = zod.object({
+  "id": zod.number(),
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().default(adminReleaseEscrowResponseCurrencyDefault),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "listingTitle": zod.string().nullish(),
+  "listingImage": zod.string().nullish(),
+  "buyerName": zod.string().nullish(),
+  "sellerName": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - list all personal shopper orders
+ */
+export const getAdminShopperOrdersResponseCurrencyDefault = `EUR`;
+
+export const GetAdminShopperOrdersResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "userName": zod.string().nullish(),
+  "userAvatar": zod.string().nullish(),
+  "brandName": zod.string(),
+  "itemDescription": zod.string(),
+  "size": zod.string().nullish(),
+  "budget": zod.number(),
+  "currency": zod.string().default(getAdminShopperOrdersResponseCurrencyDefault),
+  "confirmationPhotos": zod.array(zod.string()).optional(),
+  "status": zod.enum(['requested', 'found_in_store', 'paid', 'shipped', 'completed']),
+  "shippingAddress": zod.string().nullish(),
+  "trackingNumber": zod.string().nullish(),
+  "agentNotes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetAdminShopperOrdersResponse = zod.array(GetAdminShopperOrdersResponseItem)
 
 

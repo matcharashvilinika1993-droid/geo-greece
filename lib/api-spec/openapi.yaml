@@ -20,6 +20,14 @@ tags:
     description: Messaging system
   - name: stats
     description: Platform statistics
+  - name: banners
+    description: Ad banner management
+  - name: orders
+    description: Orders and escrow payments
+  - name: shopper
+    description: Personal shopper service
+  - name: admin
+    description: Admin dashboard operations
 
 paths:
   /healthz:
@@ -418,6 +426,434 @@ paths:
                 items:
                   $ref: "#/components/schemas/CategoryCount"
 
+  /banners:
+    get:
+      operationId: getBanners
+      tags: [banners]
+      summary: Get active banners for a placement zone
+      parameters:
+        - name: zone
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Banners list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Banner"
+    post:
+      operationId: createBanner
+      tags: [banners]
+      summary: Create a new ad banner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BannerInput"
+      responses:
+        "201":
+          description: Created banner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Banner"
+
+  /banners/{id}:
+    patch:
+      operationId: updateBanner
+      tags: [banners]
+      summary: Update a banner
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BannerUpdate"
+      responses:
+        "200":
+          description: Updated banner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Banner"
+    delete:
+      operationId: deleteBanner
+      tags: [banners]
+      summary: Delete a banner
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /orders:
+    get:
+      operationId: getOrders
+      tags: [orders]
+      summary: Get orders with optional filters
+      parameters:
+        - name: buyerId
+          in: query
+          schema:
+            type: integer
+        - name: sellerId
+          in: query
+          schema:
+            type: integer
+        - name: escrowStatus
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create a new order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get an order by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateOrder
+      tags: [orders]
+      summary: Update order status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderUpdate"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}/release:
+    post:
+      operationId: releaseEscrow
+      tags: [orders]
+      summary: Buyer confirms receipt and releases escrow funds
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Escrow released
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /shopper:
+    get:
+      operationId: getShopperOrders
+      tags: [shopper]
+      summary: Get personal shopper orders
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Shopper orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShopperOrder"
+    post:
+      operationId: createShopperOrder
+      tags: [shopper]
+      summary: Submit a personal shopper request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopperOrderInput"
+      responses:
+        "201":
+          description: Created shopper order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopperOrder"
+
+  /shopper/{id}:
+    get:
+      operationId: getShopperOrder
+      tags: [shopper]
+      summary: Get a shopper order by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Shopper order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopperOrder"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateShopperOrder
+      tags: [shopper]
+      summary: Update shopper order status or photos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopperOrderUpdate"
+      responses:
+        "200":
+          description: Updated shopper order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopperOrder"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get extended admin-level platform stats
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/users:
+    get:
+      operationId: getAdminUsers
+      tags: [admin]
+      summary: Admin - list all users with moderation data
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Users for admin
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /admin/users/{id}/verify:
+    patch:
+      operationId: adminVerifyUser
+      tags: [admin]
+      summary: Admin - grant verified badge to user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /admin/users/{id}/ban:
+    patch:
+      operationId: adminBanUser
+      tags: [admin]
+      summary: Admin - ban a user account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /admin/listings:
+    get:
+      operationId: getAdminListings
+      tags: [admin]
+      summary: Admin - list all listings for moderation
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Listings for admin
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+
+  /admin/orders:
+    get:
+      operationId: getAdminOrders
+      tags: [admin]
+      summary: Admin - list all escrow orders
+      responses:
+        "200":
+          description: All orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /admin/orders/{id}/release:
+    post:
+      operationId: adminReleaseEscrow
+      tags: [admin]
+      summary: Admin - manually release escrowed funds
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Escrow released
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /admin/shopper:
+    get:
+      operationId: getAdminShopperOrders
+      tags: [admin]
+      summary: Admin - list all personal shopper orders
+      responses:
+        "200":
+          description: All shopper orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShopperOrder"
+
 components:
   schemas:
     HealthStatus:
@@ -593,6 +1029,9 @@ components:
         isVerified:
           type: boolean
           default: false
+        isBanned:
+          type: boolean
+          default: false
         isOnline:
           type: boolean
           default: false
@@ -650,6 +1089,10 @@ components:
         city:
           type: string
         isOnline:
+          type: boolean
+        isVerified:
+          type: boolean
+        isBanned:
           type: boolean
         membershipType:
           type: string
@@ -752,4 +1195,232 @@ components:
         categoryName:
           type: string
         count:
+          type: integer
+
+    Banner:
+      type: object
+      required: [id, imageUrl, targetLink, placementZone, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        imageUrl:
+          type: string
+        targetLink:
+          type: string
+        title:
+          type: ["string", "null"]
+        placementZone:
+          type: string
+        isActive:
+          type: boolean
+          default: true
+        expiresAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    BannerInput:
+      type: object
+      required: [imageUrl, targetLink, placementZone]
+      properties:
+        imageUrl:
+          type: string
+        targetLink:
+          type: string
+        title:
+          type: string
+        placementZone:
+          type: string
+        isActive:
+          type: boolean
+        expiresAt:
+          type: string
+
+    BannerUpdate:
+      type: object
+      properties:
+        imageUrl:
+          type: string
+        targetLink:
+          type: string
+        title:
+          type: string
+        placementZone:
+          type: string
+        isActive:
+          type: boolean
+        expiresAt:
+          type: string
+
+    Order:
+      type: object
+      required: [id, listingId, buyerId, sellerId, totalAmount, paymentMethod, escrowStatus, createdAt]
+      properties:
+        id:
+          type: integer
+        listingId:
+          type: integer
+        buyerId:
+          type: integer
+        sellerId:
+          type: integer
+        totalAmount:
+          type: number
+        currency:
+          type: string
+          default: "EUR"
+        paymentMethod:
+          type: string
+          enum: [cash, card, escrow]
+        escrowStatus:
+          type: string
+          enum: [none, funds_held, item_shipped, funds_released, disputed]
+        listingTitle:
+          type: ["string", "null"]
+        listingImage:
+          type: ["string", "null"]
+        buyerName:
+          type: ["string", "null"]
+        sellerName:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    OrderInput:
+      type: object
+      required: [listingId, buyerId, sellerId, totalAmount, paymentMethod]
+      properties:
+        listingId:
+          type: integer
+        buyerId:
+          type: integer
+        sellerId:
+          type: integer
+        totalAmount:
+          type: number
+        currency:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [cash, card, escrow]
+        listingTitle:
+          type: string
+        listingImage:
+          type: string
+        buyerName:
+          type: string
+        sellerName:
+          type: string
+        notes:
+          type: string
+
+    OrderUpdate:
+      type: object
+      properties:
+        escrowStatus:
+          type: string
+          enum: [none, funds_held, item_shipped, funds_released, disputed]
+        notes:
+          type: string
+
+    ShopperOrder:
+      type: object
+      required: [id, userId, brandName, itemDescription, budget, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: ["string", "null"]
+        userAvatar:
+          type: ["string", "null"]
+        brandName:
+          type: string
+        itemDescription:
+          type: string
+        size:
+          type: ["string", "null"]
+        budget:
+          type: number
+        currency:
+          type: string
+          default: "EUR"
+        confirmationPhotos:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [requested, found_in_store, paid, shipped, completed]
+        shippingAddress:
+          type: ["string", "null"]
+        trackingNumber:
+          type: ["string", "null"]
+        agentNotes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ShopperOrderInput:
+      type: object
+      required: [userId, brandName, itemDescription, budget]
+      properties:
+        userId:
+          type: integer
+        userName:
+          type: string
+        brandName:
+          type: string
+        itemDescription:
+          type: string
+        size:
+          type: string
+        budget:
+          type: number
+        currency:
+          type: string
+        shippingAddress:
+          type: string
+
+    ShopperOrderUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [requested, found_in_store, paid, shipped, completed]
+        confirmationPhotos:
+          type: array
+          items:
+            type: string
+        trackingNumber:
+          type: string
+        agentNotes:
+          type: string
+        shippingAddress:
+          type: string
+
+    AdminStats:
+      type: object
+      required: [totalUsers, totalListings, totalOrders, escrowHeld, totalRevenue, pendingShopperOrders, activeBanners]
+      properties:
+        totalUsers:
+          type: integer
+        totalListings:
+          type: integer
+        totalOrders:
+          type: integer
+        escrowHeld:
+          type: number
+        totalRevenue:
+          type: number
+        pendingShopperOrders:
+          type: integer
+        activeBanners:
+          type: integer
+        newUsersToday:
+          type: integer
+        newListingsToday:
           type: integer

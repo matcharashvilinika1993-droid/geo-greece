@@ -12,6 +12,9 @@ import ListingDetail from "@/pages/listing-detail";
 import Profile from "@/pages/profile";
 import Messages from "@/pages/messages";
 import PostListing from "@/pages/post-listing";
+import Admin from "@/pages/admin";
+import Checkout from "@/pages/checkout";
+import Shopper from "@/pages/shopper";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +28,9 @@ function Router() {
         <Route path="/profile/:id" component={Profile} />
         <Route path="/messages" component={Messages} />
         <Route path="/post" component={PostListing} />
+        <Route path="/admin" component={Admin} />
+        <Route path="/checkout/:listingId" component={Checkout} />
+        <Route path="/shopper" component={Shopper} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
