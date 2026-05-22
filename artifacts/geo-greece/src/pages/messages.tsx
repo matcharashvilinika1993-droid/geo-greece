@@ -1,0 +1,127 @@
+import { useState } from "react";
+import { useLanguage } from "@/lib/language-context";
+import { useGetConversations, useGetMessages } from "@workspace/api-client-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Search, Send, Image as ImageIcon, Mic, MessageSquare } from "lucide-react";
+
+// Mock current user ID for demonstration
+const CURRENT_USER_ID = 1;
+
+export default function Messages() {
+  const { t } = useLanguage();
+  const [activeConvId, setActiveConvId] = useState<number | null>(null);
+
+  const { data: conversations, isLoading: isConvsLoading } = useGetConversations(
+    { userId: CURRENT_USER_ID },
+    { query: { queryKey: ["/api/conversations", CURRENT_USER_ID] } }
+  );
+
+  const { data: messages, isLoading: isMsgsLoading } = useGetMessages(
+    { conversationId: activeConvId! },
+    { query: { enabled: !!activeConvId, queryKey: ["/api/messages", activeConvId] } }
+  );
+
+  return (
+    <div className="container mx-auto px-4 py-8 h-[calc(100vh-4rem)] flex gap-6">
+      {/* Sidebar: Conversations */}
+      <div className="w-full md:w-80 lg:w-96 flex-shrink-0 flex flex-col bg-card border border-border rounded-2xl overflow-hidden h-[80vh]">
+        <div className="p-4 border-b border-border/50">
+          <h2 className="text-xl font-bold mb-4">{t("Μηνύματα", "შეტყობინებები")}</h2>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input className="pl-9 bg-background border-border" placeholder={t("Αναζήτηση...", "ძებნა...")} />
+          </div>
+        </div>
+        
+        <div className="flex-1 overflow-y-auto">
+          {isConvsLoading ? (
+            <div className="p-4 text-center text-muted-foreground">Loading...</div>
+          ) : conversations?.map((conv) => (
+            <div 
+              key={conv.id}
+              onClick={() => setActiveConvId(conv.id)}
+              className={`flex items-center gap-3 p-4 cursor-pointer hover:bg-secondary/50 transition-colors ${activeConvId === conv.id ? 'bg-secondary/50 border-l-2 border-primary' : ''}`}
+            >
+              <div className="relative">
+                <Avatar className="w-12 h-12">
+                  <AvatarImage src={conv.otherUserAvatar || undefined} />
+                  <AvatarFallback>{conv.otherUserName?.charAt(0) || "U"}</AvatarFallback>
+                </Avatar>
+                {conv.otherUserOnline && <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-card rounded-full"></span>}
+              </div>
+              <div className="flex-1 overflow-hidden">
+                <div className="flex justify-between items-baseline mb-1">
+                  <h4 className="font-semibold text-sm truncate">{conv.otherUserName}</h4>
+                  <span className="text-xs text-muted-foreground flex-shrink-0">12:30</span>
+                </div>
+                <div className="text-xs text-muted-foreground truncate">{conv.listingTitle}</div>
+                <p className="text-sm truncate text-foreground/80">{conv.lastMessage || "No messages yet"}</p>
+              </div>
+              {conv.unreadCount ? (
+                <div className="w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-[10px] font-bold">
+                  {conv.unreadCount}
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Main: Chat Thread */}
+      <div className="hidden md:flex flex-1 flex-col bg-card border border-border rounded-2xl overflow-hidden h-[80vh]">
+        {activeConvId ? (
+          <>
+            {/* Chat Header */}
+            <div className="p-4 border-b border-border/50 flex items-center justify-between bg-secondary/20">
+              <div className="flex items-center gap-3">
+                <Avatar>
+                  <AvatarFallback>U</AvatarFallback>
+                </Avatar>
+                <div>
+                  <h3 className="font-semibold">User</h3>
+                  <div className="text-xs text-green-500">Online</div>
+                </div>
+              </div>
+              <Button variant="outline" size="sm">{t("Προβολή Αγγελίας", "განცხადების ნახვა")}</Button>
+            </div>
+
+            {/* Chat Messages */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {isMsgsLoading ? (
+                <div className="text-center text-muted-foreground mt-4">Loading messages...</div>
+              ) : messages?.map((msg) => (
+                <div key={msg.id} className={`flex ${msg.senderId === CURRENT_USER_ID ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[70%] p-3 rounded-2xl text-sm ${msg.senderId === CURRENT_USER_ID ? 'bg-primary text-primary-foreground rounded-tr-none' : 'bg-secondary text-foreground rounded-tl-none'}`}>
+                    {msg.content}
+                    <div className={`text-[10px] mt-1 text-right ${msg.senderId === CURRENT_USER_ID ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
+                      12:35 {msg.senderId === CURRENT_USER_ID && (msg.isSeen ? '✓✓' : '✓')}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Chat Input */}
+            <div className="p-4 border-t border-border/50 bg-background flex items-end gap-2">
+              <Button variant="ghost" size="icon" className="flex-shrink-0 text-muted-foreground"><ImageIcon className="w-5 h-5" /></Button>
+              <Button variant="ghost" size="icon" className="flex-shrink-0 text-muted-foreground"><Mic className="w-5 h-5" /></Button>
+              <div className="flex-1 relative">
+                <Input className="w-full bg-secondary/50 border-none rounded-full pr-12 h-10" placeholder={t("Γράψτε ένα μήνυμα...", "დაწერეთ შეტყობინება...")} />
+                <Button size="icon" className="absolute right-1 top-1 w-8 h-8 rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
+            <MessageSquare className="w-16 h-16 mb-4 opacity-20" />
+            <p>{t("Επιλέξτε μια συνομιλία", "აირჩიეთ მიმოწერა")}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

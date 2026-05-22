@@ -1,0 +1,128 @@
+Build a premium, high-end marketplace and community platform based on the attached mockup image. The design must strictly follow a "Luxury Dark-Blue and Gold" color palette. The platform connects the Georgian and Greek communities in Greece for buying, selling, renting, finding jobs, and exchanging services.
+
+Here is the exact structure, feature list, and requirement logic you must implement:
+
+### 1. GENERAL DESIGN & THEME
+- Style: Luxury, modern, premium (Not a basic classifieds site).
+- Primary Colors: Deep Dark Blue (Backgrounds/Containers), Gold/Yellow (Buttons, Accents, VIP Glow effect), White/Light Gray (Readable text).
+- Layout: Copy the attached desktop and mobile mockup structure exactly.
+
+### 2. HOME PAGE STRUCTURE
+#### Header / Top Section:
+- Logo: "GEO GREECE" (Connect · Buy · Sell · Grow).
+- Language Switcher: Bilingual toggle between Georgian (ქართული) and Greek (Ελληνικά).
+- Global Search Bar.
+- Header Icons: Notifications, Messages (Chat), User Profile.
+
+#### Main Hero Search Area:
+- Main Heading: "ქართველების სივრცე საბერძნეთში" (with Greek translation placeholder).
+- Search Bar with Filters: City Selection, Category Selection, and an "Anazitisi" (Search) CTA Button.
+
+#### Quick Feature Badges:
+- VIP Membership, Chat, Real Sellers (Verified), Secure Pay, 24/7 Support.
+
+### 3. CORE CATEGORIES SYSTEM (Database & UI Structure)
+Implement a robust filtering system for these exact categories and subcategories:
+
+1. 🏠 Real Estate (უძრავი ქონება)
+   - Apartments (ბინები)
+   - Houses (სახლები)
+   - Daily Rentals (დღიურად)
+   - Offices (ოფისები)
+   - Land plots (მიწები)
+
+2. 🚗 Vehicles (ავტომობილები)
+   - Cars (მანქანები)
+   - Motorcycles (მოტო)
+   - Rentals (გაქირავება)
+   - Auto Parts (ნაწილები)
+
+3. 💼 Jobs (სამუშაო)
+   - Job Openings (ვაკანსიები)
+   - Resumes/CVs (CV)
+   - Freelance (freelance)
+
+4. 🛠 Services (სერვისები)
+   - Electrician (ელექტრიკი)
+   - Plumbing (სანტექნიკა)
+   - Renovation (რემონტი)
+   - Design (დიზაინი)
+   - Programming (პროგრამირება)
+
+5. 📱 Tech & Electronics (ტექნიკა)
+   - iPhone
+   - Laptops (ლეპტოპი)
+   - Gaming Devices
+   - Cameras (კამერები)
+
+6. 👕 Clothing & Fashion (ტანსაცმელი)
+   - Brands (ბრენდები)
+   - Shoes (ფეხსაცმელი)
+   - Accessories (აქსესუარები)
+
+7. 🛋 Furniture (ავეჯი)
+   - Sofa (დივანი)
+   - Bed (საწოლი)
+   - Table (მაგიდა)
+
+8. 🐶 Pets (ცხოველები)
+   - Dogs (ძაღლები)
+   - Cats (კატები)
+   - Pet Accessories
+
+9. 👶 Kids & Baby (საბავშვო)
+   - Toys (სათამაშოები)
+   - Strollers (ეტლები)
+
+10. 💄 Beauty & Wellness (სილამაზე)
+    - Cosmetics (კოსმეტიკა)
+    - Salons (სალონები)
+
+11. 🍔 Food & Catering (საკვები)
+    - Delivery
+    - Restaurants (რესტორნები)
+
+12. 🎮 Gaming (Gaming)
+    - PS5
+    - Gaming PC
+    - Gaming Accounts
+
+### 4. LOCATION / CITIES SYSTEM
+Users must be able to filter listings by specific cities in Greece and Georgia:
+- Greece: Athens (Αθήνα), Thessaloniki (Θεσσαλονίκη), Patras (Πάτρα), Heraklion (Ηράკλειо), Larissa (Λάρισα), Volos (Βόλος), Rhodes (Ρόδος), Chania (Χανιά), Kavala (Καβάλα), Serres (Σέρρες), Corfu (Κέρκυρα).
+- Georgia: Tbilisi, Batumi, Kutaisi, Rustavi, Zugdidi, Gori, Telavi.
+
+### 5. LISTING TYPES & VISUALS
+- VIP Listings: Must feature a distinct Golden Glow effect around the card and appear in the top prominent slider.
+- TOP Listings: Appears pinned at the top of regular search results.
+- Regular Listings: Standard elegant card design.
+
+### 6. USER PROFILE & TRUST FEATURES
+Each user profile must include:
+- Personal Profile Info
+- User Rating System (Stars)
+- Verification Status (Verified Badge for "Real Sellers")
+- User's Active Listings
+- Followers & Following count
+- User Reviews
+
+### 7. MESSENGER-STYLE CHAT SYSTEM
+A real-time chat interface supporting:
+- Photo attachments
+- Voice messages
+- Message status (Seen / Unseen)
+- User availability (Online / Offline status)
+
+### 8. PAYMENT INTEGRATION INTERFACE
+Display and integrate placeholders for the following payment gateways:
+- Visa, Mastercard, Apple Pay, Google Pay, PayPal.
+
+### 9. FUTURE EXTENSIONS (Prepare codebase for scalability)
+Structure the database and API architecture so we can easily add:
+- AI translation for auto-translating ads between Georgian and Greek.
+- AI ad boost recommendations.
+- Interactive Map system for live location tracking.
+- Automated Delivery and Booking modules.
+- Travel section and public document assistance tools.
+
+Please generate the complete codebase (frontend, backend, database models, and styling) matching this exact specification and the provided image layout perfectly.
