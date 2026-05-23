@@ -1144,3 +1144,85 @@ export const GetAdminShopperOrdersResponseItem = zod.object({
 export const GetAdminShopperOrdersResponse = zod.array(GetAdminShopperOrdersResponseItem)
 
 
+/**
+ * @summary Register with phone and password — sends SMS verification code
+ */
+export const registerUserBodyPasswordMin = 6;
+
+
+
+export const RegisterUserBody = zod.object({
+  "phone": zod.string(),
+  "password": zod.string().min(registerUserBodyPasswordMin),
+  "name": zod.string()
+})
+
+
+/**
+ * @summary Verify SMS code to activate account
+ */
+export const VerifyPhoneBody = zod.object({
+  "phone": zod.string(),
+  "code": zod.string()
+})
+
+export const VerifyPhoneResponse = zod.object({
+  "userId": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "isPhoneVerified": zod.boolean(),
+  "avatar": zod.string().nullish(),
+  "membershipType": zod.string().optional()
+})
+
+
+/**
+ * @summary Login with phone and password
+ */
+export const LoginUserBody = zod.object({
+  "phone": zod.string(),
+  "password": zod.string()
+})
+
+export const LoginUserResponse = zod.object({
+  "userId": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "isPhoneVerified": zod.boolean(),
+  "avatar": zod.string().nullish(),
+  "membershipType": zod.string().optional()
+})
+
+
+/**
+ * @summary Request password reset — sends SMS code
+ */
+export const RequestPasswordResetBody = zod.object({
+  "phone": zod.string()
+})
+
+export const RequestPasswordResetResponse = zod.object({
+  "message": zod.string(),
+  "devCode": zod.string().optional()
+})
+
+
+/**
+ * @summary Verify reset code and set new password
+ */
+export const resetPasswordBodyNewPasswordMin = 6;
+
+
+
+export const ResetPasswordBody = zod.object({
+  "phone": zod.string(),
+  "code": zod.string(),
+  "newPassword": zod.string().min(resetPasswordBodyNewPasswordMin)
+})
+
+export const ResetPasswordResponse = zod.object({
+  "message": zod.string(),
+  "devCode": zod.string().optional()
+})
+
+

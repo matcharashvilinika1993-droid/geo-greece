@@ -447,6 +447,53 @@ export interface AdminStats {
   newListingsToday?: number;
 }
 
+export interface RegisterInput {
+  phone: string;
+  /** @minLength 6 */
+  password: string;
+  name: string;
+}
+
+export interface VerifyPhoneInput {
+  phone: string;
+  code: string;
+}
+
+export interface LoginInput {
+  phone: string;
+  password: string;
+}
+
+export interface RequestResetInput {
+  phone: string;
+}
+
+export interface ResetPasswordInput {
+  phone: string;
+  code: string;
+  /** @minLength 6 */
+  newPassword: string;
+}
+
+export interface AuthResponse {
+  userId: number;
+  name: string;
+  phone: string;
+  isPhoneVerified: boolean;
+  /** @nullable */
+  avatar?: string | null;
+  membershipType?: string;
+}
+
+export interface AuthMessageResponse {
+  message: string;
+  devCode?: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
+
 export type GetListingsParams = {
 category?: string;
 subcategory?: string;

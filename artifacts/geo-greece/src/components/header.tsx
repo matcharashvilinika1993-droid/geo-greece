@@ -1,78 +1,152 @@
+import { useState } from "react";
 import { Link } from "wouter";
-import { Search, MapPin, User, MessageCircle, Heart, PlusCircle, Globe } from "lucide-react";
+import { Search, MapPin, User, MessageCircle, Heart, PlusCircle, Globe, LogOut, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language-context";
+import AuthModal, { useAuthSession } from "@/components/auth-modal";
 
 export function Header() {
   const { language, setLanguage, t } = useLanguage();
+  const session = useAuthSession();
+  const [user, setUser] = useState<{ userId: number; name: string; phone: string; avatar?: string | null } | null>(
+    () => session.get()
+  );
+  const [authOpen, setAuthOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const handleLogin = (u: { userId: number; name: string; phone: string; membershipType?: string; avatar?: string | null }) => {
+    session.set(u);
+    setUser(u);
+  };
+
+  const handleLogout = () => {
+    session.clear();
+    setUser(null);
+    setDropdownOpen(false);
+  };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-          <div className="flex flex-col items-start leading-none">
-            <span className="text-xl font-bold tracking-wider text-primary">GEO GREECE</span>
-            <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Connect • Buy • Sell</span>
-          </div>
-        </Link>
+    <>
+      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-2">
+            <div className="flex flex-col items-start leading-none">
+              <span className="text-xl font-bold tracking-wider text-primary">GEO GREECE</span>
+              <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Connect • Buy • Sell</span>
+            </div>
+          </Link>
 
-        {/* Search */}
-        <div className="hidden md:flex flex-1 max-w-xl mx-8 relative">
-          <div className="relative w-full flex items-center">
-            <Search className="absolute left-3 text-muted-foreground w-4 h-4" />
-            <input 
-              type="text" 
-              placeholder={t("Αναζήτηση...", "ძებნა...")}
-              className="w-full h-10 pl-10 pr-4 rounded-full bg-secondary/50 border-border focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm outline-none"
-            />
-            <Button size="sm" className="absolute right-1 h-8 rounded-full rounded-l-none">
-              {t("Αναζήτηση", "ძებნა")}
-            </Button>
+          {/* Search */}
+          <div className="hidden md:flex flex-1 max-w-xl mx-8 relative">
+            <div className="relative w-full flex items-center">
+              <Search className="absolute left-3 text-muted-foreground w-4 h-4" />
+              <input
+                type="text"
+                placeholder={t("Αναζήτηση...", "ძებნა...")}
+                className="w-full h-10 pl-10 pr-4 rounded-full bg-secondary/50 border-border focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm outline-none"
+              />
+              <Button size="sm" className="absolute right-1 h-8 rounded-full rounded-l-none">
+                {t("Αναζήτηση", "ძებნა")}
+              </Button>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-4">
+            {/* Language toggle */}
+            <div className="flex items-center bg-secondary/50 rounded-full p-1">
+              <button
+                onClick={() => setLanguage("el")}
+                className={`text-xs px-2 py-1 rounded-full transition-colors flex items-center gap-1 ${language === "el" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                <Globe className="w-3 h-3" /> EL
+              </button>
+              <button
+                onClick={() => setLanguage("ka")}
+                className={`text-xs px-2 py-1 rounded-full transition-colors flex items-center gap-1 ${language === "ka" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                <Globe className="w-3 h-3" /> KA
+              </button>
+            </div>
+
+            <Link href="/messages">
+              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
+                <MessageCircle className="w-5 h-5" />
+              </Button>
+            </Link>
+
+            <Link href="/favorites">
+              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary hidden sm:flex">
+                <Heart className="w-5 h-5" />
+              </Button>
+            </Link>
+
+            {/* User area — logged in vs logged out */}
+            {user ? (
+              <div className="relative">
+                <button
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  className="flex items-center gap-2 rounded-full px-3 py-1.5 bg-secondary/60 hover:bg-secondary transition-colors text-sm font-medium"
+                >
+                  {user.avatar ? (
+                    <img src={user.avatar} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
+                      <User className="w-3.5 h-3.5 text-primary" />
+                    </div>
+                  )}
+                  <span className="max-w-[80px] truncate hidden sm:block">{user.name}</span>
+                  <ChevronDown className="w-3 h-3 text-muted-foreground" />
+                </button>
+
+                {dropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-44 bg-card border border-border/60 rounded-xl shadow-lg z-50 py-1 overflow-hidden">
+                    <Link
+                      href={`/profile/${user.userId}`}
+                      onClick={() => setDropdownOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-secondary transition-colors"
+                    >
+                      <User className="w-4 h-4 text-muted-foreground" /> My Profile
+                    </Link>
+                    <hr className="border-border/40 my-1" />
+                    <button
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
+                    >
+                      <LogOut className="w-4 h-4" /> Sign Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground hover:text-primary"
+                onClick={() => setAuthOpen(true)}
+                title="Sign In"
+              >
+                <User className="w-5 h-5" />
+              </Button>
+            )}
+
+            <Link href="/post">
+              <Button className="hidden sm:flex gap-2 rounded-full">
+                <PlusCircle className="w-4 h-4" />
+                {t("Καταχώρηση", "განცხადების დამატება")}
+              </Button>
+            </Link>
           </div>
         </div>
+      </header>
 
-        {/* Actions */}
-        <div className="flex items-center gap-4">
-          <div className="flex items-center bg-secondary/50 rounded-full p-1">
-            <button 
-              onClick={() => setLanguage('el')}
-              className={`text-xs px-2 py-1 rounded-full transition-colors flex items-center gap-1 ${language === 'el' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-            >
-              <Globe className="w-3 h-3" /> EL
-            </button>
-            <button 
-              onClick={() => setLanguage('ka')}
-              className={`text-xs px-2 py-1 rounded-full transition-colors flex items-center gap-1 ${language === 'ka' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-            >
-              <Globe className="w-3 h-3" /> KA
-            </button>
-          </div>
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onSuccess={handleLogin} />
 
-          <Link href="/messages">
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
-              <MessageCircle className="w-5 h-5" />
-            </Button>
-          </Link>
-          <Link href="/favorites">
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary hidden sm:flex">
-              <Heart className="w-5 h-5" />
-            </Button>
-          </Link>
-          <Link href="/profile/1">
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
-              <User className="w-5 h-5" />
-            </Button>
-          </Link>
-
-          <Link href="/post">
-            <Button className="hidden sm:flex gap-2 rounded-full">
-              <PlusCircle className="w-4 h-4" />
-              {t("Καταχώρηση", "განცხადების დამატება")}
-            </Button>
-          </Link>
-        </div>
-      </div>
-    </header>
+      {/* Close dropdown when clicking outside */}
+      {dropdownOpen && (
+        <div className="fixed inset-0 z-40" onClick={() => setDropdownOpen(false)} />
+      )}
+    </>
   );
 }

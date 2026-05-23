@@ -28,6 +28,8 @@ tags:
     description: Personal shopper service
   - name: admin
     description: Admin dashboard operations
+  - name: auth
+    description: Authentication and SMS verification
 
 paths:
   /healthz:
@@ -854,6 +856,131 @@ paths:
                 items:
                   $ref: "#/components/schemas/ShopperOrder"
 
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register with phone and password — sends SMS verification code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created, verification code sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessageResponse"
+        "409":
+          description: Phone already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/verify-phone:
+    post:
+      operationId: verifyPhone
+      tags: [auth]
+      summary: Verify SMS code to activate account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyPhoneInput"
+      responses:
+        "200":
+          description: Phone verified, returns user session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid or expired code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login with phone and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/request-reset:
+    post:
+      operationId: requestPasswordReset
+      tags: [auth]
+      summary: Request password reset — sends SMS code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestResetInput"
+      responses:
+        "200":
+          description: Reset code sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessageResponse"
+        "404":
+          description: Phone not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      summary: Verify reset code and set new password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordInput"
+      responses:
+        "200":
+          description: Password updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessageResponse"
+        "400":
+          description: Invalid or expired code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -1424,3 +1551,85 @@ components:
           type: integer
         newListingsToday:
           type: integer
+
+    RegisterInput:
+      type: object
+      required: [phone, password, name]
+      properties:
+        phone:
+          type: string
+        password:
+          type: string
+          minLength: 6
+        name:
+          type: string
+
+    VerifyPhoneInput:
+      type: object
+      required: [phone, code]
+      properties:
+        phone:
+          type: string
+        code:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [phone, password]
+      properties:
+        phone:
+          type: string
+        password:
+          type: string
+
+    RequestResetInput:
+      type: object
+      required: [phone]
+      properties:
+        phone:
+          type: string
+
+    ResetPasswordInput:
+      type: object
+      required: [phone, code, newPassword]
+      properties:
+        phone:
+          type: string
+        code:
+          type: string
+        newPassword:
+          type: string
+          minLength: 6
+
+    AuthResponse:
+      type: object
+      required: [userId, name, phone, isPhoneVerified]
+      properties:
+        userId:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        isPhoneVerified:
+          type: boolean
+        avatar:
+          type: ["string", "null"]
+        membershipType:
+          type: string
+
+    AuthMessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        devCode:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

@@ -1,0 +1,229 @@
+import { Router, type IRouter } from "express";
+import { eq, and, gt } from "drizzle-orm";
+import bcrypt from "bcryptjs";
+import { db, usersTable, phoneVerificationsTable } from "@workspace/db";
+import {
+  RegisterUserBody,
+  VerifyPhoneBody,
+  VerifyPhoneResponse,
+  LoginUserBody,
+  LoginUserResponse,
+  RequestPasswordResetBody,
+  ResetPasswordBody,
+} from "@workspace/api-zod";
+import { generateCode, sendSms } from "../lib/sms";
+import { serializeDates } from "../lib/serialize";
+
+const router: IRouter = Router();
+
+router.post("/auth/register", async (req, res): Promise<void> => {
+  const parsed = RegisterUserBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const { phone, password, name } = parsed.data;
+
+  const [existing] = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.phone, phone));
+
+  if (existing) {
+    res.status(409).json({ error: "Phone number already registered" });
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  await db.insert(usersTable).values({ name, phone, passwordHash, isPhoneVerified: false });
+
+  const code = generateCode();
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+  await db.insert(phoneVerificationsTable).values({ phone, code, type: "registration", expiresAt });
+
+  await sendSms(phone, `GEO GREECE: Your verification code is ${code}. Expires in 10 minutes.`);
+
+  const devCode = process.env.NODE_ENV !== "production" ? code : undefined;
+  res.status(201).json({ message: "Verification code sent to your phone", ...(devCode ? { devCode } : {}) });
+});
+
+router.post("/auth/verify-phone", async (req, res): Promise<void> => {
+  const parsed = VerifyPhoneBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const { phone, code } = parsed.data;
+  const now = new Date();
+
+  const [verification] = await db
+    .select()
+    .from(phoneVerificationsTable)
+    .where(
+      and(
+        eq(phoneVerificationsTable.phone, phone),
+        eq(phoneVerificationsTable.code, code),
+        eq(phoneVerificationsTable.type, "registration"),
+        eq(phoneVerificationsTable.used, false),
+        gt(phoneVerificationsTable.expiresAt, now),
+      ),
+    );
+
+  if (!verification) {
+    res.status(400).json({ error: "Invalid or expired verification code" });
+    return;
+  }
+
+  await db
+    .update(phoneVerificationsTable)
+    .set({ used: true })
+    .where(eq(phoneVerificationsTable.id, verification.id));
+
+  const [user] = await db
+    .update(usersTable)
+    .set({ isPhoneVerified: true })
+    .where(eq(usersTable.phone, phone))
+    .returning();
+
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+
+  res.json(
+    VerifyPhoneResponse.parse(
+      serializeDates({
+        userId: user.id,
+        name: user.name,
+        phone: user.phone!,
+        isPhoneVerified: user.isPhoneVerified,
+        avatar: user.avatar,
+        membershipType: user.membershipType,
+      }),
+    ),
+  );
+});
+
+router.post("/auth/login", async (req, res): Promise<void> => {
+  const parsed = LoginUserBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const { phone, password } = parsed.data;
+
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.phone, phone));
+
+  if (!user || !user.passwordHash) {
+    res.status(401).json({ error: "Invalid phone number or password" });
+    return;
+  }
+
+  if (user.isBanned) {
+    res.status(403).json({ error: "This account has been suspended" });
+    return;
+  }
+
+  if (!user.isPhoneVerified) {
+    res.status(403).json({ error: "Please verify your phone number first" });
+    return;
+  }
+
+  const valid = await bcrypt.compare(password, user.passwordHash);
+  if (!valid) {
+    res.status(401).json({ error: "Invalid phone number or password" });
+    return;
+  }
+
+  await db.update(usersTable).set({ isOnline: true }).where(eq(usersTable.id, user.id));
+
+  res.json(
+    LoginUserResponse.parse(
+      serializeDates({
+        userId: user.id,
+        name: user.name,
+        phone: user.phone!,
+        isPhoneVerified: user.isPhoneVerified,
+        avatar: user.avatar,
+        membershipType: user.membershipType,
+      }),
+    ),
+  );
+});
+
+router.post("/auth/request-reset", async (req, res): Promise<void> => {
+  const parsed = RequestPasswordResetBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const { phone } = parsed.data;
+
+  const [user] = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(and(eq(usersTable.phone, phone), eq(usersTable.isPhoneVerified, true)));
+
+  if (!user) {
+    res.status(404).json({ error: "No verified account found for this phone number" });
+    return;
+  }
+
+  const code = generateCode();
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+  await db.insert(phoneVerificationsTable).values({ phone, code, type: "password_reset", expiresAt });
+
+  await sendSms(phone, `GEO GREECE: Your password reset code is ${code}. Expires in 10 minutes.`);
+
+  const devCode = process.env.NODE_ENV !== "production" ? code : undefined;
+  res.json({ message: "Reset code sent to your phone", ...(devCode ? { devCode } : {}) });
+});
+
+router.post("/auth/reset-password", async (req, res): Promise<void> => {
+  const parsed = ResetPasswordBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const { phone, code, newPassword } = parsed.data;
+  const now = new Date();
+
+  const [verification] = await db
+    .select()
+    .from(phoneVerificationsTable)
+    .where(
+      and(
+        eq(phoneVerificationsTable.phone, phone),
+        eq(phoneVerificationsTable.code, code),
+        eq(phoneVerificationsTable.type, "password_reset"),
+        eq(phoneVerificationsTable.used, false),
+        gt(phoneVerificationsTable.expiresAt, now),
+      ),
+    );
+
+  if (!verification) {
+    res.status(400).json({ error: "Invalid or expired reset code" });
+    return;
+  }
+
+  await db
+    .update(phoneVerificationsTable)
+    .set({ used: true })
+    .where(eq(phoneVerificationsTable.id, verification.id));
+
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+
+  await db.update(usersTable).set({ passwordHash }).where(eq(usersTable.phone, phone));
+
+  res.json({ message: "Password updated successfully. You can now log in." });
+});
+
+export default router;

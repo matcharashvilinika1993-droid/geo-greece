@@ -35,7 +35,7 @@ export default function Home() {
             transition={{ delay: 0.1 }}
             className="text-4xl md:text-6xl font-bold tracking-tight mb-6 max-w-4xl"
           >
-            {t("Αγοράστε, Πουλήστε & Συνδεθείτε", "იყიდეთ, გაყიდეთ და დაუკავშირდით")} <br />
+            {t("Αγοράστε, Πουλήστε & Συνδεθείτε", "იყიდეთ, გაყიდეთ, იურთერთეთ ერთ სივრცეში")} <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-200">
               {t("Στην Ελλάδα", "საბერძნეთში")}
             </span>
@@ -96,7 +96,7 @@ export default function Home() {
             </Link>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {vipListings?.slice(0, 4).map((listing, i) => (
               <motion.div
                 key={listing.id}
@@ -145,7 +145,7 @@ export default function Home() {
             </h2>
             <p className="text-muted-foreground mb-8 text-lg">
               {t("Αγοράστε από επίσημα καταστήματα (Nike, Apple, Zara κλπ) στην Ελλάδα. Εμείς ψωνίζουμε για εσάς και σας τα στέλνουμε με ασφάλεια.", 
-                 "შეუკვეთეთ ოფიციალური ბრენდის მაღაზიებიდან საბერძნეთში. ჩვენ ვყიდულობთ და გიგზავნით უსაფრთხოდ.")}
+                 "შეუკვეთეთ ნივთები,ტანისამოსი და სხვა...ოფიციალური ბრენდის მაღაზიებიდან საბერძნეთში. ჩვენ ვყიდულობთ და გიგზავნით უსაფრთხოდ საქართველოში.")}
             </p>
             <Link href="/shopper">
               <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-lg px-8 h-14 shadow-[0_0_20px_rgba(212,168,67,0.4)]">
@@ -216,10 +216,10 @@ export default function Home() {
               <img src={mockupImg} alt="" className="w-64" />
             </div>
             <div className="relative z-10 max-w-2xl">
-              <h2 className="text-3xl font-bold mb-4">{t("Συνδεθείτε με την κοινότητα", "დაუკავშირდით თემს")}</h2>
+              <h2 className="text-3xl font-bold mb-4">{t("Συνδεθείτε με την κοινότητα", "ყველაფერი ერთ სივრცეში")}</h2>
               <p className="text-muted-foreground mb-6 text-lg">
                 {t("Η μεγαλύτερη πλατφόρμα για Έλληνες και Γεωργιανούς. Βρείτε δουλειά, σπίτι, υπηρεσίες με ένα κλικ.", 
-                   "უდიდესი პლატფორმა ბერძნებისა და ქართველებისთვის. იპოვეთ სამუშაო, სახლი, სერვისები ერთი დაწკაპუნებით.")}
+                   "უდიდესი პლატფორმა ქართველებისთვის. იპოვეთ სამუშაო, სახლი, სერვისები, ნივთები, ტექნიკა, და სხვა.. ერთ სივრცეში...")}
               </p>
               <div className="flex gap-4">
                 <Link href="/post">

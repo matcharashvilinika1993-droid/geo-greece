@@ -9,7 +9,7 @@ Here is the exact structure, feature list, and requirement logic you must implem
 
 ### 2. HOME PAGE STRUCTURE
 #### Header / Top Section:
-- Logo: "GEO GREECE" (Connect · Buy · Sell · Grow).
+- Logo: "GEO GRECEE" (Connect · Buy · Sell · Grow).
 - Language Switcher: Bilingual toggle between Georgian (ქართული) and Greek (Ελληνικά).
 - Global Search Bar.
 - Header Icons: Notifications, Messages (Chat), User Profile.
