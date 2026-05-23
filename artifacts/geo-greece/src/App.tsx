@@ -15,6 +15,7 @@ import PostListing from "@/pages/post-listing";
 import Admin from "@/pages/admin";
 import Checkout from "@/pages/checkout";
 import Shopper from "@/pages/shopper";
+import SearchResults from "@/pages/search";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ function Router() {
         <Route path="/admin" component={Admin} />
         <Route path="/checkout/:listingId" component={Checkout} />
         <Route path="/shopper" component={Shopper} />
+        <Route path="/search" component={SearchResults} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

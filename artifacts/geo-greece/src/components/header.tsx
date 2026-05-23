@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Search, MapPin, User, MessageCircle, Heart, PlusCircle, Globe, LogOut, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language-context";
@@ -8,11 +8,13 @@ import AuthModal, { useAuthSession } from "@/components/auth-modal";
 export function Header() {
   const { language, setLanguage, t } = useLanguage();
   const session = useAuthSession();
+  const [, setLocation] = useLocation();
   const [user, setUser] = useState<{ userId: number; name: string; phone: string; avatar?: string | null } | null>(
     () => session.get()
   );
   const [authOpen, setAuthOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [searchQ, setSearchQ] = useState("");
 
   const handleLogin = (u: { userId: number; name: string; phone: string; membershipType?: string; avatar?: string | null }) => {
     session.set(u);
@@ -23,6 +25,13 @@ export function Header() {
     session.clear();
     setUser(null);
     setDropdownOpen(false);
+  };
+
+  const handleSearch = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const q = searchQ.trim();
+    if (!q) return;
+    setLocation(`/search?q=${encodeURIComponent(q)}`);
   };
 
   return (
@@ -38,19 +47,25 @@ export function Header() {
           </Link>
 
           {/* Search */}
-          <div className="hidden md:flex flex-1 max-w-xl mx-8 relative">
+          <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-xl mx-8 relative">
             <div className="relative w-full flex items-center">
               <Search className="absolute left-3 text-muted-foreground w-4 h-4" />
               <input
                 type="text"
+                value={searchQ}
+                onChange={e => setSearchQ(e.target.value)}
                 placeholder={t("Αναζήτηση...", "ძებნა...")}
                 className="w-full h-10 pl-10 pr-4 rounded-full bg-secondary/50 border-border focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm outline-none"
               />
-              <Button size="sm" className="absolute right-1 h-8 rounded-full rounded-l-none">
+              <Button
+                type="submit"
+                size="sm"
+                className="absolute right-1 h-8 rounded-full rounded-l-none"
+              >
                 {t("Αναζήτηση", "ძებნა")}
               </Button>
             </div>
-          </div>
+          </form>
 
           {/* Actions */}
           <div className="flex items-center gap-4">
@@ -82,7 +97,7 @@ export function Header() {
               </Button>
             </Link>
 
-            {/* User area — logged in vs logged out */}
+            {/* User area */}
             {user ? (
               <div className="relative">
                 <button
@@ -143,7 +158,6 @@ export function Header() {
 
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onSuccess={handleLogin} />
 
-      {/* Close dropdown when clicking outside */}
       {dropdownOpen && (
         <div className="fixed inset-0 z-40" onClick={() => setDropdownOpen(false)} />
       )}

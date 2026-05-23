@@ -223,3 +223,18 @@
     inset: -1px;
   }
 }
+
+/* Infinite brand logo marquee */
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  animation: marquee 18s linear infinite;
+  width: max-content;
+}
+
+/* Promo carousel — hide scrollbar on all browsers */
+.promo-carousel::-webkit-scrollbar { display: none; }
+.promo-carousel { -ms-overflow-style: none; scrollbar-width: none; }
