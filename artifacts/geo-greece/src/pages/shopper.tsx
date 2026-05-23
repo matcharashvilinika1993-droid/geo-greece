@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLanguage } from "@/lib/language-context";
 import { useCreateShopperOrder, useGetShopperOrders } from "@workspace/api-client-react";
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,6 +51,7 @@ export default function Shopper() {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <BackButton className="mb-4" />
       {/* Hero Section */}
       <section className="text-center mb-16 max-w-3xl mx-auto">
         <h1 className="text-4xl md:text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-200">

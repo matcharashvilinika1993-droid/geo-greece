@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MapPin, Star, ShieldCheck, Grid, Users, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/back-button";
 
 export default function Profile() {
   const { t } = useLanguage();
@@ -24,6 +25,7 @@ export default function Profile() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <BackButton className="mb-6" />
       {/* Profile Header */}
       <div className="bg-card border border-border rounded-2xl p-8 mb-8 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-r from-primary/20 to-background"></div>

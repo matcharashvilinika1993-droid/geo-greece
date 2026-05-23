@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { ImagePlus, Crown } from "lucide-react";
 import { useCreateListing, useGetCategories } from "@workspace/api-client-react";
+import { BackButton } from "@/components/back-button";
 
 export default function PostListing() {
   const { t } = useLanguage();
@@ -15,6 +16,7 @@ export default function PostListing() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-3xl">
+      <BackButton className="mb-6" />
       <h1 className="text-3xl font-bold mb-8">{t("Νέα Αγγελία", "ახალი განცხადება")}</h1>
       
       <div className="space-y-8">

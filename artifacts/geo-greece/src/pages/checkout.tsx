@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Banknote, CreditCard, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
+import { BackButton } from "@/components/back-button";
 
 export default function Checkout() {
   const { t } = useLanguage();
@@ -65,6 +66,7 @@ export default function Checkout() {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="max-w-3xl mx-auto">
+        <BackButton className="mb-6" />
         <h1 className="text-3xl font-bold mb-8">Checkout</h1>
         
         {/* Listing Info */}

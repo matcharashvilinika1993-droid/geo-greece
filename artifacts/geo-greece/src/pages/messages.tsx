@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Send, Image as ImageIcon, Mic, MessageSquare } from "lucide-react";
+import { BackButton } from "@/components/back-button";
 
 // Mock current user ID for demonstration
 const CURRENT_USER_ID = 1;
@@ -24,7 +25,9 @@ export default function Messages() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-8 h-[calc(100vh-4rem)] flex gap-6">
+    <div className="container mx-auto px-4 py-8">
+      <BackButton className="mb-4" />
+      <div className="h-[calc(100vh-10rem)] flex gap-6">
       {/* Sidebar: Conversations */}
       <div className="w-full md:w-80 lg:w-96 flex-shrink-0 flex flex-col bg-card border border-border rounded-2xl overflow-hidden h-[80vh]">
         <div className="p-4 border-b border-border/50">
@@ -121,6 +124,7 @@ export default function Messages() {
             <p>{t("Επιλέξτε μια συνομιλία", "აირჩიეთ მიმოწერა")}</p>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

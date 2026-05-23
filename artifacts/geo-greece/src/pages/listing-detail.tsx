@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { MapPin, MessageSquare, Phone, ShieldCheck, Heart, Share2, ShoppingCart } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLocation } from "wouter";
+import { BackButton } from "@/components/back-button";
 
 export default function ListingDetail() {
   const { t } = useLanguage();
@@ -21,6 +22,7 @@ export default function ListingDetail() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <BackButton className="mb-6" />
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Main Content */}
         <div className="flex-1 space-y-6">
