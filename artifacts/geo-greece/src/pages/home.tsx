@@ -64,9 +64,9 @@ export default function Home() {
             transition={{ delay: 0.1 }}
             className="text-4xl md:text-6xl font-bold tracking-tight mb-6 max-w-4xl"
           >
-            {t("Αγοράστε, Πουλήστε & Συνδεθείτε", "იყიდეთ, გაყიდეთ, იურთერთეთ ერთ სივრცეში")} <br />
+            {t(",Αγοράστε, Πουλήστε & Συνδεθείτε", "იყიდეთ, გაყიდეთ, იურთერთეთ ერთ სივრცეში.")} <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-200">
-              {t("Στην Ελλάδα", "საბერძნეთში")}
+              {t("Στην Ελλάδα", "საბერძნეთის ქართველობა")}
             </span>
           </motion.h1>
 
