@@ -8,16 +8,45 @@ import { Search, MapPin, Grid, ShieldCheck, Crown, MessageSquare, Clock, Shoppin
 import { motion } from "framer-motion";
 
 const BRAND_LOGOS = [
-  { name: "NIKE", color: "#f5f5f5" },
-  { name: "ADIDAS", color: "#f5f5f5" },
-  { name: "ZARA", color: "#f5f5f5" },
-  { name: "BERSHKA", color: "#f5f5f5" },
-  { name: "PUMA", color: "#f5f5f5" },
-  { name: "NIKE", color: "#f5f5f5" },
-  { name: "ADIDAS", color: "#f5f5f5" },
-  { name: "ZARA", color: "#f5f5f5" },
-  { name: "BERSHKA", color: "#f5f5f5" },
-  { name: "PUMA", color: "#f5f5f5" },
+  { name: "ZARA" },
+  { name: "NIKE" },
+  { name: "ADIDAS" },
+  { name: "PUMA" },
+  { name: "MASSIMO DUTTI" },
+  { name: "BERSHKA" },
+  { name: "PULL&BEAR" },
+  { name: "STRADIVARIUS" },
+  { name: "H&M" },
+  { name: "MANGO" },
+  { name: "TOMMY HILFIGER" },
+  { name: "HUGO BOSS" },
+  { name: "LOUIS VUITTON" },
+  { name: "GUCCI" },
+  { name: "PRADA" },
+  { name: "CHANEL" },
+  { name: "ATTICA" },
+  { name: "JUMBO" },
+  { name: "KOTSOVOLOS" },
+  // duplicate set for seamless loop
+  { name: "ZARA" },
+  { name: "NIKE" },
+  { name: "ADIDAS" },
+  { name: "PUMA" },
+  { name: "MASSIMO DUTTI" },
+  { name: "BERSHKA" },
+  { name: "PULL&BEAR" },
+  { name: "STRADIVARIUS" },
+  { name: "H&M" },
+  { name: "MANGO" },
+  { name: "TOMMY HILFIGER" },
+  { name: "HUGO BOSS" },
+  { name: "LOUIS VUITTON" },
+  { name: "GUCCI" },
+  { name: "PRADA" },
+  { name: "CHANEL" },
+  { name: "ATTICA" },
+  { name: "JUMBO" },
+  { name: "KOTSOVOLOS" },
 ];
 
 export default function Home() {
@@ -197,12 +226,12 @@ export default function Home() {
 
                 {/* Brand logos marquee */}
                 <div className="relative overflow-hidden h-7 mb-4 rounded-md">
-                  <div className="marquee-track flex items-center gap-6 absolute whitespace-nowrap">
+                  <div className="marquee-track flex items-center gap-8 absolute whitespace-nowrap">
                     {BRAND_LOGOS.map((b, i) => (
                       <span
                         key={i}
-                        className="text-xs font-black tracking-widest select-none"
-                        style={{ color: b.color, opacity: 0.45, letterSpacing: "0.15em" }}
+                        className="text-[11px] font-black select-none text-foreground/40"
+                        style={{ letterSpacing: "0.18em" }}
                       >
                         {b.name}
                       </span>
