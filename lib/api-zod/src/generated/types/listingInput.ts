@@ -20,5 +20,5 @@ export interface ListingInput {
   listingType?: ListingInputListingType;
   imageUrl?: string;
   imageUrls?: string[];
-  userId: number;
+  userId?: number;
 }

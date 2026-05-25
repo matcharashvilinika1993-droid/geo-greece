@@ -18,6 +18,7 @@ import {
   CreateListingBody,
 } from "@workspace/api-zod";
 import { serializeDates } from "../lib/serialize";
+import { requireAuth } from "../middlewares/require-auth";
 
 const router: IRouter = Router();
 
@@ -63,18 +64,27 @@ router.get("/listings", async (req, res): Promise<void> => {
   res.json(GetListingsResponse.parse(serializeDates(listings)));
 });
 
-router.post("/listings", async (req, res): Promise<void> => {
+router.post("/listings", requireAuth, async (req, res): Promise<void> => {
   const parsed = CreateListingBody.safeParse(req.body);
   if (!parsed.success) {
+    req.log.warn({ issues: parsed.error.issues, body: req.body }, "Listing create validation failed");
     res.status(400).json({ error: parsed.error.message });
     return;
   }
 
+  // Always derive owner from the session — never from the request body.
+  // Even if the client sends userId, we overwrite it here.
+  const { userId: _ignored, ...rest } = parsed.data;
+  void _ignored;
+  const me = req.session.userId!;
+
   const [listing] = await db.insert(listingsTable).values({
-    ...parsed.data,
-    imageUrls: parsed.data.imageUrls ?? [],
+    ...rest,
+    userId: me,
+    imageUrls: rest.imageUrls ?? [],
   }).returning();
 
+  req.log.info({ listingId: listing.id, userId: me }, "Listing created");
   res.status(201).json(GetListingResponse.parse(serializeDates(listing)));
 });
 
@@ -134,50 +144,42 @@ router.get("/listings/:id", async (req, res): Promise<void> => {
   res.json(GetListingResponse.parse(serializeDates({ ...listing, viewsCount: listing.viewsCount + 1 })));
 });
 
-router.patch("/listings/:id", async (req, res): Promise<void> => {
+router.patch("/listings/:id", requireAuth, async (req, res): Promise<void> => {
   const params = UpdateListingParams.safeParse(req.params);
-  if (!params.success) {
-    res.status(400).json({ error: params.error.message });
-    return;
-  }
-
+  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
   const parsed = UpdateListingBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
+  if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
+
+  const me = req.session.userId!;
+  const [existing] = await db.select().from(listingsTable).where(eq(listingsTable.id, params.data.id));
+  if (!existing) { res.status(404).json({ error: "Listing not found" }); return; }
+  if (existing.userId !== me) {
+    res.status(403).json({ error: "You can only edit your own listings" });
     return;
   }
 
-  const [listing] = await db
-    .update(listingsTable)
-    .set(parsed.data)
-    .where(eq(listingsTable.id, params.data.id))
-    .returning();
+  // Strip identity & moderation fields so the owner cannot reassign or self-approve.
+  const body = parsed.data as Record<string, unknown>;
+  const { userId: _u, status: _s, isFeatured: _f, ...safe } = body;
+  void _u; void _s; void _f;
 
-  if (!listing) {
-    res.status(404).json({ error: "Listing not found" });
-    return;
-  }
-
+  const [listing] = await db.update(listingsTable).set(safe).where(eq(listingsTable.id, params.data.id)).returning();
   res.json(UpdateListingResponse.parse(serializeDates(listing)));
 });
 
-router.delete("/listings/:id", async (req, res): Promise<void> => {
+router.delete("/listings/:id", requireAuth, async (req, res): Promise<void> => {
   const params = DeleteListingParams.safeParse(req.params);
-  if (!params.success) {
-    res.status(400).json({ error: params.error.message });
+  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
+
+  const me = req.session.userId!;
+  const [existing] = await db.select().from(listingsTable).where(eq(listingsTable.id, params.data.id));
+  if (!existing) { res.status(404).json({ error: "Listing not found" }); return; }
+  if (existing.userId !== me) {
+    res.status(403).json({ error: "You can only delete your own listings" });
     return;
   }
 
-  const [listing] = await db
-    .delete(listingsTable)
-    .where(eq(listingsTable.id, params.data.id))
-    .returning();
-
-  if (!listing) {
-    res.status(404).json({ error: "Listing not found" });
-    return;
-  }
-
+  await db.delete(listingsTable).where(eq(listingsTable.id, params.data.id));
   res.sendStatus(204);
 });
 

@@ -84,7 +84,7 @@ export interface ListingInput {
   listingType?: ListingInputListingType;
   imageUrl?: string;
   imageUrls?: string[];
-  userId: number;
+  userId?: number;
 }
 
 export type ListingUpdateListingType = typeof ListingUpdateListingType[keyof typeof ListingUpdateListingType];

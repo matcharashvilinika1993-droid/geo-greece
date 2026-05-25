@@ -1,142 +1,278 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/language-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { ImagePlus, Crown } from "lucide-react";
+import { Crown, AlertTriangle, Loader2, CheckCircle2 } from "lucide-react";
 import { useCreateListing, useGetCategories, useGetPublicSettings } from "@workspace/api-client-react";
 import { BackButton } from "@/components/back-button";
+import { RequireAuth, useCurrentUser } from "@/components/require-auth";
+
+const CITIES = [
+  { value: "athens", el: "Αθήνα", ka: "ათენი" },
+  { value: "thessaloniki", el: "Θεσσαλονίκη", ka: "სალონიკი" },
+  { value: "patras", el: "Πάτρα", ka: "პატრა" },
+  { value: "heraklion", el: "Ηράκλειο", ka: "ჰერაკლიონი" },
+  { value: "larissa", el: "Λάρισα", ka: "ლარისა" },
+];
 
 export default function PostListing() {
-  const { t } = useLanguage();
+  // RequireAuth blocks guests entirely — they see the login card, never the form.
+  return (
+    <RequireAuth intent="secure">
+      <PostListingForm />
+    </RequireAuth>
+  );
+}
+
+interface FormState {
+  title: string;
+  titleGe: string;
+  description: string;
+  descriptionGe: string;
+  category: string;
+  city: string;
+  price: string;
+  listingType: "regular" | "vip";
+}
+
+function PostListingForm() {
+  const { t, language } = useLanguage();
+  const [, setLocation] = useLocation();
+  const { data: me } = useCurrentUser();
   const { data: categories } = useGetCategories();
   const { data: settings } = useGetPublicSettings();
+  const createListing = useCreateListing();
+
+  const [form, setForm] = useState<FormState>({
+    title: "",
+    titleGe: "",
+    description: "",
+    descriptionGe: "",
+    category: "",
+    city: "",
+    price: "",
+    listingType: "regular",
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const update = <K extends keyof FormState>(k: K, v: FormState[K]) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    setErrors((e) => { const { [k]: _, ...rest } = e; void _; return rest; });
+    setSubmitError(null);
+  };
+
+  // Per-field validation runs client-side as a first guard. The server is
+  // still authoritative and any server error is surfaced in the red banner.
+  const validate = (): boolean => {
+    const next: Record<string, string> = {};
+    if (!form.title.trim() && !form.titleGe.trim()) {
+      next.title = t("Συμπληρώστε τον τίτλο τουλάχιστον σε μία γλώσσα", "შეავსეთ სათაური ერთ ენაზე მაინც");
+    }
+    if (!form.category) next.category = t("Επιλέξτε κατηγορία", "აირჩიეთ კატეგორია");
+    if (!form.city) next.city = t("Επιλέξτε πόλη", "აირჩიეთ ქალაქი");
+    if (form.price && (isNaN(Number(form.price)) || Number(form.price) < 0)) {
+      next.price = t("Μη έγκυρη τιμή", "არასწორი ფასი");
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
   const vipPriceLabel = settings
-    ? new Intl.NumberFormat("en-EU", { style: "currency", currency: settings.vipCurrency }).format(settings.vipPrice)
+    ? new Intl.NumberFormat(language === "el" ? "el-GR" : "ka-GE", {
+        style: "currency", currency: settings.vipCurrency,
+      }).format(settings.vipPrice)
     : "—";
-  
-  // Note: Since no react-hook-form was explicitly asked, we'll build a standard controlled UI form structure
-  // In a real app we'd use react-hook-form here.
+
+  const handleSubmit = () => {
+    setSubmitError(null);
+    if (!validate()) return;
+
+    // userId is intentionally NOT sent — the server derives it from the session.
+    createListing.mutate(
+      {
+        data: {
+          title: form.title.trim() || form.titleGe.trim(),
+          titleGe: form.titleGe.trim() || form.title.trim(),
+          description: form.description.trim() || undefined,
+          descriptionGe: form.descriptionGe.trim() || undefined,
+          category: form.category,
+          city: form.city,
+          price: form.price ? Number(form.price) : undefined,
+          listingType: form.listingType,
+        },
+      },
+      {
+        onSuccess: (listing) => {
+          setLocation(`/listings/${listing.id}`);
+        },
+        onError: (err: unknown) => {
+          // Surface the EXACT backend error to the user — no silent failures.
+          const e = err as { response?: { data?: { error?: string } }; message?: string };
+          setSubmitError(e?.response?.data?.error ?? e?.message ?? t("Σφάλμα κατά την αποθήκευση", "შენახვის შეცდომა"));
+        },
+      },
+    );
+  };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <BackButton className="mb-6" />
-      <h1 className="text-3xl font-bold mb-8">{t("Νέα Αγγελία", "ახალი განცხადება")}</h1>
-      
-      <div className="space-y-8">
-        {/* Category & Type */}
+    <div className="container mx-auto px-4 py-6 sm:py-8 max-w-3xl">
+      <BackButton className="mb-4 sm:mb-6" />
+      <h1 className="text-2xl sm:text-3xl font-bold mb-2">{t("Νέα Αγγελία", "ახალი განცხადება")}</h1>
+      <p className="text-sm text-muted-foreground mb-6 sm:mb-8">
+        {t("Δημοσίευση ως", "გამოქვეყნება როგორც")} <span className="text-primary font-medium">{me?.name}</span>
+      </p>
+
+      <div className="space-y-6">
+        {/* Basics */}
         <Card className="bg-card border-border">
-          <CardContent className="p-6 space-y-6">
+          <CardContent className="p-5 sm:p-6 space-y-5">
             <h3 className="font-semibold text-lg">{t("Βασικές Πληροφορίες", "ძირითადი ინფორმაცია")}</h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">{t("Τίτλος (Ελληνικά)", "სათაური (ბერძნულად)")}</label>
-                <Input placeholder="π.χ. Ενοικιάζεται Διαμέρισμα" className="bg-background" />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">{t("Τίτλος (Γεωργιανά)", "სათაური (ქართულად)")}</label>
-                <Input placeholder="მაგ. ქირავდება ბინა" className="bg-background" />
-              </div>
+              <Field label={t("Τίτλος (Ελληνικά)", "სათაური (ბერძნულად)")} error={errors.title}>
+                <Input value={form.title} onChange={(e) => update("title", e.target.value)}
+                  placeholder={t("π.χ. Ενοικιάζεται Διαμέρισμα", "მაგ. ქირავდება ბინა")}
+                  className="bg-background h-11" inputMode="text" autoComplete="off" />
+              </Field>
+              <Field label={t("Τίτλος (Γεωργιανά)", "სათაური (ქართულად)")}>
+                <Input value={form.titleGe} onChange={(e) => update("titleGe", e.target.value)}
+                  placeholder={t("π.χ. ქირავდება ბინა", "მაგ. ქირავდება ბინა")}
+                  className="bg-background h-11" inputMode="text" autoComplete="off" />
+              </Field>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">{t("Κατηγορία", "კატეგორია")}</label>
-                <select className="w-full h-10 px-3 rounded-md bg-background border border-border outline-none">
+              <Field label={t("Κατηγορία", "კატეგორია")} error={errors.category}>
+                <select value={form.category} onChange={(e) => update("category", e.target.value)}
+                  className="w-full h-11 px-3 rounded-md bg-background border border-border outline-none focus:border-primary">
                   <option value="">{t("Επιλέξτε", "აირჩიეთ")}</option>
-                  {categories?.map(c => (
+                  {categories?.map((c) => (
                     <option key={c.id} value={c.id}>{t(c.name, c.nameGe)}</option>
                   ))}
                 </select>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">{t("Τιμή (€)", "ფასი (€)")}</label>
-                <Input type="number" placeholder="0.00" className="bg-background" />
-              </div>
+              </Field>
+              <Field label={t("Τιμή (€)", "ფასი (€)")} error={errors.price}>
+                <Input type="number" min="0" inputMode="decimal" value={form.price}
+                  onChange={(e) => update("price", e.target.value)} placeholder="0.00"
+                  className="bg-background h-11" />
+              </Field>
             </div>
-            
-            <div className="space-y-2">
-              <label className="text-sm font-medium">{t("Περιοχή", "რეგიონი")}</label>
-              <select className="w-full h-10 px-3 rounded-md bg-background border border-border outline-none">
-                <option value="">{t("Επιλέξτε", "აირჩიეთ")}</option>
-                <option value="athens">Αθήνα / ათენი</option>
-                <option value="thessaloniki">Θεσσαλονίκη / სალონიკი</option>
-              </select>
-            </div>
-          </CardContent>
-        </Card>
 
-        {/* Photos */}
-        <Card className="bg-card border-border">
-          <CardContent className="p-6">
-            <h3 className="font-semibold text-lg mb-4">{t("Φωτογραφίες", "ფოტოები")}</h3>
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
-              <div className="aspect-square rounded-xl border-2 border-dashed border-border flex flex-col items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer bg-background">
-                <ImagePlus className="w-8 h-8 mb-2" />
-                <span className="text-xs font-medium">{t("Προσθήκη", "დამატება")}</span>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground mt-4">{t("Μπορείτε να ανεβάσετε έως 10 φωτογραφίες. (Max 5MB/photo)", "შეგიძლიათ ატვირთოთ 10-მდე ფოტო. (მაქს. 5MB/ფოტო)")}</p>
+            <Field label={t("Πόλη", "ქალაქი")} error={errors.city}>
+              <select value={form.city} onChange={(e) => update("city", e.target.value)}
+                className="w-full h-11 px-3 rounded-md bg-background border border-border outline-none focus:border-primary">
+                <option value="">{t("Επιλέξτε", "აირჩიეთ")}</option>
+                {CITIES.map((c) => (
+                  <option key={c.value} value={c.value}>{language === "el" ? c.el : c.ka}</option>
+                ))}
+              </select>
+            </Field>
           </CardContent>
         </Card>
 
         {/* Description */}
         <Card className="bg-card border-border">
-          <CardContent className="p-6 space-y-4">
+          <CardContent className="p-5 sm:p-6 space-y-4">
             <h3 className="font-semibold text-lg">{t("Περιγραφή", "აღწერა")}</h3>
-            
-            <div className="space-y-2">
-              <label className="text-sm font-medium">{t("Περιγραφή (Ελληνικά)", "აღწერა (ბერძნულად)")}</label>
-              <Textarea placeholder={t("Περιγράψτε...", "აღწერეთ...")} className="min-h-[120px] bg-background" />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">{t("Περιγραφή (Γεωργιανά)", "აღწერა (ქართულად)")}</label>
-              <Textarea placeholder={t("Περιγράψτε...", "აღწერეთ...")} className="min-h-[120px] bg-background" />
-            </div>
+            <Field label={t("Περιγραφή (Ελληνικά)", "აღწერა (ბერძნულად)")}>
+              <Textarea value={form.description} onChange={(e) => update("description", e.target.value)}
+                placeholder={t("Περιγράψτε...", "აღწერეთ...")} className="min-h-[110px] bg-background" />
+            </Field>
+            <Field label={t("Περιγραφή (Γεωργιανά)", "აღწერა (ქართულად)")}>
+              <Textarea value={form.descriptionGe} onChange={(e) => update("descriptionGe", e.target.value)}
+                placeholder={t("Περιγράψτε...", "აღწერეთ...")} className="min-h-[110px] bg-background" />
+            </Field>
           </CardContent>
         </Card>
 
         {/* Promotion */}
-        <Card className="bg-card border-border border-primary/50 relative overflow-hidden">
+        <Card className="bg-card border-border border-primary/40 relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-            <Crown className="w-32 h-32 text-primary" />
+            <Crown className="w-24 h-24 sm:w-32 sm:h-32 text-primary" />
           </div>
-          <CardContent className="p-6 relative z-10 space-y-6">
+          <CardContent className="p-5 sm:p-6 relative z-10 space-y-5">
             <h3 className="font-semibold text-lg flex items-center gap-2">
               <Crown className="w-5 h-5 text-primary" />
               {t("Προώθηση Αγγελίας", "განცხადების პოპულარიზაცია")}
             </h3>
-            
-            <div className="grid gap-4">
-              <label className="flex items-start gap-4 p-4 rounded-xl border border-border bg-background cursor-pointer hover:border-primary transition-colors">
-                <input type="radio" name="listingType" value="regular" className="mt-1 w-4 h-4 text-primary" defaultChecked />
-                <div className="flex-1">
-                  <div className="font-medium">{t("Απλή Αγγελία", "ჩვეულებრივი განცხადება")}</div>
-                  <div className="text-sm text-muted-foreground">{t("Δωρεάν προβολή", "უფასო ჩვენება")}</div>
-                </div>
-                <div className="font-bold">€0</div>
-              </label>
 
-              <label className="flex items-start gap-4 p-4 rounded-xl border border-primary/50 bg-primary/5 cursor-pointer hover:border-primary transition-colors">
-                <input type="radio" name="listingType" value="vip" className="mt-1 w-4 h-4 text-primary" />
-                <div className="flex-1">
-                  <div className="font-bold text-primary flex items-center gap-2">
-                    VIP {t("Αγγελία", "განცხადება")} <Crown className="w-4 h-4" />
-                  </div>
-                  <div className="text-sm text-muted-foreground">{t("Εμφάνιση στην αρχική σελίδα με χρυσό πλαίσιο. 10x περισσότερες προβολές.", "ჩვენება მთავარ გვერდზე ოქროსფერი ჩარჩოთი. 10x მეტი ნახვა.")}</div>
-                </div>
-                <div className="font-bold">{vipPriceLabel}</div>
-              </label>
+            <div className="grid gap-3">
+              <PromoOption checked={form.listingType === "regular"} onSelect={() => update("listingType", "regular")}
+                title={t("Απλή Αγγελία", "ჩვეულებრივი განცხადება")}
+                subtitle={t("Δωρεάν προβολή", "უფასო ჩვენება")} price="€0" />
+              <PromoOption checked={form.listingType === "vip"} onSelect={() => update("listingType", "vip")}
+                title={t("VIP Αγγελία", "VIP განცხადება")}
+                subtitle={t("Χρυσό πλαίσιο. 10x προβολές.", "ოქროსფერი ჩარჩო. 10x ნახვა.")}
+                price={vipPriceLabel} highlight />
             </div>
           </CardContent>
         </Card>
 
-        <div className="flex justify-end gap-4">
-          <Button variant="outline" size="lg">{t("Ακύρωση", "გაუქმება")}</Button>
-          <Button size="lg" className="bg-primary text-primary-foreground px-8 font-bold">{t("Δημοσίευση", "გამოქვეყნება")}</Button>
+        {/* Submit error banner — visible, never silent */}
+        {submitError && (
+          <div className="flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-950/30 p-4 text-red-100">
+            <AlertTriangle className="w-5 h-5 mt-0.5 flex-shrink-0 text-red-300" />
+            <div className="text-sm break-words">
+              <div className="font-bold text-red-200 mb-1">
+                {t("Η δημοσίευση απέτυχε", "გამოქვეყნება ვერ მოხერხდა")}
+              </div>
+              {submitError}
+            </div>
+          </div>
+        )}
+
+        {createListing.isSuccess && (
+          <div className="flex items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-4 text-emerald-100">
+            <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-emerald-300" />
+            <div className="text-sm">{t("Η αγγελία δημοσιεύτηκε!", "განცხადება გამოქვეყნდა!")}</div>
+          </div>
+        )}
+
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pb-8">
+          <Button variant="outline" size="lg" className="sm:w-auto" onClick={() => setLocation("/")}>
+            {t("Ακύρωση", "გაუქმება")}
+          </Button>
+          <Button size="lg" onClick={handleSubmit} disabled={createListing.isPending}
+            className="bg-primary text-black hover:bg-primary/90 px-8 font-bold shadow-[0_0_15px_rgba(212,168,67,0.25)] gap-2">
+            {createListing.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+            {createListing.isPending
+              ? t("Δημοσίευση...", "ქვეყნდება...")
+              : t("Δημοσίευση", "გამოქვეყნება")}
+          </Button>
         </div>
       </div>
     </div>
+  );
+}
+
+function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-sm font-medium block">{label}</label>
+      {children}
+      {error && <p className="text-xs text-red-400 mt-1">{error}</p>}
+    </div>
+  );
+}
+
+function PromoOption({ checked, onSelect, title, subtitle, price, highlight }: {
+  checked: boolean; onSelect: () => void; title: string; subtitle: string; price: string; highlight?: boolean;
+}) {
+  const border = checked
+    ? "border-primary bg-primary/10 shadow-[0_0_15px_rgba(212,168,67,0.2)]"
+    : highlight ? "border-primary/40 bg-primary/5" : "border-border bg-background";
+  return (
+    <label className={`flex items-start gap-3 sm:gap-4 p-4 rounded-xl border cursor-pointer transition-colors ${border}`}>
+      <input type="radio" checked={checked} onChange={onSelect} className="mt-1 w-4 h-4 accent-primary" />
+      <div className="flex-1 min-w-0">
+        <div className="font-bold text-sm sm:text-base">{title}</div>
+        <div className="text-xs sm:text-sm text-muted-foreground">{subtitle}</div>
+      </div>
+      <div className="font-bold whitespace-nowrap">{price}</div>
+    </label>
   );
 }

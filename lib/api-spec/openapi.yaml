@@ -1797,7 +1797,7 @@ components:
 
     ListingInput:
       type: object
-      required: [title, category, city, userId]
+      required: [title, category, city]
       properties:
         title:
           type: string

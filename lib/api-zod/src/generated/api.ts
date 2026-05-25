@@ -86,7 +86,7 @@ export const CreateListingBody = zod.object({
   "listingType": zod.enum(['vip', 'top', 'regular']).optional(),
   "imageUrl": zod.string().optional(),
   "imageUrls": zod.array(zod.string()).optional(),
-  "userId": zod.number()
+  "userId": zod.number().optional()
 })
 
 
