@@ -19,6 +19,80 @@ import {
 } from "@workspace/api-zod";
 import { serializeDates } from "../lib/serialize";
 import { requireAuth } from "../middlewares/require-auth";
+import { ObjectStorageService } from "../lib/objectStorage";
+import { getObjectAclPolicy, setObjectAclPolicy } from "../lib/objectAcl";
+
+const objectStorage = new ObjectStorageService();
+
+type RouteLogger = { error: (o: object, m: string) => void; warn: (o: object, m: string) => void };
+
+// Mark a single image object public IF the caller may do so.
+// Authorization model:
+//   - Allow when the object currently has NO ACL policy (fresh upload — first
+//     publisher claims ownership).
+//   - Allow when the object's existing ACL owner equals the calling user.
+//   - Otherwise refuse: another user owns it, so the caller MUST NOT be able
+//     to flip its visibility by simply quoting the path in a listing body.
+// This prevents a logged-in attacker from publishing arbitrary known private
+// objects via the listings create/update image fields.
+async function markListingImagePublic(rawUrl: string, ownerId: number, log: RouteLogger) {
+  try {
+    const objectPath = rawUrl.startsWith("/api/storage/")
+      ? rawUrl.slice("/api/storage".length)
+      : rawUrl;
+    // Only touch private-object entities; ignore data: URLs, external URLs,
+    // public-objects, etc.
+    if (!objectPath.startsWith("/objects/") && !objectPath.startsWith("https://storage.googleapis.com/")) {
+      return;
+    }
+    const normalized = objectStorage.normalizeObjectEntityPath(objectPath);
+    if (!normalized.startsWith("/objects/")) return;
+
+    const ownerStr = String(ownerId);
+    // Primary authorization: the path must lie inside the caller's
+    // per-user upload namespace (`/objects/uploads/u-<ownerId>/...`),
+    // which is enforced at presigned-URL issuance time. This prevents
+    // a logged-in attacker from publishing arbitrary known private
+    // objects via the listings image fields.
+    const ownerPrefix = `/objects/uploads/u-${ownerStr}/`;
+    if (!normalized.startsWith(ownerPrefix)) {
+      log.warn(
+        { rawUrl, attemptedBy: ownerStr, normalized },
+        "Refusing to publish image outside caller's upload namespace",
+      );
+      return;
+    }
+
+    const objectFile = await objectStorage.getObjectEntityFile(normalized);
+    // Defense-in-depth: also refuse to overwrite an existing ACL that
+    // names a different owner. Should be unreachable given the prefix
+    // gate above, but keeps the publish op idempotent and safe even if
+    // the path layout changes.
+    const existing = await getObjectAclPolicy(objectFile);
+    if (existing && existing.owner !== ownerStr) {
+      log.warn(
+        { rawUrl, attemptedBy: ownerStr, actualOwner: existing.owner },
+        "Refusing to publish image owned by a different user",
+      );
+      return;
+    }
+    await setObjectAclPolicy(objectFile, { owner: ownerStr, visibility: "public" });
+  } catch (err) {
+    log.error({ err, rawUrl }, "Failed to set listing image ACL — image may not be viewable");
+  }
+}
+
+async function publishListingImages(
+  imageUrl: string | null | undefined,
+  imageUrls: string[] | null | undefined,
+  ownerId: number,
+  log: RouteLogger,
+) {
+  const all = new Set<string>();
+  if (imageUrl) all.add(imageUrl);
+  for (const u of imageUrls ?? []) all.add(u);
+  await Promise.all([...all].map((u) => markListingImagePublic(u, ownerId, log)));
+}
 
 const router: IRouter = Router();
 
@@ -83,6 +157,11 @@ router.post("/listings", requireAuth, async (req, res): Promise<void> => {
     userId: me,
     imageUrls: rest.imageUrls ?? [],
   }).returning();
+
+  // Mark uploaded images as publicly readable. Listings are public by design,
+  // so every image attached to a listing must be visible to guests too.
+  // ACL set AFTER insert so the listing row exists if the ACL call fails.
+  await publishListingImages(listing.imageUrl, listing.imageUrls, me, req.log);
 
   req.log.info({ listingId: listing.id, userId: me }, "Listing created");
   res.status(201).json(GetListingResponse.parse(serializeDates(listing)));
@@ -164,6 +243,10 @@ router.patch("/listings/:id", requireAuth, async (req, res): Promise<void> => {
   void _u; void _s; void _f;
 
   const [listing] = await db.update(listingsTable).set(safe).where(eq(listingsTable.id, params.data.id)).returning();
+
+  // Re-publish ACLs for any (possibly new) images on the updated listing.
+  await publishListingImages(listing.imageUrl, listing.imageUrls, me, req.log);
+
   res.json(UpdateListingResponse.parse(serializeDates(listing)));
 });
 

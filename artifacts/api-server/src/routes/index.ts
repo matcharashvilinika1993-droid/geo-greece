@@ -19,6 +19,7 @@ import paymentsRouter from "./payments";
 import { maintenanceGate } from "../middlewares/maintenance";
 import authRouter from "./auth";
 import reportsRouter from "./reports";
+import storageRouter from "./storage";
 import { requireAdmin } from "../middlewares/require-admin";
 
 const router: IRouter = Router();
@@ -42,6 +43,7 @@ router.use(reportsRouter);
 router.use(settingsRouter);
 router.use(analyticsRouter);
 router.use(paymentsRouter);
+router.use(storageRouter);
 router.use(adminAuthRouter);
 router.use(requireAdmin, adminRouter);
 router.use(requireAdmin, adminModerationRouter);

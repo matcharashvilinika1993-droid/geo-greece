@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useRoute, useLocation } from "wouter";
+import { useEffect, useState } from "react";
+import { useRoute, useLocation, useSearch } from "wouter";
 import { useLanguage } from "@/lib/language-context";
 import {
   useGetListing,
@@ -12,6 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   MapPin, Phone, ShieldCheck, Heart, Share2, ShoppingCart,
   Pencil, Trash2, Crown, BarChart3, Loader2, AlertTriangle,
+  CheckCircle2, X,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { BackButton } from "@/components/back-button";
@@ -20,7 +21,17 @@ export default function ListingDetail() {
   const { t } = useLanguage();
   const [, params] = useRoute("/listings/:id");
   const [, setLocation] = useLocation();
+  const search = useSearch();
   const id = params?.id ? parseInt(params.id, 10) : 0;
+
+  // ?published=1 means "you just published this listing" — show a persistent
+  // success banner at the top of the page. Dismissible. Survives until the
+  // user navigates away or clicks ×.
+  const [showPublished, setShowPublished] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(search);
+    if (q.get("published") === "1") setShowPublished(true);
+  }, [search]);
 
   const { data: listing, isLoading } = useGetListing(id, {
     query: { enabled: !!id, queryKey: ["/api/listings", id] },
@@ -56,6 +67,29 @@ export default function ListingDetail() {
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8">
       <BackButton className="mb-4 sm:mb-6" />
+
+      {showPublished && (
+        <div role="status" aria-live="polite"
+          className="mb-5 sm:mb-6 flex items-start gap-3 rounded-2xl border border-emerald-500/40 bg-gradient-to-r from-emerald-950/40 to-emerald-900/20 p-4 sm:p-5 text-emerald-100 shadow-[0_0_25px_rgba(16,185,129,0.18)] animate-in fade-in slide-in-from-top-2 duration-500">
+          <CheckCircle2 className="w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0 text-emerald-300" />
+          <div className="flex-1 min-w-0">
+            <div className="font-bold text-emerald-100 text-base sm:text-lg">
+              {t("✓ Η αγγελία δημοσιεύτηκε με επιτυχία", "✓ განცხადება წარმატებით გამოქვეყნდა")}
+            </div>
+            <div className="text-xs sm:text-sm text-emerald-100/80 mt-1">
+              {isOwner
+                ? t("Η αγγελία σας είναι πλέον ενεργή και ορατή σε όλους.",
+                    "თქვენი განცხადება აქტიურია და ხილულია ყველასთვის.")
+                : t("Η αγγελία είναι πλέον ζωντανή.", "განცხადება უკვე ცოცხალია.")}
+            </div>
+          </div>
+          <button type="button" onClick={() => setShowPublished(false)}
+            aria-label={t("Κλείσιμο", "დახურვა")}
+            className="w-7 h-7 rounded-full hover:bg-emerald-500/20 flex items-center justify-center text-emerald-200 transition-colors flex-shrink-0">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
         {/* Main column */}
         <div className="flex-1 space-y-6">
