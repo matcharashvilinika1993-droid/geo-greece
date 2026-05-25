@@ -8,6 +8,7 @@ import {
   VerifyPhoneResponse,
   LoginUserBody,
   LoginUserResponse,
+  GetAuthMeResponse,
   RequestPasswordResetBody,
   ResetPasswordBody,
 } from "@workspace/api-zod";
@@ -94,6 +95,12 @@ router.post("/auth/verify-phone", async (req, res): Promise<void> => {
     return;
   }
 
+  // Phone verification completes registration — start the session immediately
+  // so the user can proceed to checkout / posting without a second login.
+  req.session.userId = user.id;
+  req.session.userName = user.name;
+  req.session.userPhone = user.phone ?? "";
+
   res.json(
     VerifyPhoneResponse.parse(
       serializeDates({
@@ -142,6 +149,12 @@ router.post("/auth/login", async (req, res): Promise<void> => {
 
   await db.update(usersTable).set({ isOnline: true }).where(eq(usersTable.id, user.id));
 
+  // Establish a server-side session — this cookie (not localStorage) is what
+  // grants the user access to protected routes like /orders, /checkout, etc.
+  req.session.userId = user.id;
+  req.session.userName = user.name;
+  req.session.userPhone = user.phone ?? "";
+
   res.json(
     LoginUserResponse.parse(
       serializeDates({
@@ -154,6 +167,38 @@ router.post("/auth/login", async (req, res): Promise<void> => {
       }),
     ),
   );
+});
+
+router.get("/auth/me", async (req, res): Promise<void> => {
+  const userId = req.session?.userId;
+  if (!userId) {
+    res.status(401).json({ error: "Not authenticated" });
+    return;
+  }
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
+  if (!user || user.isBanned) {
+    req.session.destroy(() => { res.status(401).json({ error: "Session no longer valid" }); });
+    return;
+  }
+  res.json(
+    GetAuthMeResponse.parse(
+      serializeDates({
+        userId: user.id,
+        name: user.name,
+        phone: user.phone ?? "",
+        isPhoneVerified: user.isPhoneVerified,
+        avatar: user.avatar,
+        membershipType: user.membershipType,
+      }),
+    ),
+  );
+});
+
+router.post("/auth/logout", async (req, res): Promise<void> => {
+  req.session.userId = undefined;
+  req.session.userName = undefined;
+  req.session.userPhone = undefined;
+  res.json({ message: "Logged out" });
 });
 
 router.post("/auth/request-reset", async (req, res): Promise<void> => {

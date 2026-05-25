@@ -1512,6 +1512,51 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /auth/me:
+    get:
+      operationId: getAuthMe
+      tags: [auth]
+      summary: Server-trusted current user (from session cookie)
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMe"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: Destroy the current user session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /payments/status:
+    get:
+      operationId: getPaymentStatus
+      tags: [payments]
+      summary: Whether a real payment provider is connected (TEST MODE indicator)
+      responses:
+        "200":
+          description: Payment provider status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentStatus"
+
   /auth/request-reset:
     post:
       operationId: requestPasswordReset
@@ -2120,7 +2165,7 @@ components:
           enum: [cash, card, escrow]
         escrowStatus:
           type: string
-          enum: [none, funds_held, item_shipped, funds_released, refunded, disputed, cash_verified]
+          enum: [none, funds_held, item_shipped, funds_released, refunded, disputed, cash_verified, test_hold, test_released]
         listingTitle:
           type: ["string", "null"]
         listingImage:
@@ -2167,7 +2212,7 @@ components:
       properties:
         escrowStatus:
           type: string
-          enum: [none, funds_held, item_shipped, funds_released, refunded, disputed, cash_verified]
+          enum: [none, funds_held, item_shipped, funds_released, refunded, disputed, cash_verified, test_hold, test_released]
         notes:
           type: string
 
@@ -2579,4 +2624,39 @@ components:
         reason:
           type: ["string", "null"]
         createdAt:
+          type: string
+
+    AuthMe:
+      type: object
+      required: [userId, name, phone, isPhoneVerified]
+      properties:
+        userId:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        isPhoneVerified:
+          type: boolean
+        avatar:
+          type: ["string", "null"]
+        membershipType:
+          type: ["string", "null"]
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    PaymentStatus:
+      type: object
+      required: [testMode, provider, message]
+      properties:
+        testMode:
+          type: boolean
+        provider:
+          type: string
+        message:
           type: string

@@ -1,82 +1,130 @@
 import { useState } from "react";
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import { useLanguage } from "@/lib/language-context";
-import { useGetListing, useCreateOrder, useGetOrders, useReleaseEscrow } from "@workspace/api-client-react";
+import {
+  useGetListing,
+  useCreateOrder,
+  useGetPaymentStatus,
+  getGetPaymentStatusQueryKey,
+} from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Banknote, CreditCard, ShieldCheck } from "lucide-react";
-import { motion } from "framer-motion";
+import { Banknote, CreditCard, ShieldCheck, AlertTriangle, Loader2, FlaskConical } from "lucide-react";
 import { BackButton } from "@/components/back-button";
+import { RequireAuth, useCurrentUser } from "@/components/require-auth";
 
+// Top-level route. RequireAuth blocks guests from EVER seeing checkout —
+// they see a login/register card instead. Everything below the guard runs
+// only when /auth/me confirmed a real session cookie.
 export default function Checkout() {
+  return (
+    <RequireAuth intent="checkout">
+      <CheckoutContent />
+    </RequireAuth>
+  );
+}
+
+type CheckoutState = "ready" | "processing" | "failed";
+
+function CheckoutContent() {
   const { t } = useLanguage();
   const [, params] = useRoute("/checkout/:listingId");
+  const [, setLocation] = useLocation();
+  const { data: me } = useCurrentUser();
   const listingId = params?.listingId ? parseInt(params.listingId, 10) : 0;
-  
+
   const { data: listing, isLoading } = useGetListing(listingId, {
-    query: { enabled: !!listingId, queryKey: ["/api/listings", listingId] }
+    query: { enabled: !!listingId, queryKey: ["/api/listings", listingId] },
   });
+  const { data: payments } = useGetPaymentStatus({ query: { queryKey: getGetPaymentStatusQueryKey() } });
 
   const [selectedMethod, setSelectedMethod] = useState<"cash" | "card" | "escrow">("escrow");
-  const [orderPlaced, setOrderPlaced] = useState(false);
-  
+  const [state, setState] = useState<CheckoutState>("ready");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
   const createOrder = useCreateOrder();
+
+  // Block obvious illegal cases on the client too (the server is the real gate).
+  const isOwnListing = !!(me && listing && listing.userId === me.userId);
+  const isInactive = !!(listing && listing.status !== "approved");
+  const hasNoPrice = !!(listing && (listing.price == null || listing.price <= 0));
 
   const handlePlaceOrder = () => {
     if (!listing) return;
-    createOrder.mutate({
-      data: {
-        listingId,
-        buyerId: 1,
-        sellerId: listing.userId,
-        totalAmount: listing.price ?? 0,
-        paymentMethod: selectedMethod
-      }
-    }, {
-      onSuccess: () => {
-        setOrderPlaced(true);
-      }
-    });
+    setState("processing");
+    setErrorMsg(null);
+    createOrder.mutate(
+      {
+        // buyerId/sellerId/totalAmount are IGNORED by the server — it derives
+        // them from the session + live listing. We still send placeholders so
+        // the generated body shape passes through.
+        data: {
+          listingId,
+          buyerId: me?.userId ?? 0,
+          sellerId: listing.userId,
+          totalAmount: listing.price ?? 0,
+          paymentMethod: selectedMethod,
+        },
+      },
+      {
+        onSuccess: (order) => {
+          // Navigate to a separate success route. The success page re-validates
+          // the order on the server before rendering — direct URL access without
+          // a real order will 404.
+          setLocation(`/checkout/success/${order.id}`);
+        },
+        onError: (err: unknown) => {
+          const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
+            ?? "We couldn't place your order. Please try again.";
+          setErrorMsg(msg);
+          setState("failed");
+        },
+      },
+    );
   };
 
-  if (isLoading) return <div className="p-12 text-center text-muted-foreground">Loading...</div>;
-  if (!listing) return <div className="p-12 text-center text-muted-foreground">Listing not found</div>;
-
-  if (orderPlaced) {
+  if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="max-w-md mx-auto">
-          <div className="w-20 h-20 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
-            <ShieldCheck className="w-10 h-10" />
-          </div>
-          <h1 className="text-3xl font-bold mb-4">Order Placed!</h1>
-          <p className="text-muted-foreground mb-8">
-            {selectedMethod === "escrow" 
-              ? "Your funds are now securely held. Once you receive your item, click 'I Received My Item' to release payment to the seller."
-              : "Order placed! Contact the seller to arrange the transaction."}
-          </p>
-          <Button onClick={() => window.location.href = "/"} variant="outline" className="w-full">
-            Return Home
-          </Button>
-        </motion.div>
+      <div className="container mx-auto px-4 py-24 flex justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
+  }
+  if (!listing) {
+    return <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">{t("Η αγγελία δεν βρέθηκε", "განცხადება ვერ მოიძებნა")}</div>;
   }
 
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="max-w-3xl mx-auto">
         <BackButton className="mb-6" />
-        <h1 className="text-3xl font-bold mb-8">Checkout</h1>
-        
-        {/* Listing Info */}
+        <h1 className="text-3xl font-bold mb-3">{t("Ταμείο", "გადახდა")}</h1>
+        <p className="text-sm text-muted-foreground mb-6">
+          {t("Συνδεδεμένος ως", "შესული ხართ როგორც")} <span className="text-primary font-medium">{me?.name}</span>
+        </p>
+
+        {/* TEST MODE banner — sourced from server, not a client flag */}
+        {payments?.testMode && (
+          <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-950/30 p-4 text-amber-100">
+            <FlaskConical className="w-5 h-5 mt-0.5 flex-shrink-0 text-amber-300" />
+            <div className="text-sm">
+              <div className="font-bold text-amber-200 mb-1">TEST MODE</div>
+              {payments.message}
+            </div>
+          </div>
+        )}
+
+        {/* Hard-blocked illegal states */}
+        {isOwnListing && <Blocker icon={AlertTriangle} title={t("Δεν μπορείτε να αγοράσετε τη δική σας αγγελία", "ვერ შეიძენთ საკუთარ განცხადებას")} />}
+        {isInactive && <Blocker icon={AlertTriangle} title={t("Η αγγελία δεν είναι ενεργή", "განცხადება არ არის აქტიური")} />}
+        {hasNoPrice && <Blocker icon={AlertTriangle} title={t("Η αγγελία δεν έχει τιμή αγοράς", "განცხადებას არ აქვს ფასი")} />}
+
+        {/* Listing summary */}
         <div className="flex gap-6 items-center p-6 bg-card border border-border rounded-2xl mb-8">
           <div className="w-24 h-24 rounded-lg bg-secondary overflow-hidden">
-            {listing.imageUrl ? (
-              <img src={listing.imageUrl} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full bg-muted"></div>
-            )}
+            {listing.imageUrl
+              ? <img src={listing.imageUrl} alt="" className="w-full h-full object-cover" />
+              : <div className="w-full h-full bg-muted" />}
           </div>
           <div>
             <h2 className="text-xl font-semibold mb-1">{t(listing.title, listing.titleGe || listing.title)}</h2>
@@ -84,69 +132,78 @@ export default function Checkout() {
           </div>
         </div>
 
-        <h2 className="text-xl font-semibold mb-4">Select Payment Method</h2>
-        
-        <div className="space-y-4 mb-8">
-          <Card 
-            className={`cursor-pointer transition-all ${selectedMethod === 'escrow' ? 'border-primary shadow-[0_0_15px_rgba(212,168,67,0.3)] bg-primary/5' : 'border-border'}`}
-            onClick={() => setSelectedMethod('escrow')}
-          >
-            <CardContent className="p-6 flex gap-4">
-              <div className={`p-3 rounded-full h-fit ${selectedMethod === 'escrow' ? 'bg-primary text-black' : 'bg-secondary'}`}>
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="flex items-center gap-3 mb-1">
-                  <h3 className="font-bold text-lg">Secure Escrow via Platform</h3>
-                  <span className="text-xs bg-primary text-black px-2 py-0.5 rounded-full font-bold">RECOMMENDED</span>
-                </div>
-                <div className="text-sm text-primary mb-2">(saitis shuamavlobis - usafrtkho)</div>
-                <p className="text-sm text-muted-foreground">Your payment is held securely by GEO GREECE. Funds released to seller only after you confirm receipt.</p>
-              </div>
-            </CardContent>
-          </Card>
+        <h2 className="text-xl font-semibold mb-4">{t("Επιλέξτε τρόπο πληρωμής", "აირჩიეთ გადახდის მეთოდი")}</h2>
 
-          <Card 
-            className={`cursor-pointer transition-all ${selectedMethod === 'card' ? 'border-primary/50 bg-primary/5' : 'border-border'}`}
-            onClick={() => setSelectedMethod('card')}
-          >
-            <CardContent className="p-6 flex gap-4">
-              <div className={`p-3 rounded-full h-fit ${selectedMethod === 'card' ? 'bg-primary text-black' : 'bg-secondary'}`}>
-                <CreditCard className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-bold text-lg mb-1">Card Transfer</h3>
-                <div className="text-sm text-muted-foreground mb-2">(sabarte angarishsworeba)</div>
-                <p className="text-sm text-muted-foreground">Direct peer-to-peer card payment via bank transfer.</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card 
-            className={`cursor-pointer transition-all ${selectedMethod === 'cash' ? 'border-primary/50 bg-primary/5' : 'border-border'}`}
-            onClick={() => setSelectedMethod('cash')}
-          >
-            <CardContent className="p-6 flex gap-4">
-              <div className={`p-3 rounded-full h-fit ${selectedMethod === 'cash' ? 'bg-primary text-black' : 'bg-secondary'}`}>
-                <Banknote className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-bold text-lg mb-1">Cash on Hand</h3>
-                <div className="text-sm text-muted-foreground mb-2">(xelze angarishsworeba)</div>
-                <p className="text-sm text-muted-foreground">Direct cash transaction. Meet with seller and pay in person.</p>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="space-y-4 mb-6">
+          <MethodCard selected={selectedMethod === "escrow"} onSelect={() => setSelectedMethod("escrow")}
+            icon={ShieldCheck} title="Secure Escrow via Platform" subtitle="(saitis shuamavlobis - usafrtkho)"
+            description="Your payment is held securely by GEO GREECE. Funds released to seller only after you confirm receipt."
+            recommended highlight />
+          <MethodCard selected={selectedMethod === "card"} onSelect={() => setSelectedMethod("card")}
+            icon={CreditCard} title="Card Transfer" subtitle="(sabarte angarishsworeba)"
+            description="Direct peer-to-peer card payment via bank transfer." />
+          <MethodCard selected={selectedMethod === "cash"} onSelect={() => setSelectedMethod("cash")}
+            icon={Banknote} title="Cash on Hand" subtitle="(xelze angarishsworeba)"
+            description="Direct cash transaction. Meet with seller and pay in person." />
         </div>
 
-        <Button 
-          onClick={handlePlaceOrder} 
-          disabled={createOrder.isPending}
-          className="w-full h-14 text-lg bg-primary text-black hover:bg-primary/90 shadow-[0_0_20px_rgba(212,168,67,0.3)]"
+        {state === "failed" && errorMsg && (
+          <div className="mb-4 flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-950/30 p-4 text-red-100">
+            <AlertTriangle className="w-5 h-5 mt-0.5 flex-shrink-0 text-red-300" />
+            <div className="text-sm">
+              <div className="font-bold text-red-200 mb-1">{t("Η παραγγελία απέτυχε", "შეკვეთა ვერ შესრულდა")}</div>
+              {errorMsg}
+            </div>
+          </div>
+        )}
+
+        <Button
+          onClick={handlePlaceOrder}
+          disabled={state === "processing" || isOwnListing || isInactive || hasNoPrice}
+          className="w-full h-14 text-lg bg-primary text-black hover:bg-primary/90 shadow-[0_0_20px_rgba(212,168,67,0.3)] gap-2"
         >
-          {createOrder.isPending ? "Processing..." : "Place Order"}
+          {state === "processing"
+            ? <><Loader2 className="w-5 h-5 animate-spin" />{t("Επεξεργασία...", "მუშავდება...")}</>
+            : payments?.testMode
+              ? t("Δοκιμαστική Παραγγελία", "სატესტო შეკვეთის შექმნა")
+              : t("Επιβεβαίωση Παραγγελίας", "შეკვეთის დადასტურება")}
         </Button>
       </div>
+    </div>
+  );
+}
+
+function MethodCard({ selected, onSelect, icon: Icon, title, subtitle, description, recommended, highlight }: {
+  selected: boolean; onSelect: () => void; icon: React.ElementType;
+  title: string; subtitle: string; description: string; recommended?: boolean; highlight?: boolean;
+}) {
+  const ring = selected
+    ? highlight ? "border-primary shadow-[0_0_15px_rgba(212,168,67,0.3)] bg-primary/5" : "border-primary/50 bg-primary/5"
+    : "border-border";
+  return (
+    <Card className={`cursor-pointer transition-all ${ring}`} onClick={onSelect}>
+      <CardContent className="p-6 flex gap-4">
+        <div className={`p-3 rounded-full h-fit ${selected ? "bg-primary text-black" : "bg-secondary"}`}>
+          <Icon className="w-6 h-6" />
+        </div>
+        <div>
+          <div className="flex items-center gap-3 mb-1">
+            <h3 className="font-bold text-lg">{title}</h3>
+            {recommended && <span className="text-xs bg-primary text-black px-2 py-0.5 rounded-full font-bold">RECOMMENDED</span>}
+          </div>
+          <div className="text-sm text-primary mb-2">{subtitle}</div>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Blocker({ icon: Icon, title }: { icon: React.ElementType; title: string }) {
+  return (
+    <div className="mb-6 flex items-center gap-3 rounded-xl border border-red-500/40 bg-red-950/30 p-4 text-red-100">
+      <Icon className="w-5 h-5 text-red-300 flex-shrink-0" />
+      <div className="text-sm font-medium">{title}</div>
     </div>
   );
 }

@@ -328,6 +328,8 @@ export const OrderEscrowStatus = {
   refunded: 'refunded',
   disputed: 'disputed',
   cash_verified: 'cash_verified',
+  test_hold: 'test_hold',
+  test_released: 'test_released',
 } as const;
 
 export interface Order {
@@ -386,6 +388,8 @@ export const OrderUpdateEscrowStatus = {
   refunded: 'refunded',
   disputed: 'disputed',
   cash_verified: 'cash_verified',
+  test_hold: 'test_hold',
+  test_released: 'test_released',
 } as const;
 
 export interface OrderUpdate {
@@ -712,6 +716,27 @@ export interface LoginAttempt {
   /** @nullable */
   reason?: string | null;
   createdAt: string;
+}
+
+export interface AuthMe {
+  userId: number;
+  name: string;
+  phone: string;
+  isPhoneVerified: boolean;
+  /** @nullable */
+  avatar?: string | null;
+  /** @nullable */
+  membershipType?: string | null;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
+export interface PaymentStatus {
+  testMode: boolean;
+  provider: string;
+  message: string;
 }
 
 export type GetListingsParams = {

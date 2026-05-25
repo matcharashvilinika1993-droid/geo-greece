@@ -17,4 +17,6 @@ export const OrderUpdateEscrowStatus = {
   refunded: 'refunded',
   disputed: 'disputed',
   cash_verified: 'cash_verified',
+  test_hold: 'test_hold',
+  test_released: 'test_released',
 } as const;

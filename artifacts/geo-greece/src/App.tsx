@@ -16,6 +16,7 @@ import Messages from "@/pages/messages";
 import PostListing from "@/pages/post-listing";
 import Admin from "@/pages/admin";
 import Checkout from "@/pages/checkout";
+import CheckoutSuccess from "@/pages/checkout-success";
 import Shopper from "@/pages/shopper";
 import SearchResults from "@/pages/search";
 
@@ -34,6 +35,7 @@ function Router() {
         <Route path="/messages" component={Messages} />
         <Route path="/post" component={PostListing} />
         <Route path="/admin" component={Admin} />
+        <Route path="/checkout/success/:orderId" component={CheckoutSuccess} />
         <Route path="/checkout/:listingId" component={Checkout} />
         <Route path="/shopper" component={Shopper} />
         <Route path="/search" component={SearchResults} />
