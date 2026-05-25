@@ -35,6 +35,8 @@ export const GetListingsQueryParams = zod.object({
 })
 
 export const getListingsResponseCurrencyDefault = `EUR`;
+export const getListingsResponseStatusDefault = `approved`;
+export const getListingsResponseIsFeaturedDefault = false;
 export const getListingsResponseUserVerifiedDefault = false;
 export const getListingsResponseFavoritesCountDefault = 0;
 export const getListingsResponseViewsCountDefault = 0;
@@ -52,6 +54,8 @@ export const GetListingsResponseItem = zod.object({
   "subcategory": zod.string().nullable(),
   "city": zod.string(),
   "listingType": zod.enum(['vip', 'top', 'regular']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).default(getListingsResponseStatusDefault),
+  "isFeatured": zod.boolean().default(getListingsResponseIsFeaturedDefault),
   "imageUrl": zod.string().nullish(),
   "imageUrls": zod.array(zod.string()).optional(),
   "userId": zod.number(),
@@ -90,6 +94,8 @@ export const CreateListingBody = zod.object({
  * @summary Get VIP featured listings for hero slider
  */
 export const getVipListingsResponseCurrencyDefault = `EUR`;
+export const getVipListingsResponseStatusDefault = `approved`;
+export const getVipListingsResponseIsFeaturedDefault = false;
 export const getVipListingsResponseUserVerifiedDefault = false;
 export const getVipListingsResponseFavoritesCountDefault = 0;
 export const getVipListingsResponseViewsCountDefault = 0;
@@ -107,6 +113,8 @@ export const GetVipListingsResponseItem = zod.object({
   "subcategory": zod.string().nullable(),
   "city": zod.string(),
   "listingType": zod.enum(['vip', 'top', 'regular']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).default(getVipListingsResponseStatusDefault),
+  "isFeatured": zod.boolean().default(getVipListingsResponseIsFeaturedDefault),
   "imageUrl": zod.string().nullish(),
   "imageUrls": zod.array(zod.string()).optional(),
   "userId": zod.number(),
@@ -131,6 +139,8 @@ export const GetRecentListingsQueryParams = zod.object({
 })
 
 export const getRecentListingsResponseCurrencyDefault = `EUR`;
+export const getRecentListingsResponseStatusDefault = `approved`;
+export const getRecentListingsResponseIsFeaturedDefault = false;
 export const getRecentListingsResponseUserVerifiedDefault = false;
 export const getRecentListingsResponseFavoritesCountDefault = 0;
 export const getRecentListingsResponseViewsCountDefault = 0;
@@ -148,6 +158,8 @@ export const GetRecentListingsResponseItem = zod.object({
   "subcategory": zod.string().nullable(),
   "city": zod.string(),
   "listingType": zod.enum(['vip', 'top', 'regular']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).default(getRecentListingsResponseStatusDefault),
+  "isFeatured": zod.boolean().default(getRecentListingsResponseIsFeaturedDefault),
   "imageUrl": zod.string().nullish(),
   "imageUrls": zod.array(zod.string()).optional(),
   "userId": zod.number(),
@@ -170,6 +182,8 @@ export const GetListingParams = zod.object({
 })
 
 export const getListingResponseCurrencyDefault = `EUR`;
+export const getListingResponseStatusDefault = `approved`;
+export const getListingResponseIsFeaturedDefault = false;
 export const getListingResponseUserVerifiedDefault = false;
 export const getListingResponseFavoritesCountDefault = 0;
 export const getListingResponseViewsCountDefault = 0;
@@ -187,6 +201,8 @@ export const GetListingResponse = zod.object({
   "subcategory": zod.string().nullable(),
   "city": zod.string(),
   "listingType": zod.enum(['vip', 'top', 'regular']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).default(getListingResponseStatusDefault),
+  "isFeatured": zod.boolean().default(getListingResponseIsFeaturedDefault),
   "imageUrl": zod.string().nullish(),
   "imageUrls": zod.array(zod.string()).optional(),
   "userId": zod.number(),
@@ -222,6 +238,8 @@ export const UpdateListingBody = zod.object({
 })
 
 export const updateListingResponseCurrencyDefault = `EUR`;
+export const updateListingResponseStatusDefault = `approved`;
+export const updateListingResponseIsFeaturedDefault = false;
 export const updateListingResponseUserVerifiedDefault = false;
 export const updateListingResponseFavoritesCountDefault = 0;
 export const updateListingResponseViewsCountDefault = 0;
@@ -239,6 +257,8 @@ export const UpdateListingResponse = zod.object({
   "subcategory": zod.string().nullable(),
   "city": zod.string(),
   "listingType": zod.enum(['vip', 'top', 'regular']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).default(updateListingResponseStatusDefault),
+  "isFeatured": zod.boolean().default(updateListingResponseIsFeaturedDefault),
   "imageUrl": zod.string().nullish(),
   "imageUrls": zod.array(zod.string()).optional(),
   "userId": zod.number(),
@@ -268,6 +288,8 @@ export const ToggleFavoriteListingParams = zod.object({
 })
 
 export const toggleFavoriteListingResponseCurrencyDefault = `EUR`;
+export const toggleFavoriteListingResponseStatusDefault = `approved`;
+export const toggleFavoriteListingResponseIsFeaturedDefault = false;
 export const toggleFavoriteListingResponseUserVerifiedDefault = false;
 export const toggleFavoriteListingResponseFavoritesCountDefault = 0;
 export const toggleFavoriteListingResponseViewsCountDefault = 0;
@@ -285,6 +307,8 @@ export const ToggleFavoriteListingResponse = zod.object({
   "subcategory": zod.string().nullable(),
   "city": zod.string(),
   "listingType": zod.enum(['vip', 'top', 'regular']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).default(toggleFavoriteListingResponseStatusDefault),
+  "isFeatured": zod.boolean().default(toggleFavoriteListingResponseIsFeaturedDefault),
   "imageUrl": zod.string().nullish(),
   "imageUrls": zod.array(zod.string()).optional(),
   "userId": zod.number(),
@@ -323,6 +347,8 @@ export const GetCategoriesResponse = zod.array(GetCategoriesResponseItem)
  */
 export const getUsersResponseIsVerifiedDefault = false;
 export const getUsersResponseIsBannedDefault = false;
+export const getUsersResponseIsChatBannedDefault = false;
+export const getUsersResponseIsShadowBannedDefault = false;
 export const getUsersResponseIsAdminDefault = false;
 export const getUsersResponseIsOnlineDefault = false;
 export const getUsersResponseRatingDefault = 0;
@@ -335,12 +361,16 @@ export const getUsersResponseMembershipTypeDefault = `regular`;
 export const GetUsersResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "phone": zod.string().nullish(),
   "email": zod.string().nullish(),
   "avatar": zod.string().nullish(),
   "bio": zod.string().nullish(),
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(getUsersResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(getUsersResponseIsBannedDefault),
+  "isChatBanned": zod.boolean().default(getUsersResponseIsChatBannedDefault),
+  "isShadowBanned": zod.boolean().default(getUsersResponseIsShadowBannedDefault),
+  "adminNotes": zod.string().nullish(),
   "isAdmin": zod.boolean().default(getUsersResponseIsAdminDefault),
   "isOnline": zod.boolean().default(getUsersResponseIsOnlineDefault),
   "rating": zod.number().default(getUsersResponseRatingDefault),
@@ -376,6 +406,8 @@ export const GetUserParams = zod.object({
 
 export const getUserResponseIsVerifiedDefault = false;
 export const getUserResponseIsBannedDefault = false;
+export const getUserResponseIsChatBannedDefault = false;
+export const getUserResponseIsShadowBannedDefault = false;
 export const getUserResponseIsAdminDefault = false;
 export const getUserResponseIsOnlineDefault = false;
 export const getUserResponseRatingDefault = 0;
@@ -388,12 +420,16 @@ export const getUserResponseMembershipTypeDefault = `regular`;
 export const GetUserResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "phone": zod.string().nullish(),
   "email": zod.string().nullish(),
   "avatar": zod.string().nullish(),
   "bio": zod.string().nullish(),
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(getUserResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(getUserResponseIsBannedDefault),
+  "isChatBanned": zod.boolean().default(getUserResponseIsChatBannedDefault),
+  "isShadowBanned": zod.boolean().default(getUserResponseIsShadowBannedDefault),
+  "adminNotes": zod.string().nullish(),
   "isAdmin": zod.boolean().default(getUserResponseIsAdminDefault),
   "isOnline": zod.boolean().default(getUserResponseIsOnlineDefault),
   "rating": zod.number().default(getUserResponseRatingDefault),
@@ -427,6 +463,8 @@ export const UpdateUserBody = zod.object({
 
 export const updateUserResponseIsVerifiedDefault = false;
 export const updateUserResponseIsBannedDefault = false;
+export const updateUserResponseIsChatBannedDefault = false;
+export const updateUserResponseIsShadowBannedDefault = false;
 export const updateUserResponseIsAdminDefault = false;
 export const updateUserResponseIsOnlineDefault = false;
 export const updateUserResponseRatingDefault = 0;
@@ -439,12 +477,16 @@ export const updateUserResponseMembershipTypeDefault = `regular`;
 export const UpdateUserResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "phone": zod.string().nullish(),
   "email": zod.string().nullish(),
   "avatar": zod.string().nullish(),
   "bio": zod.string().nullish(),
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(updateUserResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(updateUserResponseIsBannedDefault),
+  "isChatBanned": zod.boolean().default(updateUserResponseIsChatBannedDefault),
+  "isShadowBanned": zod.boolean().default(updateUserResponseIsShadowBannedDefault),
+  "adminNotes": zod.string().nullish(),
   "isAdmin": zod.boolean().default(updateUserResponseIsAdminDefault),
   "isOnline": zod.boolean().default(updateUserResponseIsOnlineDefault),
   "rating": zod.number().default(updateUserResponseRatingDefault),
@@ -465,6 +507,8 @@ export const GetUserListingsParams = zod.object({
 })
 
 export const getUserListingsResponseCurrencyDefault = `EUR`;
+export const getUserListingsResponseStatusDefault = `approved`;
+export const getUserListingsResponseIsFeaturedDefault = false;
 export const getUserListingsResponseUserVerifiedDefault = false;
 export const getUserListingsResponseFavoritesCountDefault = 0;
 export const getUserListingsResponseViewsCountDefault = 0;
@@ -482,6 +526,8 @@ export const GetUserListingsResponseItem = zod.object({
   "subcategory": zod.string().nullable(),
   "city": zod.string(),
   "listingType": zod.enum(['vip', 'top', 'regular']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).default(getUserListingsResponseStatusDefault),
+  "isFeatured": zod.boolean().default(getUserListingsResponseIsFeaturedDefault),
   "imageUrl": zod.string().nullish(),
   "imageUrls": zod.array(zod.string()).optional(),
   "userId": zod.number(),
@@ -961,6 +1007,8 @@ export const GetAdminUsersQueryParams = zod.object({
 
 export const getAdminUsersResponseIsVerifiedDefault = false;
 export const getAdminUsersResponseIsBannedDefault = false;
+export const getAdminUsersResponseIsChatBannedDefault = false;
+export const getAdminUsersResponseIsShadowBannedDefault = false;
 export const getAdminUsersResponseIsAdminDefault = false;
 export const getAdminUsersResponseIsOnlineDefault = false;
 export const getAdminUsersResponseRatingDefault = 0;
@@ -973,12 +1021,16 @@ export const getAdminUsersResponseMembershipTypeDefault = `regular`;
 export const GetAdminUsersResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "phone": zod.string().nullish(),
   "email": zod.string().nullish(),
   "avatar": zod.string().nullish(),
   "bio": zod.string().nullish(),
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(getAdminUsersResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(getAdminUsersResponseIsBannedDefault),
+  "isChatBanned": zod.boolean().default(getAdminUsersResponseIsChatBannedDefault),
+  "isShadowBanned": zod.boolean().default(getAdminUsersResponseIsShadowBannedDefault),
+  "adminNotes": zod.string().nullish(),
   "isAdmin": zod.boolean().default(getAdminUsersResponseIsAdminDefault),
   "isOnline": zod.boolean().default(getAdminUsersResponseIsOnlineDefault),
   "rating": zod.number().default(getAdminUsersResponseRatingDefault),
@@ -993,6 +1045,113 @@ export const GetAdminUsersResponse = zod.array(GetAdminUsersResponseItem)
 
 
 /**
+ * @summary Admin - get a single user (full detail)
+ */
+export const GetAdminUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const getAdminUserResponseIsVerifiedDefault = false;
+export const getAdminUserResponseIsBannedDefault = false;
+export const getAdminUserResponseIsChatBannedDefault = false;
+export const getAdminUserResponseIsShadowBannedDefault = false;
+export const getAdminUserResponseIsAdminDefault = false;
+export const getAdminUserResponseIsOnlineDefault = false;
+export const getAdminUserResponseRatingDefault = 0;
+export const getAdminUserResponseReviewsCountDefault = 0;
+export const getAdminUserResponseFollowersCountDefault = 0;
+export const getAdminUserResponseFollowingCountDefault = 0;
+export const getAdminUserResponseListingsCountDefault = 0;
+export const getAdminUserResponseMembershipTypeDefault = `regular`;
+
+export const GetAdminUserResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "avatar": zod.string().nullish(),
+  "bio": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "isVerified": zod.boolean().default(getAdminUserResponseIsVerifiedDefault),
+  "isBanned": zod.boolean().default(getAdminUserResponseIsBannedDefault),
+  "isChatBanned": zod.boolean().default(getAdminUserResponseIsChatBannedDefault),
+  "isShadowBanned": zod.boolean().default(getAdminUserResponseIsShadowBannedDefault),
+  "adminNotes": zod.string().nullish(),
+  "isAdmin": zod.boolean().default(getAdminUserResponseIsAdminDefault),
+  "isOnline": zod.boolean().default(getAdminUserResponseIsOnlineDefault),
+  "rating": zod.number().default(getAdminUserResponseRatingDefault),
+  "reviewsCount": zod.number().default(getAdminUserResponseReviewsCountDefault),
+  "followersCount": zod.number().default(getAdminUserResponseFollowersCountDefault),
+  "followingCount": zod.number().default(getAdminUserResponseFollowingCountDefault),
+  "listingsCount": zod.number().default(getAdminUserResponseListingsCountDefault),
+  "membershipType": zod.enum(['regular', 'vip', 'premium']).default(getAdminUserResponseMembershipTypeDefault),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - update user moderation flags / membership / notes
+ */
+export const UpdateAdminUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAdminUserBody = zod.object({
+  "isVerified": zod.boolean().optional(),
+  "isBanned": zod.boolean().optional(),
+  "isChatBanned": zod.boolean().optional(),
+  "isShadowBanned": zod.boolean().optional(),
+  "membershipType": zod.enum(['regular', 'vip', 'premium']).optional(),
+  "adminNotes": zod.string().optional()
+})
+
+export const updateAdminUserResponseIsVerifiedDefault = false;
+export const updateAdminUserResponseIsBannedDefault = false;
+export const updateAdminUserResponseIsChatBannedDefault = false;
+export const updateAdminUserResponseIsShadowBannedDefault = false;
+export const updateAdminUserResponseIsAdminDefault = false;
+export const updateAdminUserResponseIsOnlineDefault = false;
+export const updateAdminUserResponseRatingDefault = 0;
+export const updateAdminUserResponseReviewsCountDefault = 0;
+export const updateAdminUserResponseFollowersCountDefault = 0;
+export const updateAdminUserResponseFollowingCountDefault = 0;
+export const updateAdminUserResponseListingsCountDefault = 0;
+export const updateAdminUserResponseMembershipTypeDefault = `regular`;
+
+export const UpdateAdminUserResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "avatar": zod.string().nullish(),
+  "bio": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "isVerified": zod.boolean().default(updateAdminUserResponseIsVerifiedDefault),
+  "isBanned": zod.boolean().default(updateAdminUserResponseIsBannedDefault),
+  "isChatBanned": zod.boolean().default(updateAdminUserResponseIsChatBannedDefault),
+  "isShadowBanned": zod.boolean().default(updateAdminUserResponseIsShadowBannedDefault),
+  "adminNotes": zod.string().nullish(),
+  "isAdmin": zod.boolean().default(updateAdminUserResponseIsAdminDefault),
+  "isOnline": zod.boolean().default(updateAdminUserResponseIsOnlineDefault),
+  "rating": zod.number().default(updateAdminUserResponseRatingDefault),
+  "reviewsCount": zod.number().default(updateAdminUserResponseReviewsCountDefault),
+  "followersCount": zod.number().default(updateAdminUserResponseFollowersCountDefault),
+  "followingCount": zod.number().default(updateAdminUserResponseFollowingCountDefault),
+  "listingsCount": zod.number().default(updateAdminUserResponseListingsCountDefault),
+  "membershipType": zod.enum(['regular', 'vip', 'premium']).default(updateAdminUserResponseMembershipTypeDefault),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - delete a user account
+ */
+export const DeleteAdminUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Admin - grant verified badge to user
  */
 export const AdminVerifyUserParams = zod.object({
@@ -1001,6 +1160,8 @@ export const AdminVerifyUserParams = zod.object({
 
 export const adminVerifyUserResponseIsVerifiedDefault = false;
 export const adminVerifyUserResponseIsBannedDefault = false;
+export const adminVerifyUserResponseIsChatBannedDefault = false;
+export const adminVerifyUserResponseIsShadowBannedDefault = false;
 export const adminVerifyUserResponseIsAdminDefault = false;
 export const adminVerifyUserResponseIsOnlineDefault = false;
 export const adminVerifyUserResponseRatingDefault = 0;
@@ -1013,12 +1174,16 @@ export const adminVerifyUserResponseMembershipTypeDefault = `regular`;
 export const AdminVerifyUserResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "phone": zod.string().nullish(),
   "email": zod.string().nullish(),
   "avatar": zod.string().nullish(),
   "bio": zod.string().nullish(),
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(adminVerifyUserResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(adminVerifyUserResponseIsBannedDefault),
+  "isChatBanned": zod.boolean().default(adminVerifyUserResponseIsChatBannedDefault),
+  "isShadowBanned": zod.boolean().default(adminVerifyUserResponseIsShadowBannedDefault),
+  "adminNotes": zod.string().nullish(),
   "isAdmin": zod.boolean().default(adminVerifyUserResponseIsAdminDefault),
   "isOnline": zod.boolean().default(adminVerifyUserResponseIsOnlineDefault),
   "rating": zod.number().default(adminVerifyUserResponseRatingDefault),
@@ -1040,6 +1205,8 @@ export const AdminBanUserParams = zod.object({
 
 export const adminBanUserResponseIsVerifiedDefault = false;
 export const adminBanUserResponseIsBannedDefault = false;
+export const adminBanUserResponseIsChatBannedDefault = false;
+export const adminBanUserResponseIsShadowBannedDefault = false;
 export const adminBanUserResponseIsAdminDefault = false;
 export const adminBanUserResponseIsOnlineDefault = false;
 export const adminBanUserResponseRatingDefault = 0;
@@ -1052,12 +1219,16 @@ export const adminBanUserResponseMembershipTypeDefault = `regular`;
 export const AdminBanUserResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "phone": zod.string().nullish(),
   "email": zod.string().nullish(),
   "avatar": zod.string().nullish(),
   "bio": zod.string().nullish(),
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(adminBanUserResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(adminBanUserResponseIsBannedDefault),
+  "isChatBanned": zod.boolean().default(adminBanUserResponseIsChatBannedDefault),
+  "isShadowBanned": zod.boolean().default(adminBanUserResponseIsShadowBannedDefault),
+  "adminNotes": zod.string().nullish(),
   "isAdmin": zod.boolean().default(adminBanUserResponseIsAdminDefault),
   "isOnline": zod.boolean().default(adminBanUserResponseIsOnlineDefault),
   "rating": zod.number().default(adminBanUserResponseRatingDefault),
@@ -1078,11 +1249,17 @@ export const getAdminListingsQueryOffsetDefault = 0;
 
 export const GetAdminListingsQueryParams = zod.object({
   "search": zod.coerce.string().optional(),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).optional(),
+  "category": zod.coerce.string().optional(),
+  "minPrice": zod.coerce.number().optional(),
+  "maxPrice": zod.coerce.number().optional(),
   "limit": zod.coerce.number().default(getAdminListingsQueryLimitDefault),
   "offset": zod.coerce.number().default(getAdminListingsQueryOffsetDefault)
 })
 
 export const getAdminListingsResponseCurrencyDefault = `EUR`;
+export const getAdminListingsResponseStatusDefault = `approved`;
+export const getAdminListingsResponseIsFeaturedDefault = false;
 export const getAdminListingsResponseUserVerifiedDefault = false;
 export const getAdminListingsResponseFavoritesCountDefault = 0;
 export const getAdminListingsResponseViewsCountDefault = 0;
@@ -1100,6 +1277,8 @@ export const GetAdminListingsResponseItem = zod.object({
   "subcategory": zod.string().nullable(),
   "city": zod.string(),
   "listingType": zod.enum(['vip', 'top', 'regular']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).default(getAdminListingsResponseStatusDefault),
+  "isFeatured": zod.boolean().default(getAdminListingsResponseIsFeaturedDefault),
   "imageUrl": zod.string().nullish(),
   "imageUrls": zod.array(zod.string()).optional(),
   "userId": zod.number(),
@@ -1112,6 +1291,62 @@ export const GetAdminListingsResponseItem = zod.object({
   "createdAt": zod.string()
 })
 export const GetAdminListingsResponse = zod.array(GetAdminListingsResponseItem)
+
+
+/**
+ * @summary Admin - update listing moderation status / type / featured
+ */
+export const UpdateAdminListingParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAdminListingBody = zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).optional(),
+  "listingType": zod.enum(['vip', 'top', 'regular']).optional(),
+  "isFeatured": zod.boolean().optional()
+})
+
+export const updateAdminListingResponseCurrencyDefault = `EUR`;
+export const updateAdminListingResponseStatusDefault = `approved`;
+export const updateAdminListingResponseIsFeaturedDefault = false;
+export const updateAdminListingResponseUserVerifiedDefault = false;
+export const updateAdminListingResponseFavoritesCountDefault = 0;
+export const updateAdminListingResponseViewsCountDefault = 0;
+export const updateAdminListingResponseIsFavoritedDefault = false;
+
+export const UpdateAdminListingResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "titleGe": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "descriptionGe": zod.string().nullish(),
+  "price": zod.number().nullable(),
+  "currency": zod.string().default(updateAdminListingResponseCurrencyDefault),
+  "category": zod.string(),
+  "subcategory": zod.string().nullable(),
+  "city": zod.string(),
+  "listingType": zod.enum(['vip', 'top', 'regular']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'suspicious']).default(updateAdminListingResponseStatusDefault),
+  "isFeatured": zod.boolean().default(updateAdminListingResponseIsFeaturedDefault),
+  "imageUrl": zod.string().nullish(),
+  "imageUrls": zod.array(zod.string()).optional(),
+  "userId": zod.number(),
+  "userName": zod.string().nullish(),
+  "userAvatar": zod.string().nullish(),
+  "userVerified": zod.boolean().default(updateAdminListingResponseUserVerifiedDefault),
+  "favoritesCount": zod.number().default(updateAdminListingResponseFavoritesCountDefault),
+  "viewsCount": zod.number().default(updateAdminListingResponseViewsCountDefault),
+  "isFavorited": zod.boolean().default(updateAdminListingResponseIsFavoritedDefault),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - delete a listing
+ */
+export const DeleteAdminListingParams = zod.object({
+  "id": zod.coerce.number()
+})
 
 
 /**

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, count, desc, ilike, sql } from "drizzle-orm";
+import { eq, count, desc, ilike, sql, and, gte, lte } from "drizzle-orm";
 import { db, usersTable, listingsTable, ordersTable, shopperOrdersTable, bannersTable } from "@workspace/db";
 import {
   GetAdminStatsResponse,
@@ -8,10 +8,21 @@ import {
   GetUserResponse,
   AdminBanUserParams,
   GetAdminListingsResponse,
+  GetAdminListingsQueryParams,
   GetAdminOrdersResponse,
   AdminReleaseEscrowParams,
   AdminReleaseEscrowResponse,
   GetAdminShopperOrdersResponse,
+  GetAdminUserParams,
+  GetAdminUserResponse,
+  UpdateAdminUserParams,
+  UpdateAdminUserBody,
+  UpdateAdminUserResponse,
+  DeleteAdminUserParams,
+  UpdateAdminListingParams,
+  UpdateAdminListingBody,
+  UpdateAdminListingResponse,
+  DeleteAdminListingParams,
 } from "@workspace/api-zod";
 import { serializeDates } from "../lib/serialize";
 
@@ -78,6 +89,69 @@ router.get("/admin/users", async (req, res): Promise<void> => {
   res.json(GetAdminUsersResponse.parse(serializeDates(users)));
 });
 
+router.get("/admin/users/:id", async (req, res): Promise<void> => {
+  const params = GetAdminUserParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, params.data.id));
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+  res.json(GetAdminUserResponse.parse(serializeDates(user)));
+});
+
+router.patch("/admin/users/:id", async (req, res): Promise<void> => {
+  const params = UpdateAdminUserParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const body = UpdateAdminUserBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: body.error.message });
+    return;
+  }
+
+  // Guard: prevent admin from banning / demoting themselves accidentally
+  if (params.data.id === req.session.adminUserId && body.data.isBanned === true) {
+    res.status(400).json({ error: "You cannot ban your own account" });
+    return;
+  }
+
+  const [user] = await db
+    .update(usersTable)
+    .set(body.data)
+    .where(eq(usersTable.id, params.data.id))
+    .returning();
+
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+  res.json(UpdateAdminUserResponse.parse(serializeDates(user)));
+});
+
+router.delete("/admin/users/:id", async (req, res): Promise<void> => {
+  const params = DeleteAdminUserParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  if (params.data.id === req.session.adminUserId) {
+    res.status(400).json({ error: "You cannot delete your own account" });
+    return;
+  }
+  const [deleted] = await db.delete(usersTable).where(eq(usersTable.id, params.data.id)).returning();
+  if (!deleted) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+  res.sendStatus(204);
+});
+
 router.patch("/admin/users/:id/verify", async (req, res): Promise<void> => {
   const params = AdminVerifyUserParams.safeParse(req.params);
   if (!params.success) {
@@ -106,6 +180,12 @@ router.patch("/admin/users/:id/ban", async (req, res): Promise<void> => {
     return;
   }
 
+  // Mirror the self-ban guard from PATCH /admin/users/:id so both paths are safe.
+  if (params.data.id === req.session.adminUserId) {
+    res.status(400).json({ error: "You cannot ban your own account" });
+    return;
+  }
+
   const [user] = await db
     .update(usersTable)
     .set({ isBanned: true })
@@ -121,19 +201,66 @@ router.patch("/admin/users/:id/ban", async (req, res): Promise<void> => {
 });
 
 router.get("/admin/listings", async (req, res): Promise<void> => {
-  const search = typeof req.query.search === "string" ? req.query.search : undefined;
-  const limit = req.query.limit ? parseInt(String(req.query.limit), 10) : 50;
-  const offset = req.query.offset ? parseInt(String(req.query.offset), 10) : 0;
+  const params = GetAdminListingsQueryParams.safeParse(req.query);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const { search, status, category, minPrice, maxPrice, limit = 50, offset = 0 } = params.data;
+
+  const conditions = [];
+  if (search) conditions.push(ilike(listingsTable.title, `%${search}%`));
+  if (status) conditions.push(eq(listingsTable.status, status));
+  if (category) conditions.push(eq(listingsTable.category, category));
+  if (minPrice != null) conditions.push(gte(listingsTable.price, minPrice));
+  if (maxPrice != null) conditions.push(lte(listingsTable.price, maxPrice));
 
   const listings = await db
     .select()
     .from(listingsTable)
-    .where(search ? ilike(listingsTable.title, `%${search}%`) : undefined)
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(listingsTable.createdAt))
     .limit(limit)
     .offset(offset);
 
   res.json(GetAdminListingsResponse.parse(serializeDates(listings)));
+});
+
+router.patch("/admin/listings/:id", async (req, res): Promise<void> => {
+  const params = UpdateAdminListingParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const body = UpdateAdminListingBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: body.error.message });
+    return;
+  }
+  const [listing] = await db
+    .update(listingsTable)
+    .set(body.data)
+    .where(eq(listingsTable.id, params.data.id))
+    .returning();
+  if (!listing) {
+    res.status(404).json({ error: "Listing not found" });
+    return;
+  }
+  res.json(UpdateAdminListingResponse.parse(serializeDates(listing)));
+});
+
+router.delete("/admin/listings/:id", async (req, res): Promise<void> => {
+  const params = DeleteAdminListingParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [deleted] = await db.delete(listingsTable).where(eq(listingsTable.id, params.data.id)).returning();
+  if (!deleted) {
+    res.status(404).json({ error: "Listing not found" });
+    return;
+  }
+  res.sendStatus(204);
 });
 
 router.get("/admin/orders", async (_req, res): Promise<void> => {

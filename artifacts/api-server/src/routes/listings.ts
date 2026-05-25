@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { eq, and, gte, lte, ilike, desc, sql } from "drizzle-orm";
-import { db, listingsTable } from "@workspace/db";
+import { eq, and, gte, lte, ilike, desc, sql, or, isNull } from "drizzle-orm";
+import { db, listingsTable, usersTable } from "@workspace/db";
 import {
   GetListingsQueryParams,
   GetListingParams,
@@ -21,6 +21,15 @@ import { serializeDates } from "../lib/serialize";
 
 const router: IRouter = Router();
 
+// Common filter for public-facing listing queries:
+//   - listing is approved
+//   - the owning user is NOT shadow-banned and NOT fully banned
+// Implemented as a NOT EXISTS subquery so we don't have to JOIN every public route.
+const publicVisibilityCondition = and(
+  eq(listingsTable.status, "approved"),
+  sql`NOT EXISTS (SELECT 1 FROM ${usersTable} WHERE ${usersTable.id} = ${listingsTable.userId} AND (${usersTable.isShadowBanned} = true OR ${usersTable.isBanned} = true))`,
+);
+
 router.get("/listings", async (req, res): Promise<void> => {
   const params = GetListingsQueryParams.safeParse(req.query);
   if (!params.success) {
@@ -30,7 +39,7 @@ router.get("/listings", async (req, res): Promise<void> => {
 
   const { category, subcategory, city, listingType, search, minPrice, maxPrice, limit = 20, offset = 0 } = params.data;
 
-  const conditions = [];
+  const conditions = [publicVisibilityCondition];
   if (category) conditions.push(eq(listingsTable.category, category));
   if (subcategory) conditions.push(eq(listingsTable.subcategory, subcategory));
   if (city) conditions.push(eq(listingsTable.city, city));
@@ -42,10 +51,11 @@ router.get("/listings", async (req, res): Promise<void> => {
   const listings = await db
     .select()
     .from(listingsTable)
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .where(and(...conditions))
     .orderBy(
+      sql`CASE WHEN ${listingsTable.isFeatured} = true THEN 0 ELSE 1 END`,
       sql`CASE WHEN ${listingsTable.listingType} = 'vip' THEN 0 WHEN ${listingsTable.listingType} = 'top' THEN 1 ELSE 2 END`,
-      desc(listingsTable.createdAt)
+      desc(listingsTable.createdAt),
     )
     .limit(limit)
     .offset(offset);
@@ -72,8 +82,11 @@ router.get("/listings/vip", async (_req, res): Promise<void> => {
   const listings = await db
     .select()
     .from(listingsTable)
-    .where(eq(listingsTable.listingType, "vip"))
-    .orderBy(desc(listingsTable.createdAt))
+    .where(and(eq(listingsTable.listingType, "vip"), publicVisibilityCondition))
+    .orderBy(
+      sql`CASE WHEN ${listingsTable.isFeatured} = true THEN 0 ELSE 1 END`,
+      desc(listingsTable.createdAt),
+    )
     .limit(10);
 
   res.json(GetVipListingsResponse.parse(serializeDates(listings)));
@@ -86,7 +99,11 @@ router.get("/listings/recent", async (req, res): Promise<void> => {
   const listings = await db
     .select()
     .from(listingsTable)
-    .orderBy(desc(listingsTable.createdAt))
+    .where(publicVisibilityCondition)
+    .orderBy(
+      sql`CASE WHEN ${listingsTable.isFeatured} = true THEN 0 ELSE 1 END`,
+      desc(listingsTable.createdAt),
+    )
     .limit(limit);
 
   res.json(GetRecentListingsResponse.parse(serializeDates(listings)));
@@ -102,7 +119,7 @@ router.get("/listings/:id", async (req, res): Promise<void> => {
   const [listing] = await db
     .select()
     .from(listingsTable)
-    .where(eq(listingsTable.id, params.data.id));
+    .where(and(eq(listingsTable.id, params.data.id), publicVisibilityCondition));
 
   if (!listing) {
     res.status(404).json({ error: "Listing not found" });
@@ -192,5 +209,9 @@ router.patch("/listings/:id/favorite", async (req, res): Promise<void> => {
 
   res.json(ToggleFavoriteListingResponse.parse(serializeDates(listing)));
 });
+
+// Suppress unused-import warning while keeping it imported for potential future use.
+void or;
+void isNull;
 
 export default router;

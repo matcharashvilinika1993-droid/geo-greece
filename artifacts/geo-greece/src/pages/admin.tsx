@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Lock, LayoutDashboard, LogOut, ShieldCheck, Loader2 } from "lucide-react";
+import { UsersTab } from "@/components/admin/users-tab";
+import { ListingsTab } from "@/components/admin/listings-tab";
 
 export default function Admin() {
   const queryClient = useQueryClient();
@@ -264,16 +266,10 @@ function AdminContent() {
       </TabsContent>
 
       <TabsContent value="users">
-        <Card>
-          <CardHeader><CardTitle>Users Management</CardTitle></CardHeader>
-          <CardContent><p className="text-muted-foreground">User moderation coming soon.</p></CardContent>
-        </Card>
+        <UsersTab />
       </TabsContent>
       <TabsContent value="listings">
-        <Card>
-          <CardHeader><CardTitle>Listings Moderation</CardTitle></CardHeader>
-          <CardContent><p className="text-muted-foreground">Listing moderation coming soon.</p></CardContent>
-        </Card>
+        <ListingsTab />
       </TabsContent>
       <TabsContent value="escrow">
         <Card>

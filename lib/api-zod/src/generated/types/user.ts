@@ -11,6 +11,8 @@ export interface User {
   id: number;
   name: string;
   /** @nullable */
+  phone?: string | null;
+  /** @nullable */
   email?: string | null;
   /** @nullable */
   avatar?: string | null;
@@ -20,6 +22,10 @@ export interface User {
   city?: string | null;
   isVerified?: boolean;
   isBanned?: boolean;
+  isChatBanned?: boolean;
+  isShadowBanned?: boolean;
+  /** @nullable */
+  adminNotes?: string | null;
   isAdmin?: boolean;
   isOnline?: boolean;
   rating?: number;

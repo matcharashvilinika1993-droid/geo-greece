@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ListingListingType } from './listingListingType';
+import type { ListingStatus } from './listingStatus';
 
 export interface Listing {
   id: number;
@@ -24,6 +25,8 @@ export interface Listing {
   subcategory: string | null;
   city: string;
   listingType: ListingListingType;
+  status?: ListingStatus;
+  isFeatured?: boolean;
   /** @nullable */
   imageUrl?: string | null;
   imageUrls?: string[];

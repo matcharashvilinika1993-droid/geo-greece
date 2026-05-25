@@ -802,6 +802,63 @@ paths:
                 items:
                   $ref: "#/components/schemas/User"
 
+  /admin/users/{id}:
+    get:
+      operationId: getAdminUser
+      tags: [admin]
+      summary: Admin - get a single user (full detail)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAdminUser
+      tags: [admin]
+      summary: Admin - update user moderation flags / membership / notes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteAdminUser
+      tags: [admin]
+      summary: Admin - delete a user account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
   /admin/users/{id}/verify:
     patch:
       operationId: adminVerifyUser
@@ -850,6 +907,23 @@ paths:
           in: query
           schema:
             type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected, suspicious]
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
         - name: limit
           in: query
           schema:
@@ -869,6 +943,44 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Listing"
+
+  /admin/listings/{id}:
+    patch:
+      operationId: updateAdminListing
+      tags: [admin]
+      summary: Admin - update listing moderation status / type / featured
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminListingUpdate"
+      responses:
+        "200":
+          description: Updated listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+    delete:
+      operationId: deleteAdminListing
+      tags: [admin]
+      summary: Admin - delete a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
 
   /admin/orders:
     get:
@@ -1081,6 +1193,13 @@ components:
         listingType:
           type: string
           enum: [vip, top, regular]
+        status:
+          type: string
+          enum: [pending, approved, rejected, suspicious]
+          default: approved
+        isFeatured:
+          type: boolean
+          default: false
         imageUrl:
           type: ["string", "null"]
         imageUrls:
@@ -1208,6 +1327,8 @@ components:
           type: integer
         name:
           type: string
+        phone:
+          type: ["string", "null"]
         email:
           type: ["string", "null"]
         avatar:
@@ -1222,6 +1343,14 @@ components:
         isBanned:
           type: boolean
           default: false
+        isChatBanned:
+          type: boolean
+          default: false
+        isShadowBanned:
+          type: boolean
+          default: false
+        adminNotes:
+          type: ["string", "null"]
         isAdmin:
           type: boolean
           default: false
@@ -1617,6 +1746,35 @@ components:
           type: integer
         newListingsToday:
           type: integer
+
+    AdminUserUpdate:
+      type: object
+      properties:
+        isVerified:
+          type: boolean
+        isBanned:
+          type: boolean
+        isChatBanned:
+          type: boolean
+        isShadowBanned:
+          type: boolean
+        membershipType:
+          type: string
+          enum: [regular, vip, premium]
+        adminNotes:
+          type: string
+
+    AdminListingUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, approved, rejected, suspicious]
+        listingType:
+          type: string
+          enum: [vip, top, regular]
+        isFeatured:
+          type: boolean
 
     AdminLoginInput:
       type: object

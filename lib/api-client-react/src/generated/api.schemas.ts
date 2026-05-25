@@ -18,6 +18,16 @@ export const ListingListingType = {
   regular: 'regular',
 } as const;
 
+export type ListingStatus = typeof ListingStatus[keyof typeof ListingStatus];
+
+
+export const ListingStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  suspicious: 'suspicious',
+} as const;
+
 export interface Listing {
   id: number;
   title: string;
@@ -35,6 +45,8 @@ export interface Listing {
   subcategory: string | null;
   city: string;
   listingType: ListingListingType;
+  status?: ListingStatus;
+  isFeatured?: boolean;
   /** @nullable */
   imageUrl?: string | null;
   imageUrls?: string[];
@@ -126,6 +138,8 @@ export interface User {
   id: number;
   name: string;
   /** @nullable */
+  phone?: string | null;
+  /** @nullable */
   email?: string | null;
   /** @nullable */
   avatar?: string | null;
@@ -135,6 +149,10 @@ export interface User {
   city?: string | null;
   isVerified?: boolean;
   isBanned?: boolean;
+  isChatBanned?: boolean;
+  isShadowBanned?: boolean;
+  /** @nullable */
+  adminNotes?: string | null;
   isAdmin?: boolean;
   isOnline?: boolean;
   rating?: number;
@@ -448,6 +466,49 @@ export interface AdminStats {
   newListingsToday?: number;
 }
 
+export type AdminUserUpdateMembershipType = typeof AdminUserUpdateMembershipType[keyof typeof AdminUserUpdateMembershipType];
+
+
+export const AdminUserUpdateMembershipType = {
+  regular: 'regular',
+  vip: 'vip',
+  premium: 'premium',
+} as const;
+
+export interface AdminUserUpdate {
+  isVerified?: boolean;
+  isBanned?: boolean;
+  isChatBanned?: boolean;
+  isShadowBanned?: boolean;
+  membershipType?: AdminUserUpdateMembershipType;
+  adminNotes?: string;
+}
+
+export type AdminListingUpdateStatus = typeof AdminListingUpdateStatus[keyof typeof AdminListingUpdateStatus];
+
+
+export const AdminListingUpdateStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  suspicious: 'suspicious',
+} as const;
+
+export type AdminListingUpdateListingType = typeof AdminListingUpdateListingType[keyof typeof AdminListingUpdateListingType];
+
+
+export const AdminListingUpdateListingType = {
+  vip: 'vip',
+  top: 'top',
+  regular: 'regular',
+} as const;
+
+export interface AdminListingUpdate {
+  status?: AdminListingUpdateStatus;
+  listingType?: AdminListingUpdateListingType;
+  isFeatured?: boolean;
+}
+
 export interface AdminLoginInput {
   phone: string;
   password: string;
@@ -562,7 +623,21 @@ offset?: number;
 
 export type GetAdminListingsParams = {
 search?: string;
+status?: GetAdminListingsStatus;
+category?: string;
+minPrice?: number;
+maxPrice?: number;
 limit?: number;
 offset?: number;
 };
+
+export type GetAdminListingsStatus = typeof GetAdminListingsStatus[keyof typeof GetAdminListingsStatus];
+
+
+export const GetAdminListingsStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  suspicious: 'suspicious',
+} as const;
 

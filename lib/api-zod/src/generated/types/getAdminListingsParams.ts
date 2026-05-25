@@ -5,9 +5,14 @@
  * GEO GREECE Marketplace API
  * OpenAPI spec version: 0.1.0
  */
+import type { GetAdminListingsStatus } from './getAdminListingsStatus';
 
 export type GetAdminListingsParams = {
 search?: string;
+status?: GetAdminListingsStatus;
+category?: string;
+minPrice?: number;
+maxPrice?: number;
 limit?: number;
 offset?: number;
 };

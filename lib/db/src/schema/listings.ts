@@ -14,6 +14,8 @@ export const listingsTable = pgTable("listings", {
   subcategory: text("subcategory"),
   city: text("city").notNull(),
   listingType: text("listing_type").notNull().default("regular"),
+  status: text("status").notNull().default("approved"),
+  isFeatured: boolean("is_featured").notNull().default(false),
   imageUrl: text("image_url"),
   imageUrls: text("image_urls").array().notNull().default([]),
   userId: integer("user_id").notNull(),
