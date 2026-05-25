@@ -114,7 +114,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
         },
         onError: (err: unknown) => {
           const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-          setError(msg ?? "Invalid phone number or password");
+          setError(msg ?? t("Εισαγάγετε σωστό αριθμό ή κωδικό", "შეიყვანეთ სწორი ნომერი და პაროლი"));
         },
       },
     );
