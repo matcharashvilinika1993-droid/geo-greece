@@ -484,6 +484,73 @@ export interface AdminUserUpdate {
   adminNotes?: string;
 }
 
+export type ReportTargetType = typeof ReportTargetType[keyof typeof ReportTargetType];
+
+
+export const ReportTargetType = {
+  user: 'user',
+  listing: 'listing',
+  message: 'message',
+} as const;
+
+export type ReportStatus = typeof ReportStatus[keyof typeof ReportStatus];
+
+
+export const ReportStatus = {
+  pending: 'pending',
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export interface Report {
+  id: number;
+  reporterId: number;
+  targetType: ReportTargetType;
+  targetId: number;
+  reason: string;
+  /** @nullable */
+  description?: string | null;
+  status: ReportStatus;
+  /** @nullable */
+  adminNotes?: string | null;
+  /** @nullable */
+  resolvedBy?: number | null;
+  /** @nullable */
+  resolvedAt?: string | null;
+  createdAt: string;
+}
+
+export type ReportInputTargetType = typeof ReportInputTargetType[keyof typeof ReportInputTargetType];
+
+
+export const ReportInputTargetType = {
+  user: 'user',
+  listing: 'listing',
+  message: 'message',
+} as const;
+
+export interface ReportInput {
+  reporterId: number;
+  targetType: ReportInputTargetType;
+  targetId: number;
+  reason: string;
+  description?: string;
+}
+
+export type AdminReportUpdateStatus = typeof AdminReportUpdateStatus[keyof typeof AdminReportUpdateStatus];
+
+
+export const AdminReportUpdateStatus = {
+  pending: 'pending',
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export interface AdminReportUpdate {
+  status?: AdminReportUpdateStatus;
+  adminNotes?: string;
+}
+
 export type AdminListingUpdateStatus = typeof AdminListingUpdateStatus[keyof typeof AdminListingUpdateStatus];
 
 
@@ -639,5 +706,40 @@ export const GetAdminListingsStatus = {
   approved: 'approved',
   rejected: 'rejected',
   suspicious: 'suspicious',
+} as const;
+
+export type GetAdminConversationsParams = {
+search?: string;
+limit?: number;
+offset?: number;
+};
+
+export type GetAdminMessagesParams = {
+search?: string;
+limit?: number;
+};
+
+export type GetAdminReportsParams = {
+status?: GetAdminReportsStatus;
+targetType?: GetAdminReportsTargetType;
+limit?: number;
+};
+
+export type GetAdminReportsStatus = typeof GetAdminReportsStatus[keyof typeof GetAdminReportsStatus];
+
+
+export const GetAdminReportsStatus = {
+  pending: 'pending',
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export type GetAdminReportsTargetType = typeof GetAdminReportsTargetType[keyof typeof GetAdminReportsTargetType];
+
+
+export const GetAdminReportsTargetType = {
+  user: 'user',
+  listing: 'listing',
+  message: 'message',
 } as const;
 

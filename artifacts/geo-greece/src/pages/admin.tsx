@@ -15,6 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Lock, LayoutDashboard, LogOut, ShieldCheck, Loader2 } from "lucide-react";
 import { UsersTab } from "@/components/admin/users-tab";
 import { ListingsTab } from "@/components/admin/listings-tab";
+import { MessagingTab } from "@/components/admin/messaging-tab";
+import { ReportsTab } from "@/components/admin/reports-tab";
 
 export default function Admin() {
   const queryClient = useQueryClient();
@@ -203,10 +205,12 @@ function AdminContent() {
 
   return (
     <Tabs defaultValue="overview" className="w-full">
-      <TabsList className="grid w-full grid-cols-2 md:grid-cols-6 mb-8 bg-secondary/50 p-1">
+      <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-8 mb-8 bg-secondary/50 p-1">
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="users">Users</TabsTrigger>
         <TabsTrigger value="listings">Listings</TabsTrigger>
+        <TabsTrigger value="messaging">Messaging</TabsTrigger>
+        <TabsTrigger value="reports">Reports</TabsTrigger>
         <TabsTrigger value="escrow">Escrow</TabsTrigger>
         <TabsTrigger value="shopper">Shopper</TabsTrigger>
         <TabsTrigger value="banners">Banners</TabsTrigger>
@@ -270,6 +274,12 @@ function AdminContent() {
       </TabsContent>
       <TabsContent value="listings">
         <ListingsTab />
+      </TabsContent>
+      <TabsContent value="messaging">
+        <MessagingTab />
+      </TabsContent>
+      <TabsContent value="reports">
+        <ReportsTab />
       </TabsContent>
       <TabsContent value="escrow">
         <Card>

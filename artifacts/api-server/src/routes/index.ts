@@ -10,7 +10,9 @@ import ordersRouter from "./orders";
 import shopperRouter from "./shopper";
 import adminAuthRouter from "./admin-auth";
 import adminRouter from "./admin";
+import adminModerationRouter from "./admin-moderation";
 import authRouter from "./auth";
+import reportsRouter from "./reports";
 import { requireAdmin } from "../middlewares/require-admin";
 
 const router: IRouter = Router();
@@ -25,7 +27,9 @@ router.use(categoriesRouter);
 router.use(bannersRouter);
 router.use(ordersRouter);
 router.use(shopperRouter);
+router.use(reportsRouter);
 router.use(adminAuthRouter);
 router.use(requireAdmin, adminRouter);
+router.use(requireAdmin, adminModerationRouter);
 
 export default router;

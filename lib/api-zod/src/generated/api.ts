@@ -1426,6 +1426,174 @@ export const GetAdminShopperOrdersResponse = zod.array(GetAdminShopperOrdersResp
 
 
 /**
+ * @summary Admin - list all conversations across the platform
+ */
+export const getAdminConversationsQueryLimitDefault = 50;
+export const getAdminConversationsQueryOffsetDefault = 0;
+
+export const GetAdminConversationsQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().default(getAdminConversationsQueryLimitDefault),
+  "offset": zod.coerce.number().default(getAdminConversationsQueryOffsetDefault)
+})
+
+export const getAdminConversationsResponseOtherUserOnlineDefault = false;
+export const getAdminConversationsResponseUnreadCountDefault = 0;
+
+export const GetAdminConversationsResponseItem = zod.object({
+  "id": zod.number(),
+  "participantIds": zod.array(zod.number()),
+  "listingId": zod.number().nullish(),
+  "listingTitle": zod.string().nullish(),
+  "otherUserName": zod.string().nullish(),
+  "otherUserAvatar": zod.string().nullish(),
+  "otherUserOnline": zod.boolean().default(getAdminConversationsResponseOtherUserOnlineDefault),
+  "lastMessage": zod.string().nullish(),
+  "lastMessageAt": zod.string().nullish(),
+  "unreadCount": zod.number().default(getAdminConversationsResponseUnreadCountDefault),
+  "createdAt": zod.string()
+})
+export const GetAdminConversationsResponse = zod.array(GetAdminConversationsResponseItem)
+
+
+/**
+ * @summary Admin - view all messages in a conversation
+ */
+export const GetAdminConversationMessagesParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const getAdminConversationMessagesResponseMessageTypeDefault = `text`;
+export const getAdminConversationMessagesResponseIsSeenDefault = false;
+
+export const GetAdminConversationMessagesResponseItem = zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "senderId": zod.number(),
+  "senderName": zod.string().nullish(),
+  "senderAvatar": zod.string().nullish(),
+  "content": zod.string(),
+  "messageType": zod.enum(['text', 'image', 'voice']).default(getAdminConversationMessagesResponseMessageTypeDefault),
+  "isSeen": zod.boolean().default(getAdminConversationMessagesResponseIsSeenDefault),
+  "createdAt": zod.string()
+})
+export const GetAdminConversationMessagesResponse = zod.array(GetAdminConversationMessagesResponseItem)
+
+
+/**
+ * @summary Admin - search recent messages across all conversations (spam/scam monitoring)
+ */
+export const getAdminMessagesQueryLimitDefault = 100;
+
+export const GetAdminMessagesQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().default(getAdminMessagesQueryLimitDefault)
+})
+
+export const getAdminMessagesResponseMessageTypeDefault = `text`;
+export const getAdminMessagesResponseIsSeenDefault = false;
+
+export const GetAdminMessagesResponseItem = zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "senderId": zod.number(),
+  "senderName": zod.string().nullish(),
+  "senderAvatar": zod.string().nullish(),
+  "content": zod.string(),
+  "messageType": zod.enum(['text', 'image', 'voice']).default(getAdminMessagesResponseMessageTypeDefault),
+  "isSeen": zod.boolean().default(getAdminMessagesResponseIsSeenDefault),
+  "createdAt": zod.string()
+})
+export const GetAdminMessagesResponse = zod.array(GetAdminMessagesResponseItem)
+
+
+/**
+ * @summary Admin - delete a single abusive message
+ */
+export const DeleteAdminMessageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Submit a user/listing/message report
+ */
+export const CreateReportBody = zod.object({
+  "reporterId": zod.number(),
+  "targetType": zod.enum(['user', 'listing', 'message']),
+  "targetId": zod.number(),
+  "reason": zod.string(),
+  "description": zod.string().optional()
+})
+
+
+/**
+ * @summary Admin - list all reports
+ */
+export const getAdminReportsQueryLimitDefault = 100;
+
+export const GetAdminReportsQueryParams = zod.object({
+  "status": zod.enum(['pending', 'resolved', 'dismissed']).optional(),
+  "targetType": zod.enum(['user', 'listing', 'message']).optional(),
+  "limit": zod.coerce.number().default(getAdminReportsQueryLimitDefault)
+})
+
+export const getAdminReportsResponseStatusDefault = `pending`;
+
+export const GetAdminReportsResponseItem = zod.object({
+  "id": zod.number(),
+  "reporterId": zod.number(),
+  "targetType": zod.enum(['user', 'listing', 'message']),
+  "targetId": zod.number(),
+  "reason": zod.string(),
+  "description": zod.string().nullish(),
+  "status": zod.enum(['pending', 'resolved', 'dismissed']).default(getAdminReportsResponseStatusDefault),
+  "adminNotes": zod.string().nullish(),
+  "resolvedBy": zod.number().nullish(),
+  "resolvedAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetAdminReportsResponse = zod.array(GetAdminReportsResponseItem)
+
+
+/**
+ * @summary Admin - update a report's status / notes
+ */
+export const UpdateAdminReportParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAdminReportBody = zod.object({
+  "status": zod.enum(['pending', 'resolved', 'dismissed']).optional(),
+  "adminNotes": zod.string().optional()
+})
+
+export const updateAdminReportResponseStatusDefault = `pending`;
+
+export const UpdateAdminReportResponse = zod.object({
+  "id": zod.number(),
+  "reporterId": zod.number(),
+  "targetType": zod.enum(['user', 'listing', 'message']),
+  "targetId": zod.number(),
+  "reason": zod.string(),
+  "description": zod.string().nullish(),
+  "status": zod.enum(['pending', 'resolved', 'dismissed']).default(updateAdminReportResponseStatusDefault),
+  "adminNotes": zod.string().nullish(),
+  "resolvedBy": zod.number().nullish(),
+  "resolvedAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - delete a report
+ */
+export const DeleteAdminReportParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Register with phone and password — sends SMS verification code
  */
 export const registerUserBodyPasswordMin = 6;

@@ -1031,6 +1031,193 @@ paths:
                 items:
                   $ref: "#/components/schemas/ShopperOrder"
 
+  /admin/conversations:
+    get:
+      operationId: getAdminConversations
+      tags: [admin]
+      summary: Admin - list all conversations across the platform
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Conversation list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+
+  /admin/conversations/{id}/messages:
+    get:
+      operationId: getAdminConversationMessages
+      tags: [admin]
+      summary: Admin - view all messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages in conversation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+
+  /admin/messages:
+    get:
+      operationId: getAdminMessages
+      tags: [admin]
+      summary: Admin - search recent messages across all conversations (spam/scam monitoring)
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Recent messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+
+  /admin/messages/{id}:
+    delete:
+      operationId: deleteAdminMessage
+      tags: [admin]
+      summary: Admin - delete a single abusive message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /reports:
+    post:
+      operationId: createReport
+      tags: [reports]
+      summary: Submit a user/listing/message report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportInput"
+      responses:
+        "201":
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /admin/reports:
+    get:
+      operationId: getAdminReports
+      tags: [admin]
+      summary: Admin - list all reports
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, resolved, dismissed]
+        - name: targetType
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [user, listing, message]
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Report list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+
+  /admin/reports/{id}:
+    patch:
+      operationId: updateAdminReport
+      tags: [admin]
+      summary: Admin - update a report's status / notes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminReportUpdate"
+      responses:
+        "200":
+          description: Updated report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+    delete:
+      operationId: deleteAdminReport
+      tags: [admin]
+      summary: Admin - delete a report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
   /auth/register:
     post:
       operationId: registerUser
@@ -1761,6 +1948,61 @@ components:
         membershipType:
           type: string
           enum: [regular, vip, premium]
+        adminNotes:
+          type: string
+
+    Report:
+      type: object
+      required: [id, reporterId, targetType, targetId, reason, status, createdAt]
+      properties:
+        id:
+          type: integer
+        reporterId:
+          type: integer
+        targetType:
+          type: string
+          enum: [user, listing, message]
+        targetId:
+          type: integer
+        reason:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, resolved, dismissed]
+          default: pending
+        adminNotes:
+          type: ["string", "null"]
+        resolvedBy:
+          type: ["integer", "null"]
+        resolvedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ReportInput:
+      type: object
+      required: [reporterId, targetType, targetId, reason]
+      properties:
+        reporterId:
+          type: integer
+        targetType:
+          type: string
+          enum: [user, listing, message]
+        targetId:
+          type: integer
+        reason:
+          type: string
+        description:
+          type: string
+
+    AdminReportUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, resolved, dismissed]
         adminNotes:
           type: string
 
