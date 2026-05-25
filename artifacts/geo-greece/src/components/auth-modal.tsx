@@ -164,16 +164,22 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
     setFlow(f);
   };
 
+  const handleClose = () => {
+    clearState();
+    setFlow("login");
+    onClose();
+  };
+
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+    <Dialog open={open} onOpenChange={(o) => { if (!o) handleClose(); }}>
       <DialogContent className="sm:max-w-md bg-card border-border/60 text-foreground">
         <DialogHeader>
           <DialogTitle className="text-primary text-xl font-bold text-center">
-            {flow === "login" && "Sign In"}
-            {flow === "register" && "Create Account"}
-            {flow === "verify" && "Verify Your Phone"}
-            {flow === "forgot" && "Reset Password"}
-            {flow === "reset" && "Enter New Password"}
+            {flow === "login" && "შესვლა"}
+            {flow === "register" && "რეგისტრაცია"}
+            {flow === "verify" && "ტელეფონის ვერიფიკაცია"}
+            {flow === "forgot" && "პაროლის აღდგენა"}
+            {flow === "reset" && "შეიყვანეთ ახალი პაროლი"}
           </DialogTitle>
         </DialogHeader>
 
@@ -216,14 +222,14 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 disabled={loading}
                 className="w-full bg-primary text-black hover:bg-primary/90 font-bold"
               >
-                {loading ? "Signing in..." : "Sign In"}
+                {loading ? "შედის..." : "შესვლა"}
               </Button>
               <div className="flex flex-col gap-1 text-sm text-center text-muted-foreground">
                 <button onClick={() => switchFlow("register")} className="hover:text-primary transition-colors">
-                  Don't have an account? <span className="text-primary font-medium">Register</span>
+                  არ გაქვთ ანგარიში? <span className="text-primary font-medium">რეგისტრაცია</span>
                 </button>
                 <button onClick={() => switchFlow("forgot")} className="hover:text-primary transition-colors">
-                  Forgot password?
+                  დაგავიწყდათ პაროლი?
                 </button>
               </div>
             </>
@@ -235,7 +241,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
               <div className="relative">
                 <User className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Full Name"
+                  placeholder="სახელი და გვარი"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="pl-9 bg-background"
@@ -255,7 +261,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Password (min 6 characters)"
+                  placeholder="პაროლი (მინ. 6 სიმბოლო)"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-9 pr-9 bg-background"
@@ -273,16 +279,16 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 disabled={loading}
                 className="w-full bg-primary text-black hover:bg-primary/90 font-bold"
               >
-                {loading ? "Sending code..." : "Register & Send Code"}
+                {loading ? "იგზავნება..." : "რეგისტრაცია და კოდის გაგზავნა"}
               </Button>
               <p className="text-xs text-center text-muted-foreground">
-                A 6-digit SMS code will be sent to your number
+                6-ნიშნა SMS კოდი გამოიგზავნება თქვენს ნომერზე
               </p>
               <button
                 onClick={() => switchFlow("login")}
                 className="block w-full text-sm text-center text-muted-foreground hover:text-primary"
               >
-                Already have an account? <span className="text-primary font-medium">Sign In</span>
+                უკვე გაქვთ ანგარიში? <span className="text-primary font-medium">შესვლა</span>
               </button>
             </>
           )}
