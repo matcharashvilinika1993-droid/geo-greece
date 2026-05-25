@@ -31,8 +31,10 @@ export default function Profile() {
         <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-r from-primary/20 to-background"></div>
         <div className="relative z-10 flex flex-col md:flex-row items-center md:items-end gap-6 pt-12">
           <Avatar className="w-32 h-32 border-4 border-card bg-secondary">
-            <AvatarImage src={user.avatar || undefined} />
-            <AvatarFallback className="text-4xl">{user.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={user.avatar || "/user.png"} className="object-cover" />
+            <AvatarFallback>
+              <img src="/user.png" alt={user.name} className="w-full h-full object-cover" />
+            </AvatarFallback>
           </Avatar>
           
           <div className="flex-1 text-center md:text-left">
@@ -51,7 +53,7 @@ export default function Profile() {
 
           <div className="flex gap-4 w-full md:w-auto mt-4 md:mt-0">
             <Button className="flex-1 md:flex-none">
-              <MessageSquare className="w-4 h-4 mr-2" />
+              <img src="/chat.png" alt="" className="w-4 h-4 mr-2 object-contain" />
               {t("Μήνυμα", "შეტყობინება")}
             </Button>
             <Button variant="outline" className="flex-1 md:flex-none">

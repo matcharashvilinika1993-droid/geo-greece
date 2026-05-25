@@ -82,8 +82,10 @@ export default function ListingDetail() {
             
             <div className="flex items-center gap-4 mb-6">
               <Avatar className="w-16 h-16 border-2 border-primary/20">
-                <AvatarImage src={listing.userAvatar || undefined} />
-                <AvatarFallback>{listing.userName?.charAt(0) || "U"}</AvatarFallback>
+                <AvatarImage src={listing.userAvatar || "/user.png"} className="object-cover" />
+                <AvatarFallback>
+                  <img src="/user.png" alt="user" className="w-full h-full object-cover" />
+                </AvatarFallback>
               </Avatar>
               <div>
                 <div className="font-semibold flex items-center gap-1">
@@ -108,7 +110,7 @@ export default function ListingDetail() {
                 {t("Εμφάνιση Τηλεφώνου", "ტელეფონის ჩვენება")}
               </Button>
               <Button variant="outline" className="w-full" size="lg">
-                <MessageSquare className="w-4 h-4 mr-2" />
+                <img src="/chat.png" alt="" className="w-4 h-4 mr-2 object-contain" />
                 {t("Αποστολή Μηνύματος", "შეტყობინების გაგზავნა")}
               </Button>
             </div>

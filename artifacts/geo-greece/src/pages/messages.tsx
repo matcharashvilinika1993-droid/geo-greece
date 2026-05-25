@@ -49,8 +49,10 @@ export default function Messages() {
             >
               <div className="relative">
                 <Avatar className="w-12 h-12">
-                  <AvatarImage src={conv.otherUserAvatar || undefined} />
-                  <AvatarFallback>{conv.otherUserName?.charAt(0) || "U"}</AvatarFallback>
+                  <AvatarImage src={conv.otherUserAvatar || "/user.png"} className="object-cover" />
+                  <AvatarFallback>
+                    <img src="/user.png" alt="user" className="w-full h-full object-cover" />
+                  </AvatarFallback>
                 </Avatar>
                 {conv.otherUserOnline && <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-card rounded-full"></span>}
               </div>
@@ -80,7 +82,10 @@ export default function Messages() {
             <div className="p-4 border-b border-border/50 flex items-center justify-between bg-secondary/20">
               <div className="flex items-center gap-3">
                 <Avatar>
-                  <AvatarFallback>U</AvatarFallback>
+                  <AvatarImage src="/user.png" className="object-cover" />
+                  <AvatarFallback>
+                    <img src="/user.png" alt="user" className="w-full h-full object-cover" />
+                  </AvatarFallback>
                 </Avatar>
                 <div>
                   <h3 className="font-semibold">User</h3>
@@ -120,7 +125,7 @@ export default function Messages() {
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
-            <MessageSquare className="w-16 h-16 mb-4 opacity-20" />
+            <img src="/chat.png" alt="Chat" className="w-16 h-16 mb-4 opacity-30 object-contain" />
             <p>{t("Επιλέξτε μια συνομιλία", "აირჩიეთ მიმოწერა")}</p>
           </div>
         )}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Search, MapPin, User, MessageCircle, Heart, PlusCircle, Globe, LogOut, ChevronDown } from "lucide-react";
+import { Search, Heart, PlusCircle, Globe, LogOut, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language-context";
 import AuthModal, { useAuthSession } from "@/components/auth-modal";
@@ -42,7 +42,7 @@ export function Header() {
           <Link href="/" className="flex items-center gap-2">
             <div className="flex flex-col items-start leading-none">
               <span className="text-xl font-bold tracking-wider text-primary">GEO GREECE</span>
-              <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Connect • Buy • Sell</span>
+              <span className="text-[10px] text-muted-foreground uppercase tracking-widest">{t("Συνδεθείτε • Αγοράστε • Πουλήστε", "იურთიერთეთ • იყიდეთ • გაყიდეთ")}</span>
             </div>
           </Link>
 
@@ -57,11 +57,7 @@ export function Header() {
                 placeholder={t("Αναζήτηση...", "ძებნა...")}
                 className="w-full h-10 pl-10 pr-4 rounded-full bg-secondary/50 border-border focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm outline-none"
               />
-              <Button
-                type="submit"
-                size="sm"
-                className="absolute right-1 h-8 rounded-full rounded-l-none"
-              >
+              <Button type="submit" size="sm" className="absolute right-1 h-8 rounded-full rounded-l-none">
                 {t("Αναζήτηση", "ძებნა")}
               </Button>
             </div>
@@ -85,9 +81,10 @@ export function Header() {
               </button>
             </div>
 
+            {/* Chat icon */}
             <Link href="/messages">
-              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">
-                <MessageCircle className="w-5 h-5" />
+              <Button variant="ghost" size="icon" className="hover:bg-secondary/50">
+                <img src="/chat.png" alt="Messages" className="w-7 h-7 object-contain" />
               </Button>
             </Link>
 
@@ -104,13 +101,11 @@ export function Header() {
                   onClick={() => setDropdownOpen(!dropdownOpen)}
                   className="flex items-center gap-2 rounded-full px-3 py-1.5 bg-secondary/60 hover:bg-secondary transition-colors text-sm font-medium"
                 >
-                  {user.avatar ? (
-                    <img src={user.avatar} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
-                  ) : (
-                    <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
-                      <User className="w-3.5 h-3.5 text-primary" />
-                    </div>
-                  )}
+                  <img
+                    src={user.avatar || "/user.png"}
+                    alt={user.name}
+                    className="w-6 h-6 rounded-full object-cover"
+                  />
                   <span className="max-w-[80px] truncate hidden sm:block">{user.name}</span>
                   <ChevronDown className="w-3 h-3 text-muted-foreground" />
                 </button>
@@ -122,14 +117,15 @@ export function Header() {
                       onClick={() => setDropdownOpen(false)}
                       className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-secondary transition-colors"
                     >
-                      <User className="w-4 h-4 text-muted-foreground" /> My Profile
+                      <img src="/user.png" alt="Profile" className="w-4 h-4 object-contain" />
+                      {t("Προφίλ μου", "ჩემი პროფილი")}
                     </Link>
                     <hr className="border-border/40 my-1" />
                     <button
                       onClick={handleLogout}
                       className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
                     >
-                      <LogOut className="w-4 h-4" /> Sign Out
+                      <LogOut className="w-4 h-4" /> {t("Αποσύνδεση", "გასვლა")}
                     </button>
                   </div>
                 )}
@@ -138,11 +134,11 @@ export function Header() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-muted-foreground hover:text-primary"
+                className="hover:bg-secondary/50"
                 onClick={() => setAuthOpen(true)}
                 title="Sign In"
               >
-                <User className="w-5 h-5" />
+                <img src="/user.png" alt="Sign In" className="w-7 h-7 object-contain" />
               </Button>
             )}
 

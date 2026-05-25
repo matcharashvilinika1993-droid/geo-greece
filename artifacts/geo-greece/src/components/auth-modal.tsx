@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLanguage } from "@/lib/language-context";
-import { Eye, EyeOff, Phone, Lock, User, ShieldCheck, KeyRound } from "lucide-react";
+import { Eye, EyeOff, Phone, Lock, ShieldCheck, KeyRound } from "lucide-react";
 
 type Flow = "login" | "register" | "verify" | "forgot" | "reset";
 
@@ -239,7 +239,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
           {flow === "register" && (
             <>
               <div className="relative">
-                <User className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                <img src="/user.png" alt="" className="absolute left-3 top-3 w-4 h-4 object-contain" />
                 <Input
                   placeholder="სახელი და გვარი"
                   value={name}

@@ -8,12 +8,12 @@ export function Footer() {
         <div>
           <div className="flex flex-col items-start leading-none mb-4">
             <span className="text-xl font-bold tracking-wider text-primary">GEO GREECE</span>
-            <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Connect • Buy • Sell</span>
+            <span className="text-[10px] text-muted-foreground uppercase tracking-widest">{t("Συνδεθείτε • Αγοράστε • Πουλήστε", "იურთიერთეთ • იყიდეთ • გაყიდეთ")}</span>
           </div>
           <p className="text-sm text-muted-foreground">
             {t(
-              "Η κορυφαία πλατφόρμα που συνδέει τις κοινότητες σε Ελλάδα και Γεωργία.",
-              "წამყვანი პლატფორმა, რომელიც აკავშირებს თემებს საბერძნეთსა და საქართველოში."
+              "Μια premium πλατφόρμα για δικτύωση, εξοικονόμηση χρόνου και αγοραπωλησίες. Ασφαλής και διαφανής εσωτερική συνεργασία στην Ελλάδα!",
+              "პრემიუმ პლატფორმა კავშირისთვის, დროის დაზოგვისა და ყიდვა-გაყიდვისთვის. უსაფრთხო და გამჭვირვალე შიდა თანამშრომლობა საბერძნეთში!"
             )}
           </p>
         </div>
