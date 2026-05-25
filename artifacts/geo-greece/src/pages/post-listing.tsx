@@ -107,7 +107,11 @@ function PostListingForm() {
       },
       {
         onSuccess: (listing) => {
-          setLocation(`/listings/${listing.id}`);
+          // Show the success banner briefly so the publish is never silent,
+          // then redirect to the new listing page. Redirect only fires AFTER
+          // the API returned a real listing object, so a failed publish can
+          // never land on a fake "success".
+          window.setTimeout(() => setLocation(`/listings/${listing.id}`), 1200);
         },
         onError: (err: unknown) => {
           // Surface the EXACT backend error to the user — no silent failures.
@@ -226,9 +230,17 @@ function PostListingForm() {
         )}
 
         {createListing.isSuccess && (
-          <div className="flex items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-4 text-emerald-100">
-            <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-emerald-300" />
-            <div className="text-sm">{t("Η αγγελία δημοσιεύτηκε!", "განცხადება გამოქვეყნდა!")}</div>
+          <div className="flex items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-4 text-emerald-100 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
+            <CheckCircle2 className="w-6 h-6 flex-shrink-0 text-emerald-300" />
+            <div>
+              <div className="font-bold text-emerald-200">
+                {t("Η αγγελία δημοσιεύτηκε με επιτυχία", "განცხადება წარმატებით გამოქვეყნდა")}
+              </div>
+              <div className="text-xs text-emerald-100/80 mt-0.5 flex items-center gap-1">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                {t("Ανακατεύθυνση...", "გადამისამართება...")}
+              </div>
+            </div>
           </div>
         )}
 
