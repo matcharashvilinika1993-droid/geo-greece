@@ -20,6 +20,7 @@ export interface User {
   city?: string | null;
   isVerified?: boolean;
   isBanned?: boolean;
+  isAdmin?: boolean;
   isOnline?: boolean;
   rating?: number;
   reviewsCount?: number;

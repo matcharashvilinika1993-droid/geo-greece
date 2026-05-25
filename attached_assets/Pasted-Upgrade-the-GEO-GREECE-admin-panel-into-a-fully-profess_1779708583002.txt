@@ -1,0 +1,95 @@
+Upgrade the GEO GREECE admin panel into a fully professional luxury marketplace management system.
+
+Requirements:
+
+1. Real Authentication & Security
+- Replace the simple hardcoded password system
+- Create secure admin login with encrypted passwords
+- Add logout functionality
+- Add session persistence
+- Add admin role protection
+- Add rate limiting and brute-force protection
+
+2. Dashboard & Analytics
+- Real analytics connected to database
+- Total users
+- Active users
+- Listings count
+- Pending approvals
+- Revenue statistics
+- Escrow statistics
+- Charts and growth metrics
+- Recent activity feed
+
+3. User Management
+- View all users
+- Search/filter users
+- Ban/unban users
+- Verify users
+- Delete users
+- View user profiles
+- View user activity
+- Add admin notes
+
+4. Listings Management
+- Approve/reject listings
+- Edit listings
+- Delete listings
+- Feature listings
+- Filter by category/status
+- Detect suspicious listings
+- View reports
+
+5. Messaging & Reports
+- Admin access to reported chats/messages
+- User reports management
+- Spam moderation tools
+- Content moderation panel
+
+6. Orders & Escrow
+- Manage escrow transactions
+- Release/refund escrow
+- View disputes
+- Order history
+- Transaction logs
+
+7. Banner & Homepage Management
+- Upload/edit homepage banners
+- Control featured sections
+- Manage homepage categories
+
+8. Notifications System
+- Admin notifications
+- Send announcements to users
+- Email notification support
+
+9. Settings Panel
+- Site settings
+- Language settings
+- SEO settings
+- Maintenance mode
+- Payment settings
+
+10. UI/UX
+- Maintain the luxury dark navy + metallic gold GEO GREECE design
+- Fully responsive
+- Smooth animations
+- Professional admin sidebar
+- Clean modern dashboard cards
+
+11. Internationalization
+- All admin panel text must use centralized translation files
+- Support Georgian (ka) and Greek (el) only
+- No hardcoded text
+
+12. Technical Requirements
+- Connect everything to the real database
+- Remove demo/fake data
+- Use reusable components
+- Optimize performance
+- Clean code architecture
+
+Important:
+- Do NOT publish the website publicly
+- Keep everything inside Replit preview/dev mode only
+- Preserve all existing frontend styling and branding

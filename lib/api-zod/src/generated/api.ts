@@ -323,6 +323,7 @@ export const GetCategoriesResponse = zod.array(GetCategoriesResponseItem)
  */
 export const getUsersResponseIsVerifiedDefault = false;
 export const getUsersResponseIsBannedDefault = false;
+export const getUsersResponseIsAdminDefault = false;
 export const getUsersResponseIsOnlineDefault = false;
 export const getUsersResponseRatingDefault = 0;
 export const getUsersResponseReviewsCountDefault = 0;
@@ -340,6 +341,7 @@ export const GetUsersResponseItem = zod.object({
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(getUsersResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(getUsersResponseIsBannedDefault),
+  "isAdmin": zod.boolean().default(getUsersResponseIsAdminDefault),
   "isOnline": zod.boolean().default(getUsersResponseIsOnlineDefault),
   "rating": zod.number().default(getUsersResponseRatingDefault),
   "reviewsCount": zod.number().default(getUsersResponseReviewsCountDefault),
@@ -374,6 +376,7 @@ export const GetUserParams = zod.object({
 
 export const getUserResponseIsVerifiedDefault = false;
 export const getUserResponseIsBannedDefault = false;
+export const getUserResponseIsAdminDefault = false;
 export const getUserResponseIsOnlineDefault = false;
 export const getUserResponseRatingDefault = 0;
 export const getUserResponseReviewsCountDefault = 0;
@@ -391,6 +394,7 @@ export const GetUserResponse = zod.object({
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(getUserResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(getUserResponseIsBannedDefault),
+  "isAdmin": zod.boolean().default(getUserResponseIsAdminDefault),
   "isOnline": zod.boolean().default(getUserResponseIsOnlineDefault),
   "rating": zod.number().default(getUserResponseRatingDefault),
   "reviewsCount": zod.number().default(getUserResponseReviewsCountDefault),
@@ -423,6 +427,7 @@ export const UpdateUserBody = zod.object({
 
 export const updateUserResponseIsVerifiedDefault = false;
 export const updateUserResponseIsBannedDefault = false;
+export const updateUserResponseIsAdminDefault = false;
 export const updateUserResponseIsOnlineDefault = false;
 export const updateUserResponseRatingDefault = 0;
 export const updateUserResponseReviewsCountDefault = 0;
@@ -440,6 +445,7 @@ export const UpdateUserResponse = zod.object({
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(updateUserResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(updateUserResponseIsBannedDefault),
+  "isAdmin": zod.boolean().default(updateUserResponseIsAdminDefault),
   "isOnline": zod.boolean().default(updateUserResponseIsOnlineDefault),
   "rating": zod.number().default(updateUserResponseRatingDefault),
   "reviewsCount": zod.number().default(updateUserResponseReviewsCountDefault),
@@ -892,6 +898,40 @@ export const UpdateShopperOrderResponse = zod.object({
 
 
 /**
+ * @summary Admin login with phone + password (creates session)
+ */
+export const AdminLoginBody = zod.object({
+  "phone": zod.string(),
+  "password": zod.string()
+})
+
+export const AdminLoginResponse = zod.object({
+  "userId": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string()
+})
+
+
+/**
+ * @summary Get current admin session (returns 401 if not logged in)
+ */
+export const AdminMeResponse = zod.object({
+  "userId": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string()
+})
+
+
+/**
+ * @summary Destroy admin session
+ */
+export const AdminLogoutResponse = zod.object({
+  "message": zod.string(),
+  "devCode": zod.string().optional()
+})
+
+
+/**
  * @summary Get extended admin-level platform stats
  */
 export const GetAdminStatsResponse = zod.object({
@@ -921,6 +961,7 @@ export const GetAdminUsersQueryParams = zod.object({
 
 export const getAdminUsersResponseIsVerifiedDefault = false;
 export const getAdminUsersResponseIsBannedDefault = false;
+export const getAdminUsersResponseIsAdminDefault = false;
 export const getAdminUsersResponseIsOnlineDefault = false;
 export const getAdminUsersResponseRatingDefault = 0;
 export const getAdminUsersResponseReviewsCountDefault = 0;
@@ -938,6 +979,7 @@ export const GetAdminUsersResponseItem = zod.object({
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(getAdminUsersResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(getAdminUsersResponseIsBannedDefault),
+  "isAdmin": zod.boolean().default(getAdminUsersResponseIsAdminDefault),
   "isOnline": zod.boolean().default(getAdminUsersResponseIsOnlineDefault),
   "rating": zod.number().default(getAdminUsersResponseRatingDefault),
   "reviewsCount": zod.number().default(getAdminUsersResponseReviewsCountDefault),
@@ -959,6 +1001,7 @@ export const AdminVerifyUserParams = zod.object({
 
 export const adminVerifyUserResponseIsVerifiedDefault = false;
 export const adminVerifyUserResponseIsBannedDefault = false;
+export const adminVerifyUserResponseIsAdminDefault = false;
 export const adminVerifyUserResponseIsOnlineDefault = false;
 export const adminVerifyUserResponseRatingDefault = 0;
 export const adminVerifyUserResponseReviewsCountDefault = 0;
@@ -976,6 +1019,7 @@ export const AdminVerifyUserResponse = zod.object({
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(adminVerifyUserResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(adminVerifyUserResponseIsBannedDefault),
+  "isAdmin": zod.boolean().default(adminVerifyUserResponseIsAdminDefault),
   "isOnline": zod.boolean().default(adminVerifyUserResponseIsOnlineDefault),
   "rating": zod.number().default(adminVerifyUserResponseRatingDefault),
   "reviewsCount": zod.number().default(adminVerifyUserResponseReviewsCountDefault),
@@ -996,6 +1040,7 @@ export const AdminBanUserParams = zod.object({
 
 export const adminBanUserResponseIsVerifiedDefault = false;
 export const adminBanUserResponseIsBannedDefault = false;
+export const adminBanUserResponseIsAdminDefault = false;
 export const adminBanUserResponseIsOnlineDefault = false;
 export const adminBanUserResponseRatingDefault = 0;
 export const adminBanUserResponseReviewsCountDefault = 0;
@@ -1013,6 +1058,7 @@ export const AdminBanUserResponse = zod.object({
   "city": zod.string().nullish(),
   "isVerified": zod.boolean().default(adminBanUserResponseIsVerifiedDefault),
   "isBanned": zod.boolean().default(adminBanUserResponseIsBannedDefault),
+  "isAdmin": zod.boolean().default(adminBanUserResponseIsAdminDefault),
   "isOnline": zod.boolean().default(adminBanUserResponseIsOnlineDefault),
   "rating": zod.number().default(adminBanUserResponseRatingDefault),
   "reviewsCount": zod.number().default(adminBanUserResponseReviewsCountDefault),

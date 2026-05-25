@@ -14,6 +14,7 @@ export const usersTable = pgTable("users", {
   city: text("city"),
   isVerified: boolean("is_verified").notNull().default(false),
   isBanned: boolean("is_banned").notNull().default(false),
+  isAdmin: boolean("is_admin").notNull().default(false),
   isOnline: boolean("is_online").notNull().default(false),
   rating: real("rating").notNull().default(0),
   reviewsCount: integer("reviews_count").notNull().default(0),

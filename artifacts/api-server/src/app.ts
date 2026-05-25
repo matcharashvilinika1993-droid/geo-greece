@@ -1,8 +1,10 @@
 import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
+import session from "express-session";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { ensureAdminUser } from "./lib/admin-seed";
 
 const app: Express = express();
 
@@ -29,6 +31,32 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret) {
+  throw new Error("SESSION_SECRET environment variable is required");
+}
+const isProd = process.env.NODE_ENV === "production";
+app.set("trust proxy", 1);
+app.use(
+  session({
+    name: "connect.sid",
+    secret: sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: isProd,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    },
+  }),
+);
+
 app.use("/api", router);
+
+ensureAdminUser().catch((err) => {
+  logger.error({ err }, "Failed to seed admin user");
+});
 
 export default app;

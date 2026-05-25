@@ -135,6 +135,7 @@ export interface User {
   city?: string | null;
   isVerified?: boolean;
   isBanned?: boolean;
+  isAdmin?: boolean;
   isOnline?: boolean;
   rating?: number;
   reviewsCount?: number;
@@ -445,6 +446,17 @@ export interface AdminStats {
   activeBanners: number;
   newUsersToday?: number;
   newListingsToday?: number;
+}
+
+export interface AdminLoginInput {
+  phone: string;
+  password: string;
+}
+
+export interface AdminSession {
+  userId: number;
+  name: string;
+  phone: string;
 }
 
 export interface RegisterInput {
