@@ -4,12 +4,16 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { ImagePlus, Crown } from "lucide-react";
-import { useCreateListing, useGetCategories } from "@workspace/api-client-react";
+import { useCreateListing, useGetCategories, useGetPublicSettings } from "@workspace/api-client-react";
 import { BackButton } from "@/components/back-button";
 
 export default function PostListing() {
   const { t } = useLanguage();
   const { data: categories } = useGetCategories();
+  const { data: settings } = useGetPublicSettings();
+  const vipPriceLabel = settings
+    ? new Intl.NumberFormat("en-EU", { style: "currency", currency: settings.vipCurrency }).format(settings.vipPrice)
+    : "—";
   
   // Note: Since no react-hook-form was explicitly asked, we'll build a standard controlled UI form structure
   // In a real app we'd use react-hook-form here.
@@ -122,7 +126,7 @@ export default function PostListing() {
                   </div>
                   <div className="text-sm text-muted-foreground">{t("Εμφάνιση στην αρχική σελίδα με χρυσό πλαίσιο. 10x περισσότερες προβολές.", "ჩვენება მთავარ გვერდზე ოქროსფერი ჩარჩოთი. 10x მეტი ნახვა.")}</div>
                 </div>
-                <div className="font-bold">€9.90</div>
+                <div className="font-bold">{vipPriceLabel}</div>
               </label>
             </div>
           </CardContent>

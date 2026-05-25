@@ -646,6 +646,74 @@ export interface ErrorResponse {
   error: string;
 }
 
+export type PublicSettingsMaintenanceMode = {
+  enabled: boolean;
+  message?: string;
+};
+
+export type PublicSettingsAnnouncement = {
+  active?: boolean;
+  message?: string;
+  severity?: string;
+  updatedAt?: string;
+} | null;
+
+export interface PublicSettings {
+  siteName: string;
+  tagline?: string;
+  supportEmail?: string;
+  defaultLanguage: string;
+  vipPrice: number;
+  vipCurrency: string;
+  maintenanceMode: PublicSettingsMaintenanceMode;
+  announcement?: PublicSettingsAnnouncement;
+}
+
+export interface VisitorPing {
+  sessionKey: string;
+  path: string;
+}
+
+export interface AdminSettingsMap { [key: string]: unknown }
+
+export interface SettingValue { [key: string]: unknown }
+
+export interface OnlineVisitor {
+  id?: number;
+  sessionKey: string;
+  /** @nullable */
+  ip?: string | null;
+  /** @nullable */
+  userAgent?: string | null;
+  /** @nullable */
+  path?: string | null;
+  /** @nullable */
+  userId?: number | null;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+export interface TrafficPoint {
+  date: string;
+  visits: number;
+  signups: number;
+  listings: number;
+}
+
+export interface LoginAttempt {
+  id: number;
+  identifier: string;
+  /** @nullable */
+  ip?: string | null;
+  /** @nullable */
+  userAgent?: string | null;
+  success: boolean;
+  scope: string;
+  /** @nullable */
+  reason?: string | null;
+  createdAt: string;
+}
+
 export type GetListingsParams = {
 category?: string;
 subcategory?: string;
@@ -754,4 +822,12 @@ export const GetAdminReportsTargetType = {
   listing: 'listing',
   message: 'message',
 } as const;
+
+export type GetAnalyticsTrafficParams = {
+days?: number;
+};
+
+export type GetLoginAttemptsParams = {
+limit?: number;
+};
 

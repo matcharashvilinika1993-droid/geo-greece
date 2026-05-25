@@ -1907,3 +1907,109 @@ export const ResetPasswordResponse = zod.object({
 })
 
 
+/**
+ * @summary Public site settings (meta, vip price, maintenance flag, announcement)
+ */
+export const GetPublicSettingsResponse = zod.object({
+  "siteName": zod.string(),
+  "tagline": zod.string().optional(),
+  "supportEmail": zod.string().optional(),
+  "defaultLanguage": zod.string(),
+  "vipPrice": zod.number(),
+  "vipCurrency": zod.string(),
+  "maintenanceMode": zod.object({
+  "enabled": zod.boolean(),
+  "message": zod.string().optional()
+}),
+  "announcement": zod.object({
+  "active": zod.boolean().optional(),
+  "message": zod.string().optional(),
+  "severity": zod.string().optional(),
+  "updatedAt": zod.string().optional()
+}).nullish()
+})
+
+
+/**
+ * @summary Heartbeat from a frontend visitor — registers/updates their session
+ */
+export const PingVisitorBody = zod.object({
+  "sessionKey": zod.string(),
+  "path": zod.string()
+})
+
+
+/**
+ * @summary All site settings as a flat key->value map
+ */
+export const GetAdminSettingsResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Upsert one setting key
+ */
+export const UpdateAdminSettingParams = zod.object({
+  "key": zod.coerce.string()
+})
+
+export const UpdateAdminSettingBody = zod.record(zod.string(), zod.unknown())
+
+export const UpdateAdminSettingResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Sessions seen in the last ~90 seconds
+ */
+export const GetOnlineVisitorsResponseItem = zod.object({
+  "id": zod.number().optional(),
+  "sessionKey": zod.string(),
+  "ip": zod.string().nullish(),
+  "userAgent": zod.string().nullish(),
+  "path": zod.string().nullish(),
+  "userId": zod.number().nullish(),
+  "firstSeen": zod.string(),
+  "lastSeen": zod.string()
+})
+export const GetOnlineVisitorsResponse = zod.array(GetOnlineVisitorsResponseItem)
+
+
+/**
+ * @summary Daily visits / signups / listings buckets for charts
+ */
+export const getAnalyticsTrafficQueryDaysDefault = 14;
+
+export const GetAnalyticsTrafficQueryParams = zod.object({
+  "days": zod.coerce.number().default(getAnalyticsTrafficQueryDaysDefault)
+})
+
+export const GetAnalyticsTrafficResponseItem = zod.object({
+  "date": zod.string(),
+  "visits": zod.number(),
+  "signups": zod.number(),
+  "listings": zod.number()
+})
+export const GetAnalyticsTrafficResponse = zod.array(GetAnalyticsTrafficResponseItem)
+
+
+/**
+ * @summary Recent admin login attempts (success + failure) for fraud review
+ */
+export const getLoginAttemptsQueryLimitDefault = 100;
+
+export const GetLoginAttemptsQueryParams = zod.object({
+  "limit": zod.coerce.number().default(getLoginAttemptsQueryLimitDefault)
+})
+
+export const GetLoginAttemptsResponseItem = zod.object({
+  "id": zod.number(),
+  "identifier": zod.string(),
+  "ip": zod.string().nullish(),
+  "userAgent": zod.string().nullish(),
+  "success": zod.boolean(),
+  "scope": zod.string(),
+  "reason": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetLoginAttemptsResponse = zod.array(GetLoginAttemptsResponseItem)
+
+

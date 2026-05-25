@@ -25,6 +25,7 @@ import type {
   AdminLoginInput,
   AdminReportUpdate,
   AdminSession,
+  AdminSettingsMap,
   AdminStats,
   AdminUserUpdate,
   AuthMessageResponse,
@@ -41,9 +42,11 @@ import type {
   GetAdminMessagesParams,
   GetAdminReportsParams,
   GetAdminUsersParams,
+  GetAnalyticsTrafficParams,
   GetBannersParams,
   GetConversationsParams,
   GetListingsParams,
+  GetLoginAttemptsParams,
   GetMessagesParams,
   GetOrdersParams,
   GetRecentListingsParams,
@@ -53,25 +56,31 @@ import type {
   Listing,
   ListingInput,
   ListingUpdate,
+  LoginAttempt,
   LoginInput,
   Message,
   MessageInput,
+  OnlineVisitor,
   Order,
   OrderInput,
   OrderUpdate,
   PlatformStats,
+  PublicSettings,
   RegisterInput,
   Report,
   ReportInput,
   RequestResetInput,
   ResetPasswordInput,
+  SettingValue,
   ShopperOrder,
   ShopperOrderInput,
   ShopperOrderUpdate,
+  TrafficPoint,
   User,
   UserInput,
   UserUpdate,
-  VerifyPhoneInput
+  VerifyPhoneInput,
+  VisitorPing
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -5538,4 +5547,546 @@ export const useResetPassword = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getResetPasswordMutationOptions(options));
     }
+
+export const getGetPublicSettingsUrl = () => {
+
+
+
+
+  return `/api/settings/public`
+}
+
+/**
+ * @summary Public site settings (meta, vip price, maintenance flag, announcement)
+ */
+export const getPublicSettings = async ( options?: RequestInit): Promise<PublicSettings> => {
+
+  return customFetch<PublicSettings>(getGetPublicSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicSettingsQueryKey = () => {
+    return [
+    `/api/settings/public`
+    ] as const;
+    }
+
+
+export const getGetPublicSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getPublicSettings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicSettings>>> = ({ signal }) => getPublicSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicSettings>>>
+export type GetPublicSettingsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Public site settings (meta, vip price, maintenance flag, announcement)
+ */
+
+export function useGetPublicSettings<TData = Awaited<ReturnType<typeof getPublicSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getPingVisitorUrl = () => {
+
+
+
+
+  return `/api/analytics/ping`
+}
+
+/**
+ * @summary Heartbeat from a frontend visitor — registers/updates their session
+ */
+export const pingVisitor = async (visitorPing: VisitorPing, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getPingVisitorUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      visitorPing,)
+  }
+);}
+
+
+
+
+export const getPingVisitorMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pingVisitor>>, TError,{data: BodyType<VisitorPing>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pingVisitor>>, TError,{data: BodyType<VisitorPing>}, TContext> => {
+
+const mutationKey = ['pingVisitor'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pingVisitor>>, {data: BodyType<VisitorPing>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  pingVisitor(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PingVisitorMutationResult = NonNullable<Awaited<ReturnType<typeof pingVisitor>>>
+    export type PingVisitorMutationBody = BodyType<VisitorPing>
+    export type PingVisitorMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Heartbeat from a frontend visitor — registers/updates their session
+ */
+export const usePingVisitor = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pingVisitor>>, TError,{data: BodyType<VisitorPing>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof pingVisitor>>,
+        TError,
+        {data: BodyType<VisitorPing>},
+        TContext
+      > => {
+      return useMutation(getPingVisitorMutationOptions(options));
+    }
+
+export const getGetAdminSettingsUrl = () => {
+
+
+
+
+  return `/api/admin/settings`
+}
+
+/**
+ * @summary All site settings as a flat key->value map
+ */
+export const getAdminSettings = async ( options?: RequestInit): Promise<AdminSettingsMap> => {
+
+  return customFetch<AdminSettingsMap>(getGetAdminSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminSettingsQueryKey = () => {
+    return [
+    `/api/admin/settings`
+    ] as const;
+    }
+
+
+export const getGetAdminSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminSettings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminSettings>>> = ({ signal }) => getAdminSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminSettings>>>
+export type GetAdminSettingsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary All site settings as a flat key->value map
+ */
+
+export function useGetAdminSettings<TData = Awaited<ReturnType<typeof getAdminSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateAdminSettingUrl = (key: string,) => {
+
+
+
+
+  return `/api/admin/settings/${key}`
+}
+
+/**
+ * @summary Upsert one setting key
+ */
+export const updateAdminSetting = async (key: string,
+    settingValue: SettingValue, options?: RequestInit): Promise<SettingValue> => {
+
+  return customFetch<SettingValue>(getUpdateAdminSettingUrl(key),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      settingValue,)
+  }
+);}
+
+
+
+
+export const getUpdateAdminSettingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSetting>>, TError,{key: string;data: BodyType<SettingValue>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminSetting>>, TError,{key: string;data: BodyType<SettingValue>}, TContext> => {
+
+const mutationKey = ['updateAdminSetting'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminSetting>>, {key: string;data: BodyType<SettingValue>}> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  updateAdminSetting(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminSettingMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminSetting>>>
+    export type UpdateAdminSettingMutationBody = BodyType<SettingValue>
+    export type UpdateAdminSettingMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Upsert one setting key
+ */
+export const useUpdateAdminSetting = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSetting>>, TError,{key: string;data: BodyType<SettingValue>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminSetting>>,
+        TError,
+        {key: string;data: BodyType<SettingValue>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminSettingMutationOptions(options));
+    }
+
+export const getGetOnlineVisitorsUrl = () => {
+
+
+
+
+  return `/api/admin/analytics/online`
+}
+
+/**
+ * @summary Sessions seen in the last ~90 seconds
+ */
+export const getOnlineVisitors = async ( options?: RequestInit): Promise<OnlineVisitor[]> => {
+
+  return customFetch<OnlineVisitor[]>(getGetOnlineVisitorsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOnlineVisitorsQueryKey = () => {
+    return [
+    `/api/admin/analytics/online`
+    ] as const;
+    }
+
+
+export const getGetOnlineVisitorsQueryOptions = <TData = Awaited<ReturnType<typeof getOnlineVisitors>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOnlineVisitors>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOnlineVisitorsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOnlineVisitors>>> = ({ signal }) => getOnlineVisitors({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOnlineVisitors>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOnlineVisitorsQueryResult = NonNullable<Awaited<ReturnType<typeof getOnlineVisitors>>>
+export type GetOnlineVisitorsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Sessions seen in the last ~90 seconds
+ */
+
+export function useGetOnlineVisitors<TData = Awaited<ReturnType<typeof getOnlineVisitors>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOnlineVisitors>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOnlineVisitorsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetAnalyticsTrafficUrl = (params?: GetAnalyticsTrafficParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/analytics/traffic?${stringifiedParams}` : `/api/admin/analytics/traffic`
+}
+
+/**
+ * @summary Daily visits / signups / listings buckets for charts
+ */
+export const getAnalyticsTraffic = async (params?: GetAnalyticsTrafficParams, options?: RequestInit): Promise<TrafficPoint[]> => {
+
+  return customFetch<TrafficPoint[]>(getGetAnalyticsTrafficUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAnalyticsTrafficQueryKey = (params?: GetAnalyticsTrafficParams,) => {
+    return [
+    `/api/admin/analytics/traffic`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAnalyticsTrafficQueryOptions = <TData = Awaited<ReturnType<typeof getAnalyticsTraffic>>, TError = ErrorType<unknown>>(params?: GetAnalyticsTrafficParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAnalyticsTraffic>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAnalyticsTrafficQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAnalyticsTraffic>>> = ({ signal }) => getAnalyticsTraffic(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAnalyticsTraffic>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAnalyticsTrafficQueryResult = NonNullable<Awaited<ReturnType<typeof getAnalyticsTraffic>>>
+export type GetAnalyticsTrafficQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Daily visits / signups / listings buckets for charts
+ */
+
+export function useGetAnalyticsTraffic<TData = Awaited<ReturnType<typeof getAnalyticsTraffic>>, TError = ErrorType<unknown>>(
+ params?: GetAnalyticsTrafficParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAnalyticsTraffic>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAnalyticsTrafficQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetLoginAttemptsUrl = (params?: GetLoginAttemptsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/analytics/login-attempts?${stringifiedParams}` : `/api/admin/analytics/login-attempts`
+}
+
+/**
+ * @summary Recent admin login attempts (success + failure) for fraud review
+ */
+export const getLoginAttempts = async (params?: GetLoginAttemptsParams, options?: RequestInit): Promise<LoginAttempt[]> => {
+
+  return customFetch<LoginAttempt[]>(getGetLoginAttemptsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLoginAttemptsQueryKey = (params?: GetLoginAttemptsParams,) => {
+    return [
+    `/api/admin/analytics/login-attempts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetLoginAttemptsQueryOptions = <TData = Awaited<ReturnType<typeof getLoginAttempts>>, TError = ErrorType<unknown>>(params?: GetLoginAttemptsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLoginAttempts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLoginAttemptsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLoginAttempts>>> = ({ signal }) => getLoginAttempts(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLoginAttempts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLoginAttemptsQueryResult = NonNullable<Awaited<ReturnType<typeof getLoginAttempts>>>
+export type GetLoginAttemptsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Recent admin login attempts (success + failure) for fraud review
+ */
+
+export function useGetLoginAttempts<TData = Awaited<ReturnType<typeof getLoginAttempts>>, TError = ErrorType<unknown>>(
+ params?: GetLoginAttemptsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLoginAttempts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLoginAttemptsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 

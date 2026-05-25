@@ -19,6 +19,9 @@ import { MessagingTab } from "@/components/admin/messaging-tab";
 import { ReportsTab } from "@/components/admin/reports-tab";
 import { EscrowTab } from "@/components/admin/escrow-tab";
 import { ContentTab } from "@/components/admin/content-tab";
+import { SettingsTab } from "@/components/admin/settings-tab";
+import { AnalyticsTab } from "@/components/admin/analytics-tab";
+import { OverviewCharts } from "@/components/admin/overview-charts";
 
 export default function Admin() {
   const queryClient = useQueryClient();
@@ -207,7 +210,7 @@ function AdminContent() {
 
   return (
     <Tabs defaultValue="overview" className="w-full">
-      <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-8 mb-8 bg-secondary/50 p-1">
+      <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 lg:grid-cols-10 mb-8 bg-secondary/50 p-1">
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="users">Users</TabsTrigger>
         <TabsTrigger value="listings">Listings</TabsTrigger>
@@ -216,6 +219,8 @@ function AdminContent() {
         <TabsTrigger value="escrow">Escrow</TabsTrigger>
         <TabsTrigger value="shopper">Shopper</TabsTrigger>
         <TabsTrigger value="content">Content</TabsTrigger>
+        <TabsTrigger value="analytics">Analytics</TabsTrigger>
+        <TabsTrigger value="settings">Settings</TabsTrigger>
       </TabsList>
 
       <TabsContent value="overview" className="space-y-6">
@@ -269,6 +274,7 @@ function AdminContent() {
             </CardContent>
           </Card>
         </div>
+        <OverviewCharts />
       </TabsContent>
 
       <TabsContent value="users">
@@ -294,6 +300,12 @@ function AdminContent() {
       </TabsContent>
       <TabsContent value="content">
         <ContentTab />
+      </TabsContent>
+      <TabsContent value="analytics">
+        <AnalyticsTab />
+      </TabsContent>
+      <TabsContent value="settings">
+        <SettingsTab />
       </TabsContent>
     </Tabs>
   );

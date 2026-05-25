@@ -4,6 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/lib/language-context";
 import { Layout } from "@/components/layout";
+import { SiteStatusBanner } from "@/components/site-status-banner";
+import { useVisitorPing } from "@/hooks/use-visitor-ping";
 import NotFound from "@/pages/not-found";
 
 import Home from "@/pages/home";
@@ -20,8 +22,10 @@ import SearchResults from "@/pages/search";
 const queryClient = new QueryClient();
 
 function Router() {
+  useVisitorPing();
   return (
     <Layout>
+      <SiteStatusBanner />
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/listings" component={Listings} />

@@ -1562,6 +1562,123 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /settings/public:
+    get:
+      operationId: getPublicSettings
+      tags: [settings]
+      summary: Public site settings (meta, vip price, maintenance flag, announcement)
+      responses:
+        "200":
+          description: Public settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSettings"
+
+  /analytics/ping:
+    post:
+      operationId: pingVisitor
+      tags: [analytics]
+      summary: Heartbeat from a frontend visitor — registers/updates their session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VisitorPing"
+      responses:
+        "204":
+          description: Ping accepted
+
+  /admin/settings:
+    get:
+      operationId: getAdminSettings
+      tags: [admin]
+      summary: All site settings as a flat key->value map
+      responses:
+        "200":
+          description: Settings map
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSettingsMap"
+  /admin/settings/{key}:
+    put:
+      operationId: updateAdminSetting
+      tags: [admin]
+      summary: Upsert one setting key
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingValue"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SettingValue"
+
+  /admin/analytics/online:
+    get:
+      operationId: getOnlineVisitors
+      tags: [admin]
+      summary: Sessions seen in the last ~90 seconds
+      responses:
+        "200":
+          description: Online visitors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OnlineVisitor"
+  /admin/analytics/traffic:
+    get:
+      operationId: getAnalyticsTraffic
+      tags: [admin]
+      summary: Daily visits / signups / listings buckets for charts
+      parameters:
+        - in: query
+          name: days
+          required: false
+          schema: { type: integer, default: 14 }
+      responses:
+        "200":
+          description: Daily series
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrafficPoint"
+  /admin/analytics/login-attempts:
+    get:
+      operationId: getLoginAttempts
+      tags: [admin]
+      summary: Recent admin login attempts (success + failure) for fraud review
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, default: 100 }
+      responses:
+        "200":
+          description: Login attempts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LoginAttempt"
+
 components:
   schemas:
     HealthStatus:
@@ -2353,4 +2470,113 @@ components:
       required: [error]
       properties:
         error:
+          type: string
+
+    PublicSettings:
+      type: object
+      required: [siteName, defaultLanguage, vipPrice, vipCurrency, maintenanceMode]
+      properties:
+        siteName:
+          type: string
+        tagline:
+          type: string
+        supportEmail:
+          type: string
+        defaultLanguage:
+          type: string
+        vipPrice:
+          type: number
+        vipCurrency:
+          type: string
+        maintenanceMode:
+          type: object
+          required: [enabled]
+          properties:
+            enabled:
+              type: boolean
+            message:
+              type: string
+        announcement:
+          type: object
+          nullable: true
+          properties:
+            active:
+              type: boolean
+            message:
+              type: string
+            severity:
+              type: string
+            updatedAt:
+              type: string
+
+    VisitorPing:
+      type: object
+      required: [sessionKey, path]
+      properties:
+        sessionKey:
+          type: string
+        path:
+          type: string
+
+    AdminSettingsMap:
+      type: object
+      additionalProperties: true
+
+    SettingValue:
+      type: object
+      additionalProperties: true
+
+    OnlineVisitor:
+      type: object
+      required: [sessionKey, lastSeen, firstSeen]
+      properties:
+        id:
+          type: integer
+        sessionKey:
+          type: string
+        ip:
+          type: ["string", "null"]
+        userAgent:
+          type: ["string", "null"]
+        path:
+          type: ["string", "null"]
+        userId:
+          type: ["integer", "null"]
+        firstSeen:
+          type: string
+        lastSeen:
+          type: string
+
+    TrafficPoint:
+      type: object
+      required: [date, visits, signups, listings]
+      properties:
+        date:
+          type: string
+        visits:
+          type: integer
+        signups:
+          type: integer
+        listings:
+          type: integer
+
+    LoginAttempt:
+      type: object
+      required: [id, identifier, success, scope, createdAt]
+      properties:
+        id:
+          type: integer
+        identifier:
+          type: string
+        ip:
+          type: ["string", "null"]
+        userAgent:
+          type: ["string", "null"]
+        success:
+          type: boolean
+        scope:
+          type: string
+        reason:
+          type: ["string", "null"]
+        createdAt:
           type: string
