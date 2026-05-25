@@ -11,6 +11,7 @@ import shopperRouter from "./shopper";
 import adminAuthRouter from "./admin-auth";
 import adminRouter from "./admin";
 import adminModerationRouter from "./admin-moderation";
+import adminContentRouter from "./admin-content";
 import authRouter from "./auth";
 import reportsRouter from "./reports";
 import { requireAdmin } from "../middlewares/require-admin";
@@ -31,5 +32,6 @@ router.use(reportsRouter);
 router.use(adminAuthRouter);
 router.use(requireAdmin, adminRouter);
 router.use(requireAdmin, adminModerationRouter);
+router.use(requireAdmin, adminContentRouter);
 
 export default router;

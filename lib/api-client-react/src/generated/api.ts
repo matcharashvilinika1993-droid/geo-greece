@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminEscrowAction,
   AdminListingUpdate,
   AdminLoginInput,
   AdminReportUpdate,
@@ -48,6 +49,7 @@ import type {
   GetRecentListingsParams,
   GetShopperOrdersParams,
   HealthStatus,
+  HomepageCategoryOrder,
   Listing,
   ListingInput,
   ListingUpdate,
@@ -3772,6 +3774,803 @@ export function useGetAdminShopperOrders<TData = Awaited<ReturnType<typeof getAd
 
 
 
+
+export const getCreateAdminOrderUrl = () => {
+
+
+
+
+  return `/api/admin/orders/create`
+}
+
+/**
+ * @summary Admin - manually create an order (e.g. cash payment log)
+ */
+export const createAdminOrder = async (orderInput: OrderInput, options?: RequestInit): Promise<Order> => {
+
+  return customFetch<Order>(getCreateAdminOrderUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      orderInput,)
+  }
+);}
+
+
+
+
+export const getCreateAdminOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminOrder>>, TError,{data: BodyType<OrderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminOrder>>, TError,{data: BodyType<OrderInput>}, TContext> => {
+
+const mutationKey = ['createAdminOrder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminOrder>>, {data: BodyType<OrderInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminOrder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminOrderMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminOrder>>>
+    export type CreateAdminOrderMutationBody = BodyType<OrderInput>
+    export type CreateAdminOrderMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin - manually create an order (e.g. cash payment log)
+ */
+export const useCreateAdminOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminOrder>>, TError,{data: BodyType<OrderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminOrder>>,
+        TError,
+        {data: BodyType<OrderInput>},
+        TContext
+      > => {
+      return useMutation(getCreateAdminOrderMutationOptions(options));
+    }
+
+export const getUpdateAdminOrderUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/orders/${id}`
+}
+
+/**
+ * @summary Admin - update order notes / status
+ */
+export const updateAdminOrder = async (id: number,
+    orderUpdate: OrderUpdate, options?: RequestInit): Promise<Order> => {
+
+  return customFetch<Order>(getUpdateAdminOrderUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      orderUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateAdminOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminOrder>>, TError,{id: number;data: BodyType<OrderUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminOrder>>, TError,{id: number;data: BodyType<OrderUpdate>}, TContext> => {
+
+const mutationKey = ['updateAdminOrder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminOrder>>, {id: number;data: BodyType<OrderUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminOrder(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminOrderMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminOrder>>>
+    export type UpdateAdminOrderMutationBody = BodyType<OrderUpdate>
+    export type UpdateAdminOrderMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin - update order notes / status
+ */
+export const useUpdateAdminOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminOrder>>, TError,{id: number;data: BodyType<OrderUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminOrder>>,
+        TError,
+        {id: number;data: BodyType<OrderUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminOrderMutationOptions(options));
+    }
+
+export const getAdminRefundEscrowUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/orders/${id}/refund`
+}
+
+/**
+ * @summary Admin - refund escrow back to the buyer
+ */
+export const adminRefundEscrow = async (id: number,
+    adminEscrowAction?: AdminEscrowAction, options?: RequestInit): Promise<Order> => {
+
+  return customFetch<Order>(getAdminRefundEscrowUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminEscrowAction,)
+  }
+);}
+
+
+
+
+export const getAdminRefundEscrowMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminRefundEscrow>>, TError,{id: number;data?: BodyType<AdminEscrowAction>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminRefundEscrow>>, TError,{id: number;data?: BodyType<AdminEscrowAction>}, TContext> => {
+
+const mutationKey = ['adminRefundEscrow'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminRefundEscrow>>, {id: number;data?: BodyType<AdminEscrowAction>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  adminRefundEscrow(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminRefundEscrowMutationResult = NonNullable<Awaited<ReturnType<typeof adminRefundEscrow>>>
+    export type AdminRefundEscrowMutationBody = BodyType<AdminEscrowAction> | undefined
+    export type AdminRefundEscrowMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin - refund escrow back to the buyer
+ */
+export const useAdminRefundEscrow = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminRefundEscrow>>, TError,{id: number;data?: BodyType<AdminEscrowAction>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminRefundEscrow>>,
+        TError,
+        {id: number;data?: BodyType<AdminEscrowAction>},
+        TContext
+      > => {
+      return useMutation(getAdminRefundEscrowMutationOptions(options));
+    }
+
+export const getAdminDisputeOrderUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/orders/${id}/dispute`
+}
+
+/**
+ * @summary Admin - flag order as disputed
+ */
+export const adminDisputeOrder = async (id: number,
+    adminEscrowAction?: AdminEscrowAction, options?: RequestInit): Promise<Order> => {
+
+  return customFetch<Order>(getAdminDisputeOrderUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminEscrowAction,)
+  }
+);}
+
+
+
+
+export const getAdminDisputeOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDisputeOrder>>, TError,{id: number;data?: BodyType<AdminEscrowAction>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminDisputeOrder>>, TError,{id: number;data?: BodyType<AdminEscrowAction>}, TContext> => {
+
+const mutationKey = ['adminDisputeOrder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminDisputeOrder>>, {id: number;data?: BodyType<AdminEscrowAction>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  adminDisputeOrder(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminDisputeOrderMutationResult = NonNullable<Awaited<ReturnType<typeof adminDisputeOrder>>>
+    export type AdminDisputeOrderMutationBody = BodyType<AdminEscrowAction> | undefined
+    export type AdminDisputeOrderMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin - flag order as disputed
+ */
+export const useAdminDisputeOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDisputeOrder>>, TError,{id: number;data?: BodyType<AdminEscrowAction>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminDisputeOrder>>,
+        TError,
+        {id: number;data?: BodyType<AdminEscrowAction>},
+        TContext
+      > => {
+      return useMutation(getAdminDisputeOrderMutationOptions(options));
+    }
+
+export const getAdminCashVerifyOrderUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/orders/${id}/cash-verify`
+}
+
+/**
+ * @summary Admin - log cash payment confirmation (manual / cash-on-hand)
+ */
+export const adminCashVerifyOrder = async (id: number,
+    adminEscrowAction?: AdminEscrowAction, options?: RequestInit): Promise<Order> => {
+
+  return customFetch<Order>(getAdminCashVerifyOrderUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminEscrowAction,)
+  }
+);}
+
+
+
+
+export const getAdminCashVerifyOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCashVerifyOrder>>, TError,{id: number;data?: BodyType<AdminEscrowAction>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminCashVerifyOrder>>, TError,{id: number;data?: BodyType<AdminEscrowAction>}, TContext> => {
+
+const mutationKey = ['adminCashVerifyOrder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCashVerifyOrder>>, {id: number;data?: BodyType<AdminEscrowAction>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  adminCashVerifyOrder(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminCashVerifyOrderMutationResult = NonNullable<Awaited<ReturnType<typeof adminCashVerifyOrder>>>
+    export type AdminCashVerifyOrderMutationBody = BodyType<AdminEscrowAction> | undefined
+    export type AdminCashVerifyOrderMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin - log cash payment confirmation (manual / cash-on-hand)
+ */
+export const useAdminCashVerifyOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCashVerifyOrder>>, TError,{id: number;data?: BodyType<AdminEscrowAction>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminCashVerifyOrder>>,
+        TError,
+        {id: number;data?: BodyType<AdminEscrowAction>},
+        TContext
+      > => {
+      return useMutation(getAdminCashVerifyOrderMutationOptions(options));
+    }
+
+export const getGetAdminBannersUrl = () => {
+
+
+
+
+  return `/api/admin/banners`
+}
+
+/**
+ * @summary Admin - list all banners (including inactive)
+ */
+export const getAdminBanners = async ( options?: RequestInit): Promise<Banner[]> => {
+
+  return customFetch<Banner[]>(getGetAdminBannersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminBannersQueryKey = () => {
+    return [
+    `/api/admin/banners`
+    ] as const;
+    }
+
+
+export const getGetAdminBannersQueryOptions = <TData = Awaited<ReturnType<typeof getAdminBanners>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminBanners>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminBannersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminBanners>>> = ({ signal }) => getAdminBanners({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminBanners>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminBannersQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminBanners>>>
+export type GetAdminBannersQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Admin - list all banners (including inactive)
+ */
+
+export function useGetAdminBanners<TData = Awaited<ReturnType<typeof getAdminBanners>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminBanners>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminBannersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateAdminBannerUrl = () => {
+
+
+
+
+  return `/api/admin/banners`
+}
+
+/**
+ * @summary Admin - create a banner
+ */
+export const createAdminBanner = async (bannerInput: BannerInput, options?: RequestInit): Promise<Banner> => {
+
+  return customFetch<Banner>(getCreateAdminBannerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      bannerInput,)
+  }
+);}
+
+
+
+
+export const getCreateAdminBannerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminBanner>>, TError,{data: BodyType<BannerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminBanner>>, TError,{data: BodyType<BannerInput>}, TContext> => {
+
+const mutationKey = ['createAdminBanner'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminBanner>>, {data: BodyType<BannerInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminBanner(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminBannerMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminBanner>>>
+    export type CreateAdminBannerMutationBody = BodyType<BannerInput>
+    export type CreateAdminBannerMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin - create a banner
+ */
+export const useCreateAdminBanner = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminBanner>>, TError,{data: BodyType<BannerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminBanner>>,
+        TError,
+        {data: BodyType<BannerInput>},
+        TContext
+      > => {
+      return useMutation(getCreateAdminBannerMutationOptions(options));
+    }
+
+export const getUpdateAdminBannerUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/banners/${id}`
+}
+
+/**
+ * @summary Admin - update a banner
+ */
+export const updateAdminBanner = async (id: number,
+    bannerUpdate: BannerUpdate, options?: RequestInit): Promise<Banner> => {
+
+  return customFetch<Banner>(getUpdateAdminBannerUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      bannerUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateAdminBannerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminBanner>>, TError,{id: number;data: BodyType<BannerUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminBanner>>, TError,{id: number;data: BodyType<BannerUpdate>}, TContext> => {
+
+const mutationKey = ['updateAdminBanner'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminBanner>>, {id: number;data: BodyType<BannerUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminBanner(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminBannerMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminBanner>>>
+    export type UpdateAdminBannerMutationBody = BodyType<BannerUpdate>
+    export type UpdateAdminBannerMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin - update a banner
+ */
+export const useUpdateAdminBanner = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminBanner>>, TError,{id: number;data: BodyType<BannerUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminBanner>>,
+        TError,
+        {id: number;data: BodyType<BannerUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminBannerMutationOptions(options));
+    }
+
+export const getDeleteAdminBannerUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/banners/${id}`
+}
+
+/**
+ * @summary Admin - delete a banner
+ */
+export const deleteAdminBanner = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteAdminBannerUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteAdminBannerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminBanner>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminBanner>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteAdminBanner'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminBanner>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminBanner(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminBannerMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminBanner>>>
+
+    export type DeleteAdminBannerMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin - delete a banner
+ */
+export const useDeleteAdminBanner = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminBanner>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminBanner>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteAdminBannerMutationOptions(options));
+    }
+
+export const getGetCategoryOrderUrl = () => {
+
+
+
+
+  return `/api/admin/homepage-config/category-order`
+}
+
+/**
+ * @summary Admin - get the saved homepage category display order
+ */
+export const getCategoryOrder = async ( options?: RequestInit): Promise<HomepageCategoryOrder> => {
+
+  return customFetch<HomepageCategoryOrder>(getGetCategoryOrderUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCategoryOrderQueryKey = () => {
+    return [
+    `/api/admin/homepage-config/category-order`
+    ] as const;
+    }
+
+
+export const getGetCategoryOrderQueryOptions = <TData = Awaited<ReturnType<typeof getCategoryOrder>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCategoryOrder>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCategoryOrderQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCategoryOrder>>> = ({ signal }) => getCategoryOrder({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCategoryOrder>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCategoryOrderQueryResult = NonNullable<Awaited<ReturnType<typeof getCategoryOrder>>>
+export type GetCategoryOrderQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Admin - get the saved homepage category display order
+ */
+
+export function useGetCategoryOrder<TData = Awaited<ReturnType<typeof getCategoryOrder>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCategoryOrder>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCategoryOrderQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateCategoryOrderUrl = () => {
+
+
+
+
+  return `/api/admin/homepage-config/category-order`
+}
+
+/**
+ * @summary Admin - update the homepage category display order
+ */
+export const updateCategoryOrder = async (homepageCategoryOrder: HomepageCategoryOrder, options?: RequestInit): Promise<HomepageCategoryOrder> => {
+
+  return customFetch<HomepageCategoryOrder>(getUpdateCategoryOrderUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      homepageCategoryOrder,)
+  }
+);}
+
+
+
+
+export const getUpdateCategoryOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCategoryOrder>>, TError,{data: BodyType<HomepageCategoryOrder>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCategoryOrder>>, TError,{data: BodyType<HomepageCategoryOrder>}, TContext> => {
+
+const mutationKey = ['updateCategoryOrder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCategoryOrder>>, {data: BodyType<HomepageCategoryOrder>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateCategoryOrder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCategoryOrderMutationResult = NonNullable<Awaited<ReturnType<typeof updateCategoryOrder>>>
+    export type UpdateCategoryOrderMutationBody = BodyType<HomepageCategoryOrder>
+    export type UpdateCategoryOrderMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin - update the homepage category display order
+ */
+export const useUpdateCategoryOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCategoryOrder>>, TError,{data: BodyType<HomepageCategoryOrder>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateCategoryOrder>>,
+        TError,
+        {data: BodyType<HomepageCategoryOrder>},
+        TContext
+      > => {
+      return useMutation(getUpdateCategoryOrderMutationOptions(options));
+    }
 
 export const getGetAdminConversationsUrl = (params?: GetAdminConversationsParams,) => {
   const normalizedParams = new URLSearchParams();

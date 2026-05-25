@@ -12,5 +12,5 @@ export interface BannerUpdate {
   title?: string;
   placementZone?: string;
   isActive?: boolean;
-  expiresAt?: string;
+  expiresAt?: string | null;
 }

@@ -17,6 +17,8 @@ import { UsersTab } from "@/components/admin/users-tab";
 import { ListingsTab } from "@/components/admin/listings-tab";
 import { MessagingTab } from "@/components/admin/messaging-tab";
 import { ReportsTab } from "@/components/admin/reports-tab";
+import { EscrowTab } from "@/components/admin/escrow-tab";
+import { ContentTab } from "@/components/admin/content-tab";
 
 export default function Admin() {
   const queryClient = useQueryClient();
@@ -213,7 +215,7 @@ function AdminContent() {
         <TabsTrigger value="reports">Reports</TabsTrigger>
         <TabsTrigger value="escrow">Escrow</TabsTrigger>
         <TabsTrigger value="shopper">Shopper</TabsTrigger>
-        <TabsTrigger value="banners">Banners</TabsTrigger>
+        <TabsTrigger value="content">Content</TabsTrigger>
       </TabsList>
 
       <TabsContent value="overview" className="space-y-6">
@@ -282,10 +284,7 @@ function AdminContent() {
         <ReportsTab />
       </TabsContent>
       <TabsContent value="escrow">
-        <Card>
-          <CardHeader><CardTitle>Escrow Management</CardTitle></CardHeader>
-          <CardContent><p className="text-muted-foreground">Escrow management coming soon.</p></CardContent>
-        </Card>
+        <EscrowTab />
       </TabsContent>
       <TabsContent value="shopper">
         <Card>
@@ -293,11 +292,8 @@ function AdminContent() {
           <CardContent><p className="text-muted-foreground">Shopper orders coming soon.</p></CardContent>
         </Card>
       </TabsContent>
-      <TabsContent value="banners">
-        <Card>
-          <CardHeader><CardTitle>Banners Management</CardTitle></CardHeader>
-          <CardContent><p className="text-muted-foreground">Banner management coming soon.</p></CardContent>
-        </Card>
+      <TabsContent value="content">
+        <ContentTab />
       </TabsContent>
     </Tabs>
   );

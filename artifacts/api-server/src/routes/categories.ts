@@ -1,7 +1,9 @@
 import { Router, type IRouter } from "express";
 import { count, eq } from "drizzle-orm";
-import { db, listingsTable } from "@workspace/db";
+import { db, listingsTable, homepageConfigTable } from "@workspace/db";
 import { GetCategoriesResponse } from "@workspace/api-zod";
+
+void eq;
 
 const router: IRouter = Router();
 
@@ -158,6 +160,23 @@ router.get("/categories", async (_req, res): Promise<void> => {
     ...cat,
     listingCount: countMap[cat.id] ?? 0,
   }));
+
+  // Honor admin-saved display order if it exists. Unknown / missing ids fall back to the
+  // original CATEGORIES order so newly-added hardcoded categories never disappear.
+  const [orderRow] = await db
+    .select()
+    .from(homepageConfigTable)
+    .where(eq(homepageConfigTable.key, "category_order"));
+  const savedOrder = (orderRow?.value as { order?: string[] } | null)?.order;
+  if (savedOrder && savedOrder.length > 0) {
+    const rank = new Map<string, number>();
+    savedOrder.forEach((id, i) => rank.set(id, i));
+    categoriesWithCounts.sort((a, b) => {
+      const ai = rank.has(a.id) ? rank.get(a.id)! : Number.MAX_SAFE_INTEGER;
+      const bi = rank.has(b.id) ? rank.get(b.id)! : Number.MAX_SAFE_INTEGER;
+      return ai - bi;
+    });
+  }
 
   res.json(GetCategoriesResponse.parse(categoriesWithCounts));
 });

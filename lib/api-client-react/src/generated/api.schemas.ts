@@ -305,7 +305,7 @@ export interface BannerUpdate {
   title?: string;
   placementZone?: string;
   isActive?: boolean;
-  expiresAt?: string;
+  expiresAt?: string | null;
 }
 
 export type OrderPaymentMethod = typeof OrderPaymentMethod[keyof typeof OrderPaymentMethod];
@@ -325,7 +325,9 @@ export const OrderEscrowStatus = {
   funds_held: 'funds_held',
   item_shipped: 'item_shipped',
   funds_released: 'funds_released',
+  refunded: 'refunded',
   disputed: 'disputed',
+  cash_verified: 'cash_verified',
 } as const;
 
 export interface Order {
@@ -381,12 +383,22 @@ export const OrderUpdateEscrowStatus = {
   funds_held: 'funds_held',
   item_shipped: 'item_shipped',
   funds_released: 'funds_released',
+  refunded: 'refunded',
   disputed: 'disputed',
+  cash_verified: 'cash_verified',
 } as const;
 
 export interface OrderUpdate {
   escrowStatus?: OrderUpdateEscrowStatus;
   notes?: string;
+}
+
+export interface AdminEscrowAction {
+  notes?: string;
+}
+
+export interface HomepageCategoryOrder {
+  order: string[];
 }
 
 export type ShopperOrderStatus = typeof ShopperOrderStatus[keyof typeof ShopperOrderStatus];

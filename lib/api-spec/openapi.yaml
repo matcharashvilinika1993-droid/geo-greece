@@ -1031,6 +1031,225 @@ paths:
                 items:
                   $ref: "#/components/schemas/ShopperOrder"
 
+  /admin/orders/create:
+    post:
+      operationId: createAdminOrder
+      tags: [admin]
+      summary: Admin - manually create an order (e.g. cash payment log)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /admin/orders/{id}:
+    patch:
+      operationId: updateAdminOrder
+      tags: [admin]
+      summary: Admin - update order notes / status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderUpdate"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /admin/orders/{id}/refund:
+    post:
+      operationId: adminRefundEscrow
+      tags: [admin]
+      summary: Admin - refund escrow back to the buyer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminEscrowAction"
+      responses:
+        "200":
+          description: Refunded order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /admin/orders/{id}/dispute:
+    post:
+      operationId: adminDisputeOrder
+      tags: [admin]
+      summary: Admin - flag order as disputed
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminEscrowAction"
+      responses:
+        "200":
+          description: Disputed order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /admin/orders/{id}/cash-verify:
+    post:
+      operationId: adminCashVerifyOrder
+      tags: [admin]
+      summary: Admin - log cash payment confirmation (manual / cash-on-hand)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminEscrowAction"
+      responses:
+        "200":
+          description: Order with cash payment verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /admin/banners:
+    get:
+      operationId: getAdminBanners
+      tags: [admin]
+      summary: Admin - list all banners (including inactive)
+      responses:
+        "200":
+          description: All banners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Banner"
+    post:
+      operationId: createAdminBanner
+      tags: [admin]
+      summary: Admin - create a banner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BannerInput"
+      responses:
+        "201":
+          description: Created banner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Banner"
+
+  /admin/banners/{id}:
+    patch:
+      operationId: updateAdminBanner
+      tags: [admin]
+      summary: Admin - update a banner
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BannerUpdate"
+      responses:
+        "200":
+          description: Updated banner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Banner"
+    delete:
+      operationId: deleteAdminBanner
+      tags: [admin]
+      summary: Admin - delete a banner
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /admin/homepage-config/category-order:
+    get:
+      operationId: getCategoryOrder
+      tags: [admin]
+      summary: Admin - get the saved homepage category display order
+      responses:
+        "200":
+          description: Category order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HomepageCategoryOrder"
+    put:
+      operationId: updateCategoryOrder
+      tags: [admin]
+      summary: Admin - update the homepage category display order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomepageCategoryOrder"
+      responses:
+        "200":
+          description: Saved order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HomepageCategoryOrder"
+
   /admin/conversations:
     get:
       operationId: getAdminConversations
@@ -1760,6 +1979,7 @@ components:
           type: boolean
         expiresAt:
           type: string
+          nullable: true
 
     Order:
       type: object
@@ -1783,7 +2003,7 @@ components:
           enum: [cash, card, escrow]
         escrowStatus:
           type: string
-          enum: [none, funds_held, item_shipped, funds_released, disputed]
+          enum: [none, funds_held, item_shipped, funds_released, refunded, disputed, cash_verified]
         listingTitle:
           type: ["string", "null"]
         listingImage:
@@ -1830,9 +2050,24 @@ components:
       properties:
         escrowStatus:
           type: string
-          enum: [none, funds_held, item_shipped, funds_released, disputed]
+          enum: [none, funds_held, item_shipped, funds_released, refunded, disputed, cash_verified]
         notes:
           type: string
+
+    AdminEscrowAction:
+      type: object
+      properties:
+        notes:
+          type: string
+
+    HomepageCategoryOrder:
+      type: object
+      required: [order]
+      properties:
+        order:
+          type: array
+          items:
+            type: string
 
     ShopperOrder:
       type: object

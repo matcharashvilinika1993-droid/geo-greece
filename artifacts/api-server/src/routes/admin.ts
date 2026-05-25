@@ -23,6 +23,19 @@ import {
   UpdateAdminListingBody,
   UpdateAdminListingResponse,
   DeleteAdminListingParams,
+  CreateAdminOrderBody,
+  UpdateAdminOrderParams,
+  UpdateAdminOrderBody,
+  UpdateAdminOrderResponse,
+  AdminRefundEscrowParams,
+  AdminRefundEscrowBody,
+  AdminRefundEscrowResponse,
+  AdminDisputeOrderParams,
+  AdminDisputeOrderBody,
+  AdminDisputeOrderResponse,
+  AdminCashVerifyOrderParams,
+  AdminCashVerifyOrderBody,
+  AdminCashVerifyOrderResponse,
 } from "@workspace/api-zod";
 import { serializeDates } from "../lib/serialize";
 
@@ -274,24 +287,109 @@ router.post("/admin/orders/:id/release", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-
-  const [order] = await db
-    .update(ordersTable)
-    .set({ escrowStatus: "funds_released" })
-    .where(eq(ordersTable.id, params.data.id))
-    .returning();
-
+  const order = await transitionOrder(
+    params.data.id,
+    "funds_released",
+    "RELEASED to seller",
+    undefined,
+    req.session.adminUserId ?? null,
+  );
   if (!order) {
     res.status(404).json({ error: "Order not found" });
     return;
   }
-
   res.json(AdminReleaseEscrowResponse.parse(serializeDates(order)));
 });
 
 router.get("/admin/shopper", async (_req, res): Promise<void> => {
   const orders = await db.select().from(shopperOrdersTable).orderBy(desc(shopperOrdersTable.createdAt));
   res.json(GetAdminShopperOrdersResponse.parse(serializeDates(orders)));
+});
+
+// Helper — appends an audit note line so admins can see who did what and when.
+function appendNote(existing: string | null | undefined, addition: string, adminId: number | null): string {
+  const stamp = new Date().toISOString();
+  const line = `[${stamp}] admin#${adminId ?? "?"} — ${addition}`;
+  return existing ? `${existing}\n${line}` : line;
+}
+
+router.post("/admin/orders/create", async (req, res): Promise<void> => {
+  const parsed = CreateAdminOrderBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  // Cash orders entered by admin are pre-verified; escrow goes to funds_held; card is none.
+  const escrowStatus =
+    parsed.data.paymentMethod === "escrow" ? "funds_held"
+    : parsed.data.paymentMethod === "cash" ? "cash_verified"
+    : "none";
+  const adminId = req.session.adminUserId ?? null;
+  const [order] = await db.insert(ordersTable).values({
+    ...parsed.data,
+    currency: parsed.data.currency ?? "EUR",
+    escrowStatus,
+    notes: appendNote(parsed.data.notes ?? null, `manually created (${parsed.data.paymentMethod})`, adminId),
+  }).returning();
+  res.status(201).json(UpdateAdminOrderResponse.parse(serializeDates(order)));
+});
+
+router.patch("/admin/orders/:id", async (req, res): Promise<void> => {
+  const params = UpdateAdminOrderParams.safeParse(req.params);
+  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
+  const body = UpdateAdminOrderBody.safeParse(req.body);
+  if (!body.success) { res.status(400).json({ error: body.error.message }); return; }
+  const [order] = await db.update(ordersTable).set(body.data).where(eq(ordersTable.id, params.data.id)).returning();
+  if (!order) { res.status(404).json({ error: "Order not found" }); return; }
+  res.json(UpdateAdminOrderResponse.parse(serializeDates(order)));
+});
+
+async function transitionOrder(
+  orderId: number,
+  newStatus: "funds_released" | "refunded" | "disputed" | "cash_verified",
+  noteText: string,
+  reqNotes: string | undefined,
+  adminId: number | null,
+) {
+  const [existing] = await db.select().from(ordersTable).where(eq(ordersTable.id, orderId));
+  if (!existing) return null;
+  const composedNote = appendNote(existing.notes, reqNotes ? `${noteText} — ${reqNotes}` : noteText, adminId);
+  const [order] = await db
+    .update(ordersTable)
+    .set({ escrowStatus: newStatus, notes: composedNote })
+    .where(eq(ordersTable.id, orderId))
+    .returning();
+  return order;
+}
+
+router.post("/admin/orders/:id/refund", async (req, res): Promise<void> => {
+  const params = AdminRefundEscrowParams.safeParse(req.params);
+  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
+  const body = AdminRefundEscrowBody.safeParse(req.body ?? {});
+  if (!body.success) { res.status(400).json({ error: body.error.message }); return; }
+  const order = await transitionOrder(params.data.id, "refunded", "REFUNDED to buyer", body.data.notes, req.session.adminUserId ?? null);
+  if (!order) { res.status(404).json({ error: "Order not found" }); return; }
+  res.json(AdminRefundEscrowResponse.parse(serializeDates(order)));
+});
+
+router.post("/admin/orders/:id/dispute", async (req, res): Promise<void> => {
+  const params = AdminDisputeOrderParams.safeParse(req.params);
+  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
+  const body = AdminDisputeOrderBody.safeParse(req.body ?? {});
+  if (!body.success) { res.status(400).json({ error: body.error.message }); return; }
+  const order = await transitionOrder(params.data.id, "disputed", "DISPUTE opened", body.data.notes, req.session.adminUserId ?? null);
+  if (!order) { res.status(404).json({ error: "Order not found" }); return; }
+  res.json(AdminDisputeOrderResponse.parse(serializeDates(order)));
+});
+
+router.post("/admin/orders/:id/cash-verify", async (req, res): Promise<void> => {
+  const params = AdminCashVerifyOrderParams.safeParse(req.params);
+  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
+  const body = AdminCashVerifyOrderBody.safeParse(req.body ?? {});
+  if (!body.success) { res.status(400).json({ error: body.error.message }); return; }
+  const order = await transitionOrder(params.data.id, "cash_verified", "CASH payment verified", body.data.notes, req.session.adminUserId ?? null);
+  if (!order) { res.status(404).json({ error: "Order not found" }); return; }
+  res.json(AdminCashVerifyOrderResponse.parse(serializeDates(order)));
 });
 
 export default router;

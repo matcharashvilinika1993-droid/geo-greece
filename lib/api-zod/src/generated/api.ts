@@ -675,7 +675,7 @@ export const UpdateBannerBody = zod.object({
   "title": zod.string().optional(),
   "placementZone": zod.string().optional(),
   "isActive": zod.boolean().optional(),
-  "expiresAt": zod.string().optional()
+  "expiresAt": zod.string().nullish()
 })
 
 export const updateBannerResponseIsActiveDefault = true;
@@ -719,7 +719,7 @@ export const GetOrdersResponseItem = zod.object({
   "totalAmount": zod.number(),
   "currency": zod.string().default(getOrdersResponseCurrencyDefault),
   "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
-  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']),
   "listingTitle": zod.string().nullish(),
   "listingImage": zod.string().nullish(),
   "buyerName": zod.string().nullish(),
@@ -765,7 +765,7 @@ export const GetOrderResponse = zod.object({
   "totalAmount": zod.number(),
   "currency": zod.string().default(getOrderResponseCurrencyDefault),
   "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
-  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']),
   "listingTitle": zod.string().nullish(),
   "listingImage": zod.string().nullish(),
   "buyerName": zod.string().nullish(),
@@ -783,7 +783,7 @@ export const UpdateOrderParams = zod.object({
 })
 
 export const UpdateOrderBody = zod.object({
-  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']).optional(),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']).optional(),
   "notes": zod.string().optional()
 })
 
@@ -797,7 +797,7 @@ export const UpdateOrderResponse = zod.object({
   "totalAmount": zod.number(),
   "currency": zod.string().default(updateOrderResponseCurrencyDefault),
   "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
-  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']),
   "listingTitle": zod.string().nullish(),
   "listingImage": zod.string().nullish(),
   "buyerName": zod.string().nullish(),
@@ -824,7 +824,7 @@ export const ReleaseEscrowResponse = zod.object({
   "totalAmount": zod.number(),
   "currency": zod.string().default(releaseEscrowResponseCurrencyDefault),
   "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
-  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']),
   "listingTitle": zod.string().nullish(),
   "listingImage": zod.string().nullish(),
   "buyerName": zod.string().nullish(),
@@ -1362,7 +1362,7 @@ export const GetAdminOrdersResponseItem = zod.object({
   "totalAmount": zod.number(),
   "currency": zod.string().default(getAdminOrdersResponseCurrencyDefault),
   "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
-  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']),
   "listingTitle": zod.string().nullish(),
   "listingImage": zod.string().nullish(),
   "buyerName": zod.string().nullish(),
@@ -1390,7 +1390,7 @@ export const AdminReleaseEscrowResponse = zod.object({
   "totalAmount": zod.number(),
   "currency": zod.string().default(adminReleaseEscrowResponseCurrencyDefault),
   "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
-  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'disputed']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']),
   "listingTitle": zod.string().nullish(),
   "listingImage": zod.string().nullish(),
   "buyerName": zod.string().nullish(),
@@ -1423,6 +1423,238 @@ export const GetAdminShopperOrdersResponseItem = zod.object({
   "createdAt": zod.string()
 })
 export const GetAdminShopperOrdersResponse = zod.array(GetAdminShopperOrdersResponseItem)
+
+
+/**
+ * @summary Admin - manually create an order (e.g. cash payment log)
+ */
+export const CreateAdminOrderBody = zod.object({
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().optional(),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "listingTitle": zod.string().optional(),
+  "listingImage": zod.string().optional(),
+  "buyerName": zod.string().optional(),
+  "sellerName": zod.string().optional(),
+  "notes": zod.string().optional()
+})
+
+
+/**
+ * @summary Admin - update order notes / status
+ */
+export const UpdateAdminOrderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAdminOrderBody = zod.object({
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']).optional(),
+  "notes": zod.string().optional()
+})
+
+export const updateAdminOrderResponseCurrencyDefault = `EUR`;
+
+export const UpdateAdminOrderResponse = zod.object({
+  "id": zod.number(),
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().default(updateAdminOrderResponseCurrencyDefault),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']),
+  "listingTitle": zod.string().nullish(),
+  "listingImage": zod.string().nullish(),
+  "buyerName": zod.string().nullish(),
+  "sellerName": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - refund escrow back to the buyer
+ */
+export const AdminRefundEscrowParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const AdminRefundEscrowBody = zod.object({
+  "notes": zod.string().optional()
+})
+
+export const adminRefundEscrowResponseCurrencyDefault = `EUR`;
+
+export const AdminRefundEscrowResponse = zod.object({
+  "id": zod.number(),
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().default(adminRefundEscrowResponseCurrencyDefault),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']),
+  "listingTitle": zod.string().nullish(),
+  "listingImage": zod.string().nullish(),
+  "buyerName": zod.string().nullish(),
+  "sellerName": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - flag order as disputed
+ */
+export const AdminDisputeOrderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const AdminDisputeOrderBody = zod.object({
+  "notes": zod.string().optional()
+})
+
+export const adminDisputeOrderResponseCurrencyDefault = `EUR`;
+
+export const AdminDisputeOrderResponse = zod.object({
+  "id": zod.number(),
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().default(adminDisputeOrderResponseCurrencyDefault),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']),
+  "listingTitle": zod.string().nullish(),
+  "listingImage": zod.string().nullish(),
+  "buyerName": zod.string().nullish(),
+  "sellerName": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - log cash payment confirmation (manual / cash-on-hand)
+ */
+export const AdminCashVerifyOrderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const AdminCashVerifyOrderBody = zod.object({
+  "notes": zod.string().optional()
+})
+
+export const adminCashVerifyOrderResponseCurrencyDefault = `EUR`;
+
+export const AdminCashVerifyOrderResponse = zod.object({
+  "id": zod.number(),
+  "listingId": zod.number(),
+  "buyerId": zod.number(),
+  "sellerId": zod.number(),
+  "totalAmount": zod.number(),
+  "currency": zod.string().default(adminCashVerifyOrderResponseCurrencyDefault),
+  "paymentMethod": zod.enum(['cash', 'card', 'escrow']),
+  "escrowStatus": zod.enum(['none', 'funds_held', 'item_shipped', 'funds_released', 'refunded', 'disputed', 'cash_verified']),
+  "listingTitle": zod.string().nullish(),
+  "listingImage": zod.string().nullish(),
+  "buyerName": zod.string().nullish(),
+  "sellerName": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - list all banners (including inactive)
+ */
+export const getAdminBannersResponseIsActiveDefault = true;
+
+export const GetAdminBannersResponseItem = zod.object({
+  "id": zod.number(),
+  "imageUrl": zod.string(),
+  "targetLink": zod.string(),
+  "title": zod.string().nullish(),
+  "placementZone": zod.string(),
+  "isActive": zod.boolean().default(getAdminBannersResponseIsActiveDefault),
+  "expiresAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetAdminBannersResponse = zod.array(GetAdminBannersResponseItem)
+
+
+/**
+ * @summary Admin - create a banner
+ */
+export const CreateAdminBannerBody = zod.object({
+  "imageUrl": zod.string(),
+  "targetLink": zod.string(),
+  "title": zod.string().optional(),
+  "placementZone": zod.string(),
+  "isActive": zod.boolean().optional(),
+  "expiresAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Admin - update a banner
+ */
+export const UpdateAdminBannerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAdminBannerBody = zod.object({
+  "imageUrl": zod.string().optional(),
+  "targetLink": zod.string().optional(),
+  "title": zod.string().optional(),
+  "placementZone": zod.string().optional(),
+  "isActive": zod.boolean().optional(),
+  "expiresAt": zod.string().nullish()
+})
+
+export const updateAdminBannerResponseIsActiveDefault = true;
+
+export const UpdateAdminBannerResponse = zod.object({
+  "id": zod.number(),
+  "imageUrl": zod.string(),
+  "targetLink": zod.string(),
+  "title": zod.string().nullish(),
+  "placementZone": zod.string(),
+  "isActive": zod.boolean().default(updateAdminBannerResponseIsActiveDefault),
+  "expiresAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Admin - delete a banner
+ */
+export const DeleteAdminBannerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Admin - get the saved homepage category display order
+ */
+export const GetCategoryOrderResponse = zod.object({
+  "order": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Admin - update the homepage category display order
+ */
+export const UpdateCategoryOrderBody = zod.object({
+  "order": zod.array(zod.string())
+})
+
+export const UpdateCategoryOrderResponse = zod.object({
+  "order": zod.array(zod.string())
+})
 
 
 /**
