@@ -3,8 +3,8 @@ import { eq } from "drizzle-orm";
 import { db, usersTable } from "@workspace/db";
 import { logger } from "./logger";
 
-const DEFAULT_ADMIN_PHONE = "+995000000001";
-const DEFAULT_ADMIN_PASSWORD = "Admin@2026";
+const DEFAULT_ADMIN_PHONE = "558663077";
+const DEFAULT_ADMIN_PASSWORD = "Gabrieli2022!";
 const DEFAULT_ADMIN_NAME = "Administrator";
 
 export async function ensureAdminUser(): Promise<void> {
