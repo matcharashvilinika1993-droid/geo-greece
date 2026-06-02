@@ -99,11 +99,22 @@ router.get("/storage/objects/*path", async (req: Request, res: Response) => {
     // listings POST/PATCH marks images public). Default-deny prevents URL
     // enumeration of the private object namespace.
     const userId = req.session.userId ? String(req.session.userId) : undefined;
-    const canRead = await objectStorageService.canAccessObjectEntity({
-      userId,
-      objectFile,
-      requestedPermission: ObjectPermission.READ,
-    });
+
+    // Owner-by-path: freshly uploaded objects have no ACL policy yet (the
+    // policy is only attached when the listing is published). Without this an
+    // owner can't preview their own just-uploaded photos. The uploader id is
+    // embedded in the object path at upload time (`uploads/u-<id>/…`) and is
+    // server-controlled, so a prefix match safely proves ownership.
+    const ownsByPath =
+      !!userId && objectFile.name.includes(`/uploads/u-${userId}/`);
+
+    const canRead =
+      ownsByPath ||
+      (await objectStorageService.canAccessObjectEntity({
+        userId,
+        objectFile,
+        requestedPermission: ObjectPermission.READ,
+      }));
     if (!canRead) {
       // 404, not 403 — avoid leaking which paths exist.
       res.status(404).json({ error: "Object not found" });
