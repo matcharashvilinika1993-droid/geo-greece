@@ -1,5 +1,6 @@
 import { useRoute } from "wouter";
 import { useLanguage } from "@/lib/language-context";
+import { useAuth } from "@/lib/use-auth";
 import { useGetUser, useGetUserListings } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -9,8 +10,10 @@ import { BackButton } from "@/components/back-button";
 
 export default function Profile() {
   const { t } = useLanguage();
+  const { user: currentUser } = useAuth();
   const [, params] = useRoute("/profile/:id");
   const id = params?.id ? parseInt(params.id, 10) : 1;
+  const isOwnProfile = !!currentUser && currentUser.userId === id;
 
   const { data: user, isLoading: isUserLoading } = useGetUser(id, {
     query: { enabled: !!id, queryKey: ["/api/users", id] }
@@ -52,13 +55,21 @@ export default function Profile() {
           </div>
 
           <div className="flex gap-4 w-full md:w-auto mt-4 md:mt-0">
-            <Button className="flex-1 md:flex-none">
-              <img src="/chat.png" alt="" className="w-4 h-4 mr-2 object-contain" />
-              {t("Μήνυμα", "შეტყობინება")}
-            </Button>
-            <Button variant="outline" className="flex-1 md:flex-none">
-              {t("Ακολουθήστε", "გამოწერა")}
-            </Button>
+            {isOwnProfile ? (
+              <Button variant="outline" className="flex-1 md:flex-none">
+                {t("Επεξεργασία προφίλ", "პროფილის რედაქტირება")}
+              </Button>
+            ) : (
+              <>
+                <Button className="flex-1 md:flex-none">
+                  <img src="/chat.png" alt="" className="w-4 h-4 mr-2 object-contain" />
+                  {t("Μήνυμα", "შეტყობინება")}
+                </Button>
+                <Button variant="outline" className="flex-1 md:flex-none">
+                  {t("Ακολουθήστε", "გამოწერა")}
+                </Button>
+              </>
+            )}
           </div>
         </div>
 
