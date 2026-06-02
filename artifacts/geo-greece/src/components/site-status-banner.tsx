@@ -1,9 +1,11 @@
 import { useGetPublicSettings, getGetPublicSettingsQueryKey } from "@workspace/api-client-react";
 import { AlertTriangle, Megaphone, Lock } from "lucide-react";
+import { useLanguage } from "@/lib/language-context";
 
 // Sits above the layout. Shows maintenance-mode banner OR active announcement.
 // Maintenance applies only to non-admin pages — admins can still navigate.
 export function SiteStatusBanner() {
+  const { t } = useLanguage();
   const { data } = useGetPublicSettings({ query: { queryKey: getGetPublicSettingsQueryKey(), refetchInterval: 60_000 } });
   if (!data) return null;
   const isAdminRoute = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
@@ -14,7 +16,7 @@ export function SiteStatusBanner() {
         <div className="container mx-auto px-4 py-3 flex items-center gap-3">
           <Lock className="w-5 h-5 text-red-300 flex-shrink-0" />
           <div className="text-sm">
-            <strong className="text-red-200">Maintenance mode:</strong> {data.maintenanceMode.message ?? "We're temporarily offline."}
+            <strong className="text-red-200">{t("Λειτουργία συντήρησης:", "ტექნიკური სამუშაოები:")}</strong> {data.maintenanceMode.message ?? t("Είμαστε προσωρινά εκτός λειτουργίας.", "ჩვენ დროებით ხაზგარეშე ვართ.")}
           </div>
         </div>
       </div>

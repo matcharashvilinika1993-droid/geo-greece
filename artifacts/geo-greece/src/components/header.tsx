@@ -10,18 +10,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language-context";
-import AuthModal, { useAuthSession } from "@/components/auth-modal";
+import AuthModal from "@/components/auth-modal";
+import { useAuth, useAuthActions } from "@/lib/use-auth";
 
 export function Header() {
   const { language, setLanguage, t } = useLanguage();
-  const session = useAuthSession();
+  const { user } = useAuth();
+  const { setUser, logout } = useAuthActions();
   const [, setLocation] = useLocation();
-  const [user, setUser] = useState<{
-    userId: number;
-    name: string;
-    phone: string;
-    avatar?: string | null;
-  } | null>(() => session.get());
   const [authOpen, setAuthOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchQ, setSearchQ] = useState("");
@@ -30,17 +26,24 @@ export function Header() {
     userId: number;
     name: string;
     phone: string;
-    membershipType?: string;
+    isPhoneVerified?: boolean;
+    membershipType?: string | null;
     avatar?: string | null;
   }) => {
-    session.set(u);
-    setUser(u);
+    setUser({
+      userId: u.userId,
+      name: u.name,
+      phone: u.phone,
+      isPhoneVerified: u.isPhoneVerified ?? true,
+      avatar: u.avatar ?? null,
+      membershipType: u.membershipType ?? null,
+    });
   };
 
-  const handleLogout = () => {
-    session.clear();
-    setUser(null);
+  const handleLogout = async () => {
     setDropdownOpen(false);
+    await logout();
+    setLocation("/");
   };
 
   const handleSearch = (e?: React.FormEvent) => {
@@ -120,7 +123,7 @@ export function Header() {
               >
                 <img
                   src="/chat.png"
-                  alt="Messages"
+                  alt={t("Μηνύματα", "შეტყობინებები")}
                   className="w-7 h-7 object-contain"
                 />
               </Button>
@@ -163,7 +166,7 @@ export function Header() {
                     >
                       <img
                         src="/user.png"
-                        alt="Profile"
+                        alt={t("Προφίλ μου", "ჩემი პროფილი")}
                         className="w-4 h-4 object-contain"
                       />
                       {t("Προφίλ μου", "ჩემი პროფილი")}
@@ -184,11 +187,11 @@ export function Header() {
                 size="icon"
                 className="hover:bg-secondary/50"
                 onClick={() => setAuthOpen(true)}
-                title="Sign In"
+                title={t("Σύνδεση", "შესვლა")}
               >
                 <img
                   src="/user.png"
-                  alt="Sign In"
+                  alt={t("Σύνδεση", "შესვლა")}
                   className="w-7 h-7 object-contain"
                 />
               </Button>

@@ -20,8 +20,8 @@ export default function Profile() {
     query: { enabled: !!id, queryKey: ["/api/users", id, "listings"] }
   });
 
-  if (isUserLoading) return <div className="container mx-auto p-8 text-center">Loading profile...</div>;
-  if (!user) return <div className="container mx-auto p-8 text-center">User not found</div>;
+  if (isUserLoading) return <div className="container mx-auto p-8 text-center">{t("Φόρτωση προφίλ...", "პროფილის ჩატვირთვა...")}</div>;
+  if (!user) return <div className="container mx-auto p-8 text-center">{t("Ο χρήστης δεν βρέθηκε", "მომხმარებელი ვერ მოიძებნა")}</div>;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -45,8 +45,8 @@ export default function Profile() {
             </h1>
             <div className="flex items-center justify-center md:justify-start gap-4 text-muted-foreground mt-2 text-sm">
               <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {user.city || "Greece"}</span>
-              <span className="flex items-center gap-1"><Star className="w-4 h-4 text-primary" /> {user.rating?.toFixed(1) || "5.0"} ({user.reviewsCount || 0} reviews)</span>
-              {user.isOnline && <span className="flex items-center gap-1 text-green-500"><span className="w-2 h-2 rounded-full bg-green-500"></span> Online</span>}
+              <span className="flex items-center gap-1"><Star className="w-4 h-4 text-primary" /> {user.rating?.toFixed(1) || "5.0"} ({user.reviewsCount || 0} {t("κριτικές", "შეფასება")})</span>
+              {user.isOnline && <span className="flex items-center gap-1 text-green-500"><span className="w-2 h-2 rounded-full bg-green-500"></span> {t("Σε σύνδεση", "ხაზზე")}</span>}
             </div>
             {user.bio && <p className="mt-4 text-sm max-w-2xl">{user.bio}</p>}
           </div>
@@ -97,7 +97,7 @@ export default function Profile() {
                   {listing.imageUrl ? (
                     <img src={listing.imageUrl} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">No image</div>
+                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">{t("Χωρίς εικόνα", "სურათის გარეშე")}</div>
                   )}
                 </div>
                 <CardContent className="p-4">

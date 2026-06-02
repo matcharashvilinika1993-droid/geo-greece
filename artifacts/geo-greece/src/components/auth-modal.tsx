@@ -14,22 +14,6 @@ interface AuthModalProps {
   onSuccess: (user: { userId: number; name: string; phone: string; membershipType?: string; avatar?: string | null }) => void;
 }
 
-function useAuthSession() {
-  const get = () => {
-    try {
-      const s = localStorage.getItem("geoUser");
-      return s ? JSON.parse(s) : null;
-    } catch {
-      return null;
-    }
-  };
-  const set = (user: object) => localStorage.setItem("geoUser", JSON.stringify(user));
-  const clear = () => localStorage.removeItem("geoUser");
-  return { get, set, clear };
-}
-
-export { useAuthSession };
-
 export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
   const { t } = useLanguage();
   const [flow, setFlow] = useState<Flow>("login");
@@ -61,11 +45,11 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
 
   const handleRegister = () => {
     if (!phone.trim() || !password.trim() || !name.trim()) {
-      setError("All fields are required");
+      setError(t("Όλα τα πεδία είναι υποχρεωτικά", "ყველა ველის შევსება სავალდებულოა"));
       return;
     }
     if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+      setError(t("Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες", "პაროლი უნდა შეიცავდეს მინიმუმ 6 სიმბოლოს"));
       return;
     }
     clearState();
@@ -78,14 +62,14 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
         },
         onError: (err: unknown) => {
           const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-          setError(msg ?? "Registration failed. Please try again.");
+          setError(msg ?? t("Η εγγραφή απέτυχε. Προσπαθήστε ξανά.", "რეგისტრაცია ვერ მოხერხდა. სცადეთ თავიდან."));
         },
       },
     );
   };
 
   const handleVerify = () => {
-    if (!code.trim()) { setError("Enter the verification code"); return; }
+    if (!code.trim()) { setError(t("Εισαγάγετε τον κωδικό επαλήθευσης", "შეიყვანეთ ვერიფიკაციის კოდი")); return; }
     clearState();
     verifyPhone.mutate(
       { data: { phone: phone.trim(), code: code.trim() } },
@@ -96,14 +80,14 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
         },
         onError: (err: unknown) => {
           const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-          setError(msg ?? "Invalid or expired code");
+          setError(msg ?? t("Μη έγκυρος ή ληγμένος κωδικός", "არასწორი ან ვადაგასული კოდი"));
         },
       },
     );
   };
 
   const handleLogin = () => {
-    if (!phone.trim() || !password.trim()) { setError("Enter your phone and password"); return; }
+    if (!phone.trim() || !password.trim()) { setError(t("Εισαγάγετε τηλέφωνο και κωδικό", "შეიყვანეთ ნომერი და პაროლი")); return; }
     clearState();
     login.mutate(
       { data: { phone: phone.trim(), password } },
@@ -121,7 +105,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
   };
 
   const handleRequestReset = () => {
-    if (!phone.trim()) { setError("Enter your phone number"); return; }
+    if (!phone.trim()) { setError(t("Εισαγάγετε τον αριθμό τηλεφώνου σας", "შეიყვანეთ ტელეფონის ნომერი")); return; }
     clearState();
     requestReset.mutate(
       { data: { phone: phone.trim() } },
@@ -132,15 +116,15 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
         },
         onError: (err: unknown) => {
           const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-          setError(msg ?? "Phone number not found");
+          setError(msg ?? t("Ο αριθμός τηλεφώνου δεν βρέθηκε", "ტელეფონის ნომერი ვერ მოიძებნა"));
         },
       },
     );
   };
 
   const handleResetPassword = () => {
-    if (!code.trim() || !newPassword.trim()) { setError("Enter the code and new password"); return; }
-    if (newPassword.length < 6) { setError("Password must be at least 6 characters"); return; }
+    if (!code.trim() || !newPassword.trim()) { setError(t("Εισαγάγετε τον κωδικό και τον νέο κωδικό πρόσβασης", "შეიყვანეთ კოდი და ახალი პაროლი")); return; }
+    if (newPassword.length < 6) { setError(t("Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες", "პაროლი უნდა შეიცავდეს მინიმუმ 6 სიმბოლოს")); return; }
     clearState();
     resetPassword.mutate(
       { data: { phone: phone.trim(), code: code.trim(), newPassword } },
@@ -153,7 +137,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
         },
         onError: (err: unknown) => {
           const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-          setError(msg ?? "Invalid or expired code");
+          setError(msg ?? t("Μη έγκυρος ή ληγμένος κωδικός", "არასწორი ან ვადაგასული კოდი"));
         },
       },
     );
@@ -175,11 +159,11 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
       <DialogContent className="sm:max-w-md bg-card border-border/60 text-foreground">
         <DialogHeader>
           <DialogTitle className="text-primary text-xl font-bold text-center">
-            {flow === "login" && "შესვლა"}
-            {flow === "register" && "რეგისტრაცია"}
-            {flow === "verify" && "ტელეფონის ვერიფიკაცია"}
-            {flow === "forgot" && "პაროლის აღდგენა"}
-            {flow === "reset" && "შეიყვანეთ ახალი პაროლი"}
+            {flow === "login" && t("Σύνδεση", "შესვლა")}
+            {flow === "register" && t("Εγγραφή", "რეგისტრაცია")}
+            {flow === "verify" && t("Επαλήθευση τηλεφώνου", "ტელეფონის ვერიფიკაცია")}
+            {flow === "forgot" && t("Επαναφορά κωδικού", "პაროლის აღდგენა")}
+            {flow === "reset" && t("Εισαγάγετε νέο κωδικό", "შეიყვანეთ ახალი პაროლი")}
           </DialogTitle>
         </DialogHeader>
 
@@ -192,7 +176,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 <Phone className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
                   type="tel"
-                  placeholder="+30 69... or +995 5..."
+                  placeholder="+30 69... / +995 5..."
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="pl-9 bg-background"
@@ -203,7 +187,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Password"
+                  placeholder={t("Κωδικός", "პაროლი")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-9 pr-9 bg-background"
@@ -222,14 +206,14 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 disabled={loading}
                 className="w-full bg-primary text-black hover:bg-primary/90 font-bold"
               >
-                {loading ? "შედის..." : "შესვლა"}
+                {loading ? t("Σύνδεση...", "შედის...") : t("Σύνδεση", "შესვლა")}
               </Button>
               <div className="flex flex-col gap-1 text-sm text-center text-muted-foreground">
                 <button onClick={() => switchFlow("register")} className="hover:text-primary transition-colors">
-                  არ გაქვთ ანგარიში? <span className="text-primary font-medium">რეგისტრაცია</span>
+                  {t("Δεν έχετε λογαριασμό;", "არ გაქვთ ანგარიში?")} <span className="text-primary font-medium">{t("Εγγραφή", "რეგისტრაცია")}</span>
                 </button>
                 <button onClick={() => switchFlow("forgot")} className="hover:text-primary transition-colors">
-                  დაგავიწყდათ პაროლი?
+                  {t("Ξεχάσατε τον κωδικό;", "დაგავიწყდათ პაროლი?")}
                 </button>
               </div>
             </>
@@ -241,7 +225,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
               <div className="relative">
                 <img src="/user.png" alt="" className="absolute left-3 top-3 w-4 h-4 object-contain" />
                 <Input
-                  placeholder="სახელი და გვარი"
+                  placeholder={t("Όνομα και επώνυμο", "სახელი და გვარი")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="pl-9 bg-background"
@@ -251,7 +235,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 <Phone className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
                   type="tel"
-                  placeholder="+30 69... or +995 5..."
+                  placeholder="+30 69... / +995 5..."
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="pl-9 bg-background"
@@ -261,7 +245,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
                   type={showPassword ? "text" : "password"}
-                  placeholder="პაროლი (მინ. 6 სიმბოლო)"
+                  placeholder={t("Κωδικός (ελάχ. 6 χαρακτήρες)", "პაროლი (მინ. 6 სიმბოლო)")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-9 pr-9 bg-background"
@@ -279,16 +263,16 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 disabled={loading}
                 className="w-full bg-primary text-black hover:bg-primary/90 font-bold"
               >
-                {loading ? "იგზავნება..." : "რეგისტრაცია და კოდის გაგზავნა"}
+                {loading ? t("Αποστολή...", "იგზავნება...") : t("Εγγραφή και αποστολή κωδικού", "რეგისტრაცია და კოდის გაგზავნა")}
               </Button>
               <p className="text-xs text-center text-muted-foreground">
-                6-ნიშნა SMS კოდი გამოიგზავნება თქვენს ნომერზე
+                {t("Ένας 6ψήφιος κωδικός SMS θα σταλεί στον αριθμό σας", "6-ნიშნა SMS კოდი გამოიგზავნება თქვენს ნომერზე")}
               </p>
               <button
                 onClick={() => switchFlow("login")}
                 className="block w-full text-sm text-center text-muted-foreground hover:text-primary"
               >
-                უკვე გაქვთ ანგარიში? <span className="text-primary font-medium">შესვლა</span>
+                {t("Έχετε ήδη λογαριασμό;", "უკვე გაქვთ ანგარიში?")} <span className="text-primary font-medium">{t("Σύνδεση", "შესვლა")}</span>
               </button>
             </>
           )}
@@ -297,18 +281,18 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
           {flow === "verify" && (
             <>
               <div className="text-center text-sm text-muted-foreground mb-2">
-                We sent a 6-digit code to <strong className="text-foreground">{phone}</strong>
+                {t("Στείλαμε έναν 6ψήφιο κωδικό στο", "გამოგიგზავნეთ 6-ნიშნა კოდი ნომერზე")} <strong className="text-foreground">{phone}</strong>
               </div>
               {devCode && (
                 <div className="bg-yellow-900/30 border border-yellow-600/40 rounded-lg px-4 py-3 text-sm text-center">
-                  <span className="text-yellow-400 font-bold">Dev mode — your code: </span>
+                  <span className="text-yellow-400 font-bold">{t("Λειτουργία προγραμματιστή — ο κωδικός σας: ", "სატესტო რეჟიმი — თქვენი კოდი: ")}</span>
                   <span className="font-mono text-lg text-yellow-300 tracking-widest">{devCode}</span>
                 </div>
               )}
               <div className="relative">
                 <ShieldCheck className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="6-digit code"
+                  placeholder={t("6ψήφιος κωδικός", "6-ნიშნა კოდი")}
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   className="pl-9 bg-background text-center text-xl tracking-widest font-mono"
@@ -321,13 +305,13 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 disabled={loading || code.length !== 6}
                 className="w-full bg-primary text-black hover:bg-primary/90 font-bold"
               >
-                {loading ? "Verifying..." : "Verify Phone"}
+                {loading ? t("Επαλήθευση...", "მოწმდება...") : t("Επαλήθευση τηλεφώνου", "ტელეფონის ვერიფიკაცია")}
               </Button>
               <button
                 onClick={() => switchFlow("register")}
                 className="block w-full text-sm text-center text-muted-foreground hover:text-primary"
               >
-                ← Back to registration
+                ← {t("Επιστροφή στην εγγραφή", "რეგისტრაციაზე დაბრუნება")}
               </button>
             </>
           )}
@@ -336,13 +320,13 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
           {flow === "forgot" && (
             <>
               <p className="text-sm text-muted-foreground text-center">
-                Enter the phone number on your account and we'll send a reset code.
+                {t("Εισαγάγετε τον αριθμό τηλεφώνου του λογαριασμού σας και θα σας στείλουμε κωδικό επαναφοράς.", "შეიყვანეთ თქვენი ანგარიშის ტელეფონის ნომერი და გამოგიგზავნით აღდგენის კოდს.")}
               </p>
               <div className="relative">
                 <Phone className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
                   type="tel"
-                  placeholder="+30 69... or +995 5..."
+                  placeholder="+30 69... / +995 5..."
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="pl-9 bg-background"
@@ -354,13 +338,13 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 disabled={loading}
                 className="w-full bg-primary text-black hover:bg-primary/90 font-bold"
               >
-                {loading ? "Sending..." : "Send Reset Code"}
+                {loading ? t("Αποστολή...", "იგზავნება...") : t("Αποστολή κωδικού επαναφοράς", "აღდგენის კოდის გაგზავნა")}
               </Button>
               <button
                 onClick={() => switchFlow("login")}
                 className="block w-full text-sm text-center text-muted-foreground hover:text-primary"
               >
-                ← Back to login
+                ← {t("Επιστροφή στη σύνδεση", "შესვლაზე დაბრუნება")}
               </button>
             </>
           )}
@@ -369,18 +353,18 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
           {flow === "reset" && (
             <>
               <div className="text-center text-sm text-muted-foreground mb-2">
-                Enter the code sent to <strong className="text-foreground">{phone}</strong>
+                {t("Εισαγάγετε τον κωδικό που στάλθηκε στο", "შეიყვანეთ კოდი, რომელიც გამოიგზავნა ნომერზე")} <strong className="text-foreground">{phone}</strong>
               </div>
               {devCode && (
                 <div className="bg-yellow-900/30 border border-yellow-600/40 rounded-lg px-4 py-3 text-sm text-center">
-                  <span className="text-yellow-400 font-bold">Dev mode — your code: </span>
+                  <span className="text-yellow-400 font-bold">{t("Λειτουργία προγραμματιστή — ο κωδικός σας: ", "სატესტო რეჟიმი — თქვენი კოდი: ")}</span>
                   <span className="font-mono text-lg text-yellow-300 tracking-widest">{devCode}</span>
                 </div>
               )}
               <div className="relative">
                 <ShieldCheck className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="6-digit reset code"
+                  placeholder={t("6ψήφιος κωδικός επαναφοράς", "6-ნიშნა აღდგენის კოდი")}
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   className="pl-9 bg-background text-center text-xl tracking-widest font-mono"
@@ -391,7 +375,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 <KeyRound className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
                   type={showPassword ? "text" : "password"}
-                  placeholder="New password (min 6 characters)"
+                  placeholder={t("Νέος κωδικός (ελάχ. 6 χαρακτήρες)", "ახალი პაროლი (მინ. 6 სიმბოლო)")}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className="pl-9 pr-9 bg-background"
@@ -410,13 +394,13 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 disabled={loading || code.length !== 6}
                 className="w-full bg-primary text-black hover:bg-primary/90 font-bold"
               >
-                {loading ? "Updating..." : "Set New Password"}
+                {loading ? t("Ενημέρωση...", "ნახლდება...") : t("Ορισμός νέου κωδικού", "ახალი პაროლის დაყენება")}
               </Button>
               <button
                 onClick={() => switchFlow("login")}
                 className="block w-full text-sm text-center text-muted-foreground hover:text-primary"
               >
-                ← Back to login
+                ← {t("Επιστροφή στη σύνδεση", "შესვლაზე დაბრუნება")}
               </button>
             </>
           )}
@@ -431,7 +415,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
           {/* Success banner after reset */}
           {flow === "login" && resetPassword.isSuccess && (
             <div className="bg-green-900/30 border border-green-600/40 rounded-lg px-4 py-2 text-sm text-green-400 text-center">
-              Password updated! You can now sign in.
+              {t("Ο κωδικός ενημερώθηκε! Μπορείτε τώρα να συνδεθείτε.", "პაროლი განახლდა! ახლა შეგიძლიათ შეხვიდეთ.")}
             </div>
           )}
         </div>

@@ -72,7 +72,7 @@ export default function Listings() {
                     {listing.imageUrl ? (
                       <img src={listing.imageUrl} alt={listing.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">No image</div>
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">{t("Χωρίς εικόνα", "სურათის გარეშე")}</div>
                     )}
                     {listing.listingType === 'vip' && <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded">VIP</div>}
                     {listing.listingType === 'top' && <div className="absolute top-2 left-2 bg-secondary border border-primary text-xs font-bold px-2 py-1 rounded">TOP</div>}

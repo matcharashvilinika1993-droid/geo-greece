@@ -78,14 +78,14 @@ function SuccessContent() {
           {isTestHold ? t("Δοκιμαστική Παραγγελία Καταχωρήθηκε", "სატესტო შეკვეთა შეიქმნა") : t("Η παραγγελία καταχωρήθηκε!", "შეკვეთა მიღებულია!")}
         </h1>
         <p className="text-sm text-muted-foreground mb-6">
-          Order <span className="font-mono text-primary">#{order.id}</span> · €{order.totalAmount}
+          {t("Παραγγελία", "შეკვეთა")} <span className="font-mono text-primary">#{order.id}</span> · €{order.totalAmount}
         </p>
 
         {payments?.testMode && (
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-950/30 p-4 text-amber-100 text-left">
             <FlaskConical className="w-5 h-5 mt-0.5 flex-shrink-0 text-amber-300" />
             <div className="text-sm">
-              <div className="font-bold text-amber-200 mb-1">TEST MODE — no payment was processed</div>
+              <div className="font-bold text-amber-200 mb-1">{t("ΔΟΚΙΜΑΣΤΙΚΗ ΛΕΙΤΟΥΡΓΙΑ — δεν έγινε καμία πληρωμή", "სატესტო რეჟიმი — გადახდა არ განხორციელებულა")}</div>
               {payments.message}
             </div>
           </div>

@@ -20,7 +20,19 @@ import CheckoutSuccess from "@/pages/checkout-success";
 import Shopper from "@/pages/shopper";
 import SearchResults from "@/pages/search";
 
-const queryClient = new QueryClient();
+// Global query defaults cut redundant refetches during in-app navigation:
+// data stays fresh for 30s and we don't refetch on every window focus. Queries
+// that need different behaviour (e.g. /auth/me re-checks on focus, banners poll
+// on an interval) override these per-hook.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 function Router() {
   useVisitorPing();

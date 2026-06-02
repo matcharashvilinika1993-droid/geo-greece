@@ -195,10 +195,17 @@ router.get("/auth/me", async (req, res): Promise<void> => {
 });
 
 router.post("/auth/logout", async (req, res): Promise<void> => {
-  req.session.userId = undefined;
-  req.session.userName = undefined;
-  req.session.userPhone = undefined;
-  res.json({ message: "Logged out" });
+  // Fully destroy the server session so no authenticated request (e.g. order
+  // creation) can succeed after logout, then clear the session cookie.
+  req.session.destroy((err) => {
+    if (err) {
+      req.log.error({ err }, "failed to destroy session on logout");
+      res.status(500).json({ error: "Logout failed" });
+      return;
+    }
+    res.clearCookie("connect.sid");
+    res.json({ message: "Logged out" });
+  });
 });
 
 router.post("/auth/request-reset", async (req, res): Promise<void> => {

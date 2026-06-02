@@ -10,7 +10,7 @@ import { useLanguage } from "@/lib/language-context";
 // Reusable route guard. Wraps any subtree that requires a real, server-verified
 // user session. Until /auth/me confirms a session cookie, the protected content
 // is hidden — localStorage state is never sufficient.
-export function RequireAuth({ children, intent = "secure" }: { children: ReactNode; intent?: "checkout" | "secure" }) {
+export function RequireAuth({ children, intent = "secure" }: { children: ReactNode; intent?: "checkout" | "secure" | "messages" }) {
   const { t } = useLanguage();
   const [, setLocation] = useLocation();
   const [authOpen, setAuthOpen] = useState(false);

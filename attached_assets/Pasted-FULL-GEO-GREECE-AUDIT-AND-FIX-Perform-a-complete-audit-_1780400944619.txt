@@ -1,0 +1,122 @@
+FULL GEO GREECE AUDIT AND FIX
+
+Perform a complete audit of the application and fix all issues below.
+
+====================================
+1. AUTH / SESSION BUG
+====================================
+
+Reproduction:
+
+1. Login as a user.
+2. Open a listing.
+3. Click Buy and enter checkout.
+4. Logout.
+5. Header updates correctly.
+6. Checkout/listing pages still show stale authenticated information.
+
+Required:
+
+- Create a single source of truth for authentication state.
+- All pages must react instantly to login/logout.
+- Remove stale user/session data immediately.
+- Clear cached auth state.
+- Hide protected actions after logout.
+- Prevent order creation after logout.
+- Redirect when appropriate.
+
+Audit:
+
+- Listing page
+- Checkout page
+- Favorites
+- Profile
+- Orders
+- Admin pages
+- Messages/Chat (if present)
+
+====================================
+2. LOCALIZATION AUDIT
+====================================
+
+GEO GREECE supports ONLY:
+
+- Georgian (KA)
+- Greek (EL)
+
+English must never appear in customer-facing UI.
+
+Problem found:
+
+Checkout page still contains English text such as:
+
+- TEST MODE
+- no live payment provider connected
+- Orders are placed for review only
+- Secure Escrow via Platform
+- RECOMMENDED
+- Card Transfer
+- Payment descriptions
+
+Required:
+
+- Find all hardcoded English strings.
+- Move all text to localization system.
+- Language switch must update text instantly.
+- KA => everything in Georgian.
+- EL => everything in Greek.
+- No English fallback visible.
+
+Audit entire application:
+
+- Home page
+- Header
+- Footer
+- Listing page
+- Checkout page
+- Publish listing
+- Favorites
+- Profile
+- Orders
+- Authentication pages
+- Admin panel
+- Error messages
+- Success messages
+- Modals
+- Banners
+- Buttons
+- Tooltips
+
+====================================
+3. PERFORMANCE AUDIT
+====================================
+
+Investigate possible lag sources:
+
+- unnecessary re-renders
+- useEffect loops
+- duplicated API calls
+- stale state updates
+- large images
+- slow list rendering
+- memory leaks
+- expensive computations
+
+Optimize where needed.
+
+====================================
+4. FINAL REPORT
+====================================
+
+Provide:
+
+1. Root causes found
+2. Files changed
+3. Security fixes applied
+4. Localization fixes applied
+5. Performance fixes applied
+6. Test results
+7. Remaining issues (if any)
+
+Do not only patch symptoms.
+Find and fix root causes.

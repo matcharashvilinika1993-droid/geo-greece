@@ -75,7 +75,7 @@ function CheckoutContent() {
         },
         onError: (err: unknown) => {
           const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error
-            ?? "We couldn't place your order. Please try again.";
+            ?? t("Δεν μπορέσαμε να ολοκληρώσουμε την παραγγελία σας. Προσπαθήστε ξανά.", "თქვენი შეკვეთა ვერ შესრულდა. სცადეთ თავიდან.");
           setErrorMsg(msg);
           setState("failed");
         },
@@ -108,7 +108,7 @@ function CheckoutContent() {
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-950/30 p-4 text-amber-100">
             <FlaskConical className="w-5 h-5 mt-0.5 flex-shrink-0 text-amber-300" />
             <div className="text-sm">
-              <div className="font-bold text-amber-200 mb-1">TEST MODE</div>
+              <div className="font-bold text-amber-200 mb-1">{t("ΔΟΚΙΜΑΣΤΙΚΗ ΛΕΙΤΟΥΡΓΙΑ", "სატესტო რეჟიმი")}</div>
               {payments.message}
             </div>
           </div>
@@ -136,15 +136,22 @@ function CheckoutContent() {
 
         <div className="space-y-4 mb-6">
           <MethodCard selected={selectedMethod === "escrow"} onSelect={() => setSelectedMethod("escrow")}
-            icon={ShieldCheck} title="Secure Escrow via Platform" subtitle="(saitis shuamavlobis - usafrtkho)"
-            description="Your payment is held securely by GEO GREECE. Funds released to seller only after you confirm receipt."
+            icon={ShieldCheck}
+            title={t("Ασφαλής μεσεγγύηση μέσω πλατφόρμας", "უსაფრთხო ესქროუ პლატფორმის გავლით")}
+            subtitle={t("(ασφαλής διαμεσολάβηση)", "(საიტის შუამავლობით — უსაფრთხო)")}
+            description={t("Η πληρωμή σας κρατείται με ασφάλεια από το GEO GREECE. Τα χρήματα αποδεσμεύονται στον πωλητή μόνο αφού επιβεβαιώσετε την παραλαβή.", "თქვენი თანხა უსაფრთხოდ ინახება GEO GREECE-ის მიერ. თანხა გამყიდველს გადაერიცხება მხოლოდ მიღების დადასტურების შემდეგ.")}
+            recommendedLabel={t("ΠΡΟΤΕΙΝΟΜΕΝΟ", "რეკომენდებული")}
             recommended highlight />
           <MethodCard selected={selectedMethod === "card"} onSelect={() => setSelectedMethod("card")}
-            icon={CreditCard} title="Card Transfer" subtitle="(sabarte angarishsworeba)"
-            description="Direct peer-to-peer card payment via bank transfer." />
+            icon={CreditCard}
+            title={t("Μεταφορά με κάρτα", "ბარათით გადარიცხვა")}
+            subtitle={t("(τραπεζική μεταφορά)", "(საბარათე ანგარიშსწორება)")}
+            description={t("Άμεση πληρωμή με κάρτα μέσω τραπεζικής μεταφοράς μεταξύ των μερών.", "პირდაპირი გადახდა ბარათით საბანკო გადარიცხვის გზით.")} />
           <MethodCard selected={selectedMethod === "cash"} onSelect={() => setSelectedMethod("cash")}
-            icon={Banknote} title="Cash on Hand" subtitle="(xelze angarishsworeba)"
-            description="Direct cash transaction. Meet with seller and pay in person." />
+            icon={Banknote}
+            title={t("Μετρητά", "ნაღდი ანგარიშსწორება")}
+            subtitle={t("(πληρωμή με μετρητά)", "(ხელზე ანგარიშსწორება)")}
+            description={t("Άμεση συναλλαγή με μετρητά. Συναντηθείτε με τον πωλητή και πληρώστε αυτοπροσώπως.", "პირდაპირი ნაღდი გადახდა. შეხვდით გამყიდველს და გადაიხადეთ პირადად.")} />
         </div>
 
         {state === "failed" && errorMsg && (
@@ -173,9 +180,9 @@ function CheckoutContent() {
   );
 }
 
-function MethodCard({ selected, onSelect, icon: Icon, title, subtitle, description, recommended, highlight }: {
+function MethodCard({ selected, onSelect, icon: Icon, title, subtitle, description, recommended, recommendedLabel, highlight }: {
   selected: boolean; onSelect: () => void; icon: React.ElementType;
-  title: string; subtitle: string; description: string; recommended?: boolean; highlight?: boolean;
+  title: string; subtitle: string; description: string; recommended?: boolean; recommendedLabel?: string; highlight?: boolean;
 }) {
   const ring = selected
     ? highlight ? "border-primary shadow-[0_0_15px_rgba(212,168,67,0.3)] bg-primary/5" : "border-primary/50 bg-primary/5"
@@ -189,7 +196,7 @@ function MethodCard({ selected, onSelect, icon: Icon, title, subtitle, descripti
         <div>
           <div className="flex items-center gap-3 mb-1">
             <h3 className="font-bold text-lg">{title}</h3>
-            {recommended && <span className="text-xs bg-primary text-black px-2 py-0.5 rounded-full font-bold">RECOMMENDED</span>}
+            {recommended && <span className="text-xs bg-primary text-black px-2 py-0.5 rounded-full font-bold">{recommendedLabel}</span>}
           </div>
           <div className="text-sm text-primary mb-2">{subtitle}</div>
           <p className="text-sm text-muted-foreground">{description}</p>

@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useLanguage } from "@/lib/language-context";
 import {
   Search,
   Trash2,
@@ -61,14 +62,15 @@ function detectSuspicious(content: string): string[] {
 }
 
 export function MessagingTab() {
+  const { t } = useLanguage();
   return (
     <Tabs defaultValue="conversations" className="w-full">
       <TabsList className="bg-secondary/50 p-1 mb-6">
         <TabsTrigger value="conversations" className="gap-2">
-          <MessageSquare className="w-4 h-4" /> Conversations
+          <MessageSquare className="w-4 h-4" /> {t("Συνομιλίες", "მიმოწერები")}
         </TabsTrigger>
         <TabsTrigger value="firehose" className="gap-2">
-          <ShieldAlert className="w-4 h-4" /> Recent messages
+          <ShieldAlert className="w-4 h-4" /> {t("Πρόσφατα μηνύματα", "ბოლო შეტყობინებები")}
         </TabsTrigger>
       </TabsList>
       <TabsContent value="conversations">
@@ -82,6 +84,7 @@ export function MessagingTab() {
 }
 
 function ConversationsView() {
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
@@ -95,12 +98,12 @@ function ConversationsView() {
       <Card className="bg-card border-border flex flex-col">
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2 text-primary">
-            <MessageSquare className="w-4 h-4" /> Conversations
+            <MessageSquare className="w-4 h-4" /> {t("Συνομιλίες", "მიმოწერები")}
           </CardTitle>
           <div className="relative pt-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/4 w-4 h-4 text-muted-foreground" />
             <Input
-              placeholder="Search last messages…"
+              placeholder={t("Αναζήτηση τελευταίων μηνυμάτων…", "ბოლო შეტყობინებების ძიება…")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9 bg-secondary/50 border-primary/20"
@@ -111,7 +114,7 @@ function ConversationsView() {
           {isLoading ? (
             <div className="p-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
           ) : conversations.length === 0 ? (
-            <div className="p-6 text-sm text-muted-foreground text-center">No conversations yet.</div>
+            <div className="p-6 text-sm text-muted-foreground text-center">{t("Δεν υπάρχουν συνομιλίες ακόμη.", "ჯერ მიმოწერები არ არის.")}</div>
           ) : (
             <ul className="divide-y divide-border">
               {conversations.map((c) => {
@@ -131,13 +134,13 @@ function ConversationsView() {
                         </Avatar>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium text-sm truncate">{c.otherUserName ?? `Conversation #${c.id}`}</span>
+                            <span className="font-medium text-sm truncate">{c.otherUserName ?? `${t("Συνομιλία", "მიმოწერა")} #${c.id}`}</span>
                             <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(c.lastMessageAt)}</span>
                           </div>
                           {c.listingTitle && (
-                            <div className="text-[11px] text-primary/80 truncate">Listing: {c.listingTitle}</div>
+                            <div className="text-[11px] text-primary/80 truncate">{t("Αγγελία", "განცხადება")}: {c.listingTitle}</div>
                           )}
-                          <div className="text-xs text-muted-foreground truncate">{c.lastMessage ?? <em>No messages</em>}</div>
+                          <div className="text-xs text-muted-foreground truncate">{c.lastMessage ?? <em>{t("Χωρίς μηνύματα", "შეტყობინებები არ არის")}</em>}</div>
                         </div>
                       </div>
                     </button>
@@ -154,7 +157,7 @@ function ConversationsView() {
           <ConversationThread conversationId={selectedId} conversation={conversations.find((c) => c.id === selectedId) ?? null} />
         ) : (
           <div className="flex-1 flex items-center justify-center text-muted-foreground p-8 text-sm">
-            Select a conversation on the left to inspect its messages.
+            {t("Επιλέξτε μια συνομιλία αριστερά για να δείτε τα μηνύματά της.", "მარცხნივ აირჩიეთ მიმოწერა შეტყობინებების სანახავად.")}
           </div>
         )}
       </Card>
@@ -163,6 +166,7 @@ function ConversationsView() {
 }
 
 function ConversationThread({ conversationId, conversation }: { conversationId: number; conversation: Conversation | null }) {
+  const { t } = useLanguage();
   const qc = useQueryClient();
   const [pendingDelete, setPendingDelete] = useState<Message | null>(null);
   const { data: messages = [], isLoading } = useGetAdminConversationMessages(conversationId, {
@@ -184,14 +188,14 @@ function ConversationThread({ conversationId, conversation }: { conversationId: 
     <>
       <CardHeader className="pb-3 border-b border-border">
         <CardTitle className="text-base flex items-center gap-2">
-          <span className="text-primary">Conversation #{conversationId}</span>
+          <span className="text-primary">{t("Συνομιλία", "მიმოწერა")} #{conversationId}</span>
           {conversation?.listingTitle && (
             <Badge variant="outline" className="border-primary/30 text-primary">{conversation.listingTitle}</Badge>
           )}
         </CardTitle>
         {conversation?.participantIds && (
           <div className="text-xs text-muted-foreground flex items-center gap-1">
-            <User className="w-3 h-3" /> Participants: {conversation.participantIds.join(", ")}
+            <User className="w-3 h-3" /> {t("Συμμετέχοντες", "მონაწილეები")}: {conversation.participantIds.join(", ")}
           </div>
         )}
       </CardHeader>
@@ -199,7 +203,7 @@ function ConversationThread({ conversationId, conversation }: { conversationId: 
         {isLoading ? (
           <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
         ) : messages.length === 0 ? (
-          <div className="text-sm text-muted-foreground text-center py-8">No messages in this conversation.</div>
+          <div className="text-sm text-muted-foreground text-center py-8">{t("Δεν υπάρχουν μηνύματα σε αυτή τη συνομιλία.", "ამ მიმოწერაში შეტყობინებები არ არის.")}</div>
         ) : (
           messages.map((m) => {
             const flags = detectSuspicious(m.content);
@@ -212,7 +216,7 @@ function ConversationThread({ conversationId, conversation }: { conversationId: 
                   </Avatar>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="font-medium text-foreground">{m.senderName ?? `User #${m.senderId}`}</span>
+                      <span className="font-medium text-foreground">{m.senderName ?? `${t("Χρήστης", "მომხმარებელი")} #${m.senderId}`}</span>
                       <span>·</span>
                       <span>{formatTime(m.createdAt)}</span>
                       {flags.length > 0 && (
@@ -241,9 +245,9 @@ function ConversationThread({ conversationId, conversation }: { conversationId: 
       <AlertDialog open={!!pendingDelete} onOpenChange={(o) => !o && setPendingDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this message?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Διαγραφή αυτού του μηνύματος;", "წავშალოთ ეს შეტყობინება?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently removes the message from the conversation. It cannot be undone.
+              {t("Αυτό αφαιρεί οριστικά το μήνυμα από τη συνομιλία. Δεν μπορεί να αναιρεθεί.", "ეს სამუდამოდ წაშლის შეტყობინებას მიმოწერიდან. ვერ დაბრუნდება.")}
               {pendingDelete && (
                 <div className="mt-3 p-2 rounded bg-secondary/50 text-xs text-foreground italic">
                   "{pendingDelete.content.slice(0, 200)}{pendingDelete.content.length > 200 ? "…" : ""}"
@@ -252,13 +256,13 @@ function ConversationThread({ conversationId, conversation }: { conversationId: 
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Άκυρο", "გაუქმება")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-red-600 hover:bg-red-700 text-white"
               onClick={() => pendingDelete && deleteMutation.mutate({ id: pendingDelete.id })}
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? "Deleting…" : "Delete message"}
+              {deleteMutation.isPending ? t("Διαγραφή…", "იშლება…") : t("Διαγραφή μηνύματος", "შეტყობინების წაშლა")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -268,6 +272,7 @@ function ConversationThread({ conversationId, conversation }: { conversationId: 
 }
 
 function RecentMessagesView() {
+  const { t } = useLanguage();
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
   const [pendingDelete, setPendingDelete] = useState<Message | null>(null);
@@ -291,12 +296,12 @@ function RecentMessagesView() {
     <Card className="bg-card border-border">
       <CardHeader className="pb-3">
         <CardTitle className="text-base flex items-center gap-2 text-primary">
-          <ShieldAlert className="w-4 h-4" /> Recent messages (spam / scam monitoring)
+          <ShieldAlert className="w-4 h-4" /> {t("Πρόσφατα μηνύματα (παρακολούθηση spam / απάτης)", "ბოლო შეტყობინებები (სპამის / თაღლითობის მონიტორინგი)")}
         </CardTitle>
         <div className="relative pt-2 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/4 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search message content…"
+            placeholder={t("Αναζήτηση περιεχομένου μηνύματος…", "შეტყობინების შინაარსის ძიება…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 bg-secondary/50 border-primary/20"
@@ -307,7 +312,7 @@ function RecentMessagesView() {
         {isLoading ? (
           <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
         ) : messages.length === 0 ? (
-          <div className="text-sm text-muted-foreground text-center py-8">No messages match.</div>
+          <div className="text-sm text-muted-foreground text-center py-8">{t("Δεν βρέθηκαν μηνύματα.", "შეტყობინებები ვერ მოიძებნა.")}</div>
         ) : (
           messages.map((m) => {
             const flags = detectSuspicious(m.content);
@@ -319,8 +324,8 @@ function RecentMessagesView() {
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
-                    <span className="font-medium text-foreground">{m.senderName ?? `User #${m.senderId}`}</span>
-                    <Badge variant="outline" className="border-border text-[10px]">Conv #{m.conversationId}</Badge>
+                    <span className="font-medium text-foreground">{m.senderName ?? `${t("Χρήστης", "მომხმარებელი")} #${m.senderId}`}</span>
+                    <Badge variant="outline" className="border-border text-[10px]">{t("Συν.", "მიმ.")} #{m.conversationId}</Badge>
                     <span>·</span>
                     <span>{formatTime(m.createdAt)}</span>
                     {flags.length > 0 && (
@@ -348,17 +353,17 @@ function RecentMessagesView() {
       <AlertDialog open={!!pendingDelete} onOpenChange={(o) => !o && setPendingDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this message?</AlertDialogTitle>
-            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>{t("Διαγραφή αυτού του μηνύματος;", "წავშალოთ ეს შეტყობინება?")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.", "ეს მოქმედება ვერ დაბრუნდება.")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Άκυρο", "გაუქმება")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-red-600 hover:bg-red-700 text-white"
               onClick={() => pendingDelete && deleteMutation.mutate({ id: pendingDelete.id })}
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? "Deleting…" : "Delete message"}
+              {deleteMutation.isPending ? t("Διαγραφή…", "იშლება…") : t("Διαγραφή μηνύματος", "შეტყობინების წაშლა")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

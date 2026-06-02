@@ -4,19 +4,27 @@ import { useGetConversations, useGetMessages } from "@workspace/api-client-react
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Send, Image as ImageIcon, Mic, MessageSquare } from "lucide-react";
+import { Search, Send, Image as ImageIcon, Mic } from "lucide-react";
 import { BackButton } from "@/components/back-button";
-
-// Mock current user ID for demonstration
-const CURRENT_USER_ID = 1;
+import { RequireAuth, useCurrentUser } from "@/components/require-auth";
 
 export default function Messages() {
+  return (
+    <RequireAuth intent="messages">
+      <MessagesContent />
+    </RequireAuth>
+  );
+}
+
+function MessagesContent() {
   const { t } = useLanguage();
+  const { data: me } = useCurrentUser();
+  const currentUserId = me?.userId ?? 0;
   const [activeConvId, setActiveConvId] = useState<number | null>(null);
 
   const { data: conversations, isLoading: isConvsLoading } = useGetConversations(
-    { userId: CURRENT_USER_ID },
-    { query: { queryKey: ["/api/conversations", CURRENT_USER_ID] } }
+    { userId: currentUserId },
+    { query: { enabled: !!currentUserId, queryKey: ["/api/conversations", currentUserId] } }
   );
 
   const { data: messages, isLoading: isMsgsLoading } = useGetMessages(
@@ -40,7 +48,7 @@ export default function Messages() {
         
         <div className="flex-1 overflow-y-auto">
           {isConvsLoading ? (
-            <div className="p-4 text-center text-muted-foreground">Loading...</div>
+            <div className="p-4 text-center text-muted-foreground">{t("Φόρτωση...", "იტვირთება...")}</div>
           ) : conversations?.map((conv) => (
             <div 
               key={conv.id}
@@ -51,7 +59,7 @@ export default function Messages() {
                 <Avatar className="w-12 h-12">
                   <AvatarImage src={conv.otherUserAvatar || "/user.png"} className="object-cover" />
                   <AvatarFallback>
-                    <img src="/user.png" alt="user" className="w-full h-full object-cover" />
+                    <img src="/user.png" alt={t("Χρήστης", "მომხმარებელი")} className="w-full h-full object-cover" />
                   </AvatarFallback>
                 </Avatar>
                 {conv.otherUserOnline && <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-card rounded-full"></span>}
@@ -62,7 +70,7 @@ export default function Messages() {
                   <span className="text-xs text-muted-foreground flex-shrink-0">12:30</span>
                 </div>
                 <div className="text-xs text-muted-foreground truncate">{conv.listingTitle}</div>
-                <p className="text-sm truncate text-foreground/80">{conv.lastMessage || "No messages yet"}</p>
+                <p className="text-sm truncate text-foreground/80">{conv.lastMessage || t("Δεν υπάρχουν ακόμη μηνύματα", "ჯერ შეტყობინებები არ არის")}</p>
               </div>
               {conv.unreadCount ? (
                 <div className="w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-[10px] font-bold">
@@ -84,12 +92,12 @@ export default function Messages() {
                 <Avatar>
                   <AvatarImage src="/user.png" className="object-cover" />
                   <AvatarFallback>
-                    <img src="/user.png" alt="user" className="w-full h-full object-cover" />
+                    <img src="/user.png" alt={t("Χρήστης", "მომხმარებელი")} className="w-full h-full object-cover" />
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="font-semibold">User</h3>
-                  <div className="text-xs text-green-500">Online</div>
+                  <h3 className="font-semibold">{t("Χρήστης", "მომხმარებელი")}</h3>
+                  <div className="text-xs text-green-500">{t("Συνδεδεμένος", "ონლაინ")}</div>
                 </div>
               </div>
               <Button variant="outline" size="sm">{t("Προβολή Αγγελίας", "განცხადების ნახვა")}</Button>
@@ -98,13 +106,13 @@ export default function Messages() {
             {/* Chat Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {isMsgsLoading ? (
-                <div className="text-center text-muted-foreground mt-4">Loading messages...</div>
+                <div className="text-center text-muted-foreground mt-4">{t("Φόρτωση μηνυμάτων...", "შეტყობინებები იტვირთება...")}</div>
               ) : messages?.map((msg) => (
-                <div key={msg.id} className={`flex ${msg.senderId === CURRENT_USER_ID ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[70%] p-3 rounded-2xl text-sm ${msg.senderId === CURRENT_USER_ID ? 'bg-primary text-primary-foreground rounded-tr-none' : 'bg-secondary text-foreground rounded-tl-none'}`}>
+                <div key={msg.id} className={`flex ${msg.senderId === currentUserId ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[70%] p-3 rounded-2xl text-sm ${msg.senderId === currentUserId ? 'bg-primary text-primary-foreground rounded-tr-none' : 'bg-secondary text-foreground rounded-tl-none'}`}>
                     {msg.content}
-                    <div className={`text-[10px] mt-1 text-right ${msg.senderId === CURRENT_USER_ID ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
-                      12:35 {msg.senderId === CURRENT_USER_ID && (msg.isSeen ? '✓✓' : '✓')}
+                    <div className={`text-[10px] mt-1 text-right ${msg.senderId === currentUserId ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
+                      12:35 {msg.senderId === currentUserId && (msg.isSeen ? '✓✓' : '✓')}
                     </div>
                   </div>
                 </div>
@@ -125,7 +133,7 @@ export default function Messages() {
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
-            <img src="/chat.png" alt="Chat" className="w-16 h-16 mb-4 opacity-30 object-contain" />
+            <img src="/chat.png" alt={t("Συνομιλία", "ჩატი")} className="w-16 h-16 mb-4 opacity-30 object-contain" />
             <p>{t("Επιλέξτε μια συνομιλία", "აირჩიეთ მიმოწერა")}</p>
           </div>
         )}

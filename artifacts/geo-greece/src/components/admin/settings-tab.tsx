@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Save, Crown, Globe, Wrench, Megaphone } from "lucide-react";
+import { useLanguage } from "@/lib/language-context";
 
 type SiteMeta = { siteName: string; tagline?: string; supportEmail?: string; defaultLanguage: string };
 type VipPrice = { amount: number; currency: string };
@@ -61,14 +62,15 @@ function SectionCard({ icon: Icon, title, description, children, accent }: { ico
 }
 
 function SiteMetaCard({ meta, onSave, pending }: { meta: SiteMeta; onSave: (v: SiteMeta) => void; pending: boolean }) {
+  const { t } = useLanguage();
   const [form, setForm] = useState(meta);
   useEffect(() => setForm(meta), [meta]);
   return (
-    <SectionCard icon={Globe} title="Site metadata" description="Branding, support contact and default site language.">
-      <Field label="Site name"><Input value={form.siteName} onChange={(e) => setForm({ ...form, siteName: e.target.value })} className="bg-secondary/50 border-primary/20" /></Field>
-      <Field label="Tagline"><Input value={form.tagline ?? ""} onChange={(e) => setForm({ ...form, tagline: e.target.value })} className="bg-secondary/50 border-primary/20" /></Field>
-      <Field label="Support email"><Input type="email" value={form.supportEmail ?? ""} onChange={(e) => setForm({ ...form, supportEmail: e.target.value })} className="bg-secondary/50 border-primary/20" /></Field>
-      <Field label="Default language">
+    <SectionCard icon={Globe} title={t("Μεταδεδομένα ιστότοπου", "საიტის მეტამონაცემები")} description={t("Επωνυμία, επικοινωνία υποστήριξης και προεπιλεγμένη γλώσσα.", "ბრენდინგი, მხარდაჭერის კონტაქტი და ნაგულისხმევი ენა.")}>
+      <Field label={t("Όνομα ιστότοπου", "საიტის სახელი")}><Input value={form.siteName} onChange={(e) => setForm({ ...form, siteName: e.target.value })} className="bg-secondary/50 border-primary/20" /></Field>
+      <Field label={t("Σύνθημα", "სლოგანი")}><Input value={form.tagline ?? ""} onChange={(e) => setForm({ ...form, tagline: e.target.value })} className="bg-secondary/50 border-primary/20" /></Field>
+      <Field label={t("Email υποστήριξης", "მხარდაჭერის ელფოსტა")}><Input type="email" value={form.supportEmail ?? ""} onChange={(e) => setForm({ ...form, supportEmail: e.target.value })} className="bg-secondary/50 border-primary/20" /></Field>
+      <Field label={t("Προεπιλεγμένη γλώσσα", "ნაგულისხმევი ენა")}>
         <Select value={form.defaultLanguage} onValueChange={(v) => setForm({ ...form, defaultLanguage: v })}>
           <SelectTrigger className="bg-secondary/50 border-primary/20"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -83,17 +85,18 @@ function SiteMetaCard({ meta, onSave, pending }: { meta: SiteMeta; onSave: (v: S
 }
 
 function VipPriceCard({ vip, onSave, pending }: { vip: VipPrice; onSave: (v: VipPrice) => void; pending: boolean }) {
+  const { t } = useLanguage();
   const [form, setForm] = useState(vip);
   useEffect(() => setForm(vip), [vip]);
   return (
-    <SectionCard icon={Crown} title="VIP listing price" description="Sets the fee shown on the post-listing page when users pick VIP promotion.">
+    <SectionCard icon={Crown} title={t("Τιμή αγγελίας VIP", "VIP განცხადების ფასი")} description={t("Ορίζει το τέλος που εμφανίζεται στη σελίδα δημοσίευσης όταν οι χρήστες επιλέγουν προβολή VIP.", "ადგენს საფასურს, რომელიც ჩანს განცხადების გვერდზე VIP პრომოუშენის არჩევისას.")}>
       <div className="rounded-lg bg-primary/10 border border-primary/30 p-4">
-        <div className="text-xs uppercase tracking-wider text-primary mb-1">Currently advertised</div>
+        <div className="text-xs uppercase tracking-wider text-primary mb-1">{t("Τρέχουσα τιμή", "მიმდინარე ფასი")}</div>
         <div className="text-3xl font-bold text-primary">{new Intl.NumberFormat("en-EU", { style: "currency", currency: vip.currency }).format(vip.amount)}</div>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Amount"><Input type="number" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: parseFloat(e.target.value) || 0 })} className="bg-secondary/50 border-primary/20" /></Field>
-        <Field label="Currency">
+        <Field label={t("Ποσό", "თანხა")}><Input type="number" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: parseFloat(e.target.value) || 0 })} className="bg-secondary/50 border-primary/20" /></Field>
+        <Field label={t("Νόμισμα", "ვალუტა")}>
           <Select value={form.currency} onValueChange={(v) => setForm({ ...form, currency: v })}>
             <SelectTrigger className="bg-secondary/50 border-primary/20"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -110,18 +113,19 @@ function VipPriceCard({ vip, onSave, pending }: { vip: VipPrice; onSave: (v: Vip
 }
 
 function MaintenanceCard({ maint, onSave, pending }: { maint: Maint; onSave: (v: Maint) => void; pending: boolean }) {
+  const { t } = useLanguage();
   const [form, setForm] = useState(maint);
   useEffect(() => setForm(maint), [maint]);
   return (
-    <SectionCard icon={Wrench} title="Maintenance mode" description="Take the public site offline. Admin pages stay reachable." accent={form.enabled ? "danger" : "default"}>
+    <SectionCard icon={Wrench} title={t("Λειτουργία συντήρησης", "ტექნიკური რეჟიმი")} description={t("Θέτει τον δημόσιο ιστότοπο εκτός λειτουργίας. Οι σελίδες διαχείρισης παραμένουν προσβάσιμες.", "გამორთავს საჯარო საიტს. ადმინ გვერდები ხელმისაწვდომი რჩება.")} accent={form.enabled ? "danger" : "default"}>
       <div className="flex items-center justify-between rounded-lg bg-secondary/40 border border-border p-4">
         <div>
-          <div className="font-medium">{form.enabled ? "Maintenance mode is ON" : "Maintenance mode is OFF"}</div>
-          <div className="text-xs text-muted-foreground">{form.enabled ? "Visitors see a 503 banner." : "Visitors browse normally."}</div>
+          <div className="font-medium">{form.enabled ? t("Η λειτουργία συντήρησης είναι ΕΝΕΡΓΗ", "ტექნიკური რეჟიმი ჩართულია") : t("Η λειτουργία συντήρησης είναι ΑΝΕΝΕΡΓΗ", "ტექნიკური რეჟიმი გამორთულია")}</div>
+          <div className="text-xs text-muted-foreground">{form.enabled ? t("Οι επισκέπτες βλέπουν ένα banner 503.", "ვიზიტორები ხედავენ 503 ბანერს.") : t("Οι επισκέπτες περιηγούνται κανονικά.", "ვიზიტორები ნორმალურად ათვალიერებენ.")}</div>
         </div>
         <Switch checked={form.enabled} onCheckedChange={(v) => setForm({ ...form, enabled: v })} />
       </div>
-      <Field label="Message shown to visitors">
+      <Field label={t("Μήνυμα προς τους επισκέπτες", "ვიზიტორებისთვის ნაჩვენები შეტყობინება")}>
         <Textarea value={form.message ?? ""} onChange={(e) => setForm({ ...form, message: e.target.value })} rows={2} className="bg-secondary/50 border-primary/20" />
       </Field>
       <SaveButton onClick={() => onSave(form)} pending={pending} />
@@ -130,29 +134,30 @@ function MaintenanceCard({ maint, onSave, pending }: { maint: Maint; onSave: (v:
 }
 
 function AnnouncementCard({ ann, onSave, pending }: { ann: Announcement; onSave: (v: Announcement) => void; pending: boolean }) {
+  const { t } = useLanguage();
   const [form, setForm] = useState<NonNullable<Announcement>>(ann ?? { active: false, message: "", severity: "info" });
   useEffect(() => { if (ann) setForm(ann); }, [ann]);
   return (
-    <SectionCard icon={Megaphone} title="Site-wide announcement" description="Posts a top-of-site banner for every visitor." accent={form.severity === "critical" ? "danger" : form.severity === "warning" ? "warn" : "default"}>
+    <SectionCard icon={Megaphone} title={t("Ανακοίνωση σε όλο τον ιστότοπο", "საიტის მასშტაბის განცხადება")} description={t("Δημοσιεύει ένα banner στην κορυφή του ιστότοπου για κάθε επισκέπτη.", "ათავსებს ბანერს საიტის თავში ყველა ვიზიტორისთვის.")} accent={form.severity === "critical" ? "danger" : form.severity === "warning" ? "warn" : "default"}>
       <div className="flex items-center justify-between rounded-lg bg-secondary/40 border border-border p-4">
         <div className="flex items-center gap-2">
-          <div className="font-medium">Active</div>
+          <div className="font-medium">{t("Ενεργό", "აქტიური")}</div>
           {form.active && <Badge className="bg-primary/20 text-primary border-primary/40">LIVE</Badge>}
         </div>
         <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
       </div>
-      <Field label="Severity">
+      <Field label={t("Σοβαρότητα", "მნიშვნელობა")}>
         <Select value={form.severity} onValueChange={(v) => setForm({ ...form, severity: v as typeof form.severity })}>
           <SelectTrigger className="bg-secondary/50 border-primary/20"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="info">Info (gold)</SelectItem>
-            <SelectItem value="warning">Warning (amber)</SelectItem>
-            <SelectItem value="critical">Critical (red)</SelectItem>
+            <SelectItem value="info">{t("Πληροφορία (χρυσό)", "ინფო (ოქროსფერი)")}</SelectItem>
+            <SelectItem value="warning">{t("Προειδοποίηση (κεχριμπάρι)", "გაფრთხილება (ქარვისფერი)")}</SelectItem>
+            <SelectItem value="critical">{t("Κρίσιμο (κόκκινο)", "კრიტიკული (წითელი)")}</SelectItem>
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Message"><Textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} rows={3} className="bg-secondary/50 border-primary/20" placeholder="e.g. New shopper service launching this weekend!" /></Field>
-      {form.updatedAt && <p className="text-xs text-muted-foreground">Last updated: {new Date(form.updatedAt).toLocaleString()}</p>}
+      <Field label={t("Μήνυμα", "შეტყობინება")}><Textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} rows={3} className="bg-secondary/50 border-primary/20" placeholder={t("π.χ. Νέα υπηρεσία shopper ξεκινά αυτό το Σαββατοκύριακο!", "მაგ. ახალი შოპერ სერვისი ამ შაბათ-კვირას იწყება!")} /></Field>
+      {form.updatedAt && <p className="text-xs text-muted-foreground">{t("Τελευταία ενημέρωση", "ბოლო განახლება")}: {new Date(form.updatedAt).toLocaleString()}</p>}
       <SaveButton onClick={() => onSave(form)} pending={pending} disabled={form.active && !form.message.trim()} />
     </SectionCard>
   );
@@ -168,9 +173,10 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function SaveButton({ onClick, pending, disabled }: { onClick: () => void; pending: boolean; disabled?: boolean }) {
+  const { t } = useLanguage();
   return (
     <Button className="bg-gradient-to-r from-primary to-primary/80 text-black font-semibold gap-2 w-full" onClick={onClick} disabled={pending || disabled}>
-      <Save className="w-4 h-4" /> {pending ? "Saving…" : "Save changes"}
+      <Save className="w-4 h-4" /> {pending ? t("Αποθήκευση…", "ინახება…") : t("Αποθήκευση αλλαγών", "ცვლილებების შენახვა")}
     </Button>
   );
 }

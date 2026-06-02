@@ -56,10 +56,12 @@ import {
   Loader2,
   CheckCircle2,
 } from "lucide-react";
+import { useLanguage } from "@/lib/language-context";
 
 type StatusFilter = "all" | "verified" | "unverified" | "banned" | "chat_banned" | "shadow_banned" | "vip";
 
 export function UsersTab() {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<StatusFilter>("all");
@@ -113,16 +115,16 @@ export function UsersTab() {
       <CardHeader className="space-y-4">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <CardTitle className="text-xl">Users Management</CardTitle>
+            <CardTitle className="text-xl">{t("Διαχείριση Χρηστών", "მომხმარებლების მართვა")}</CardTitle>
             <p className="text-sm text-muted-foreground mt-1">
-              {filtered.length} of {users.length} {users.length === 1 ? "user" : "users"}
+              {filtered.length} {t("από", "სულ")} {users.length} {users.length === 1 ? t("χρήστης", "მომხმარებელი") : t("χρήστες", "მომხმარებელი")}
             </p>
           </div>
           <div className="flex gap-2 flex-wrap">
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search by name…"
+                placeholder={t("Αναζήτηση με όνομα…", "ძიება სახელით…")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-9 w-64 bg-secondary/50 border-primary/20"
@@ -133,13 +135,13 @@ export function UsersTab() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All users</SelectItem>
-                <SelectItem value="verified">Verified only</SelectItem>
-                <SelectItem value="unverified">Unverified</SelectItem>
-                <SelectItem value="banned">Banned</SelectItem>
-                <SelectItem value="chat_banned">Chat-restricted</SelectItem>
-                <SelectItem value="shadow_banned">Shadow-banned</SelectItem>
-                <SelectItem value="vip">VIP / Premium</SelectItem>
+                <SelectItem value="all">{t("Όλοι οι χρήστες", "ყველა მომხმარებელი")}</SelectItem>
+                <SelectItem value="verified">{t("Μόνο επαληθευμένοι", "მხოლოდ ვერიფიცირებული")}</SelectItem>
+                <SelectItem value="unverified">{t("Μη επαληθευμένοι", "არავერიფიცირებული")}</SelectItem>
+                <SelectItem value="banned">{t("Αποκλεισμένοι", "დაბლოკილი")}</SelectItem>
+                <SelectItem value="chat_banned">{t("Περιορισμός συνομιλίας", "ჩატი შეზღუდული")}</SelectItem>
+                <SelectItem value="shadow_banned">{t("Σκιώδης αποκλεισμός", "ჩრდილ-დაბლოკილი")}</SelectItem>
+                <SelectItem value="vip">{t("VIP / Premium", "VIP / Premium")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -151,18 +153,18 @@ export function UsersTab() {
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">No users match your filters.</div>
+          <div className="text-center py-12 text-muted-foreground">{t("Δεν υπάρχουν χρήστες που να ταιριάζουν στα φίλτρα σας.", "თქვენს ფილტრებს მომხმარებლები არ ემთხვევა.")}</div>
         ) : (
           <div className="rounded-lg border border-primary/10 overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow className="border-primary/10 hover:bg-transparent">
-                  <TableHead>User</TableHead>
-                  <TableHead>Phone</TableHead>
-                  <TableHead>Membership</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Joined</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("Χρήστης", "მომხმარებელი")}</TableHead>
+                  <TableHead>{t("Τηλέφωνο", "ტელეფონი")}</TableHead>
+                  <TableHead>{t("Συνδρομή", "წევრობა")}</TableHead>
+                  <TableHead>{t("Κατάσταση", "სტატუსი")}</TableHead>
+                  <TableHead>{t("Εγγραφή", "რეგისტრაცია")}</TableHead>
+                  <TableHead className="text-right">{t("Ενέργειες", "მოქმედებები")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -190,12 +192,12 @@ export function UsersTab() {
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        {user.isBanned && <Badge variant="destructive" className="text-[10px]">Banned</Badge>}
-                        {user.isChatBanned && <Badge variant="outline" className="text-[10px] border-orange-500/50 text-orange-300">Chat</Badge>}
-                        {user.isShadowBanned && <Badge variant="outline" className="text-[10px] border-purple-500/50 text-purple-300">Shadow</Badge>}
-                        {user.isAdmin && <Badge className="text-[10px] bg-primary/20 text-primary border-primary/40">Admin</Badge>}
+                        {user.isBanned && <Badge variant="destructive" className="text-[10px]">{t("Αποκλεισμένος", "დაბლოკილი")}</Badge>}
+                        {user.isChatBanned && <Badge variant="outline" className="text-[10px] border-orange-500/50 text-orange-300">{t("Συνομιλία", "ჩატი")}</Badge>}
+                        {user.isShadowBanned && <Badge variant="outline" className="text-[10px] border-purple-500/50 text-purple-300">{t("Σκιώδης", "ჩრდილი")}</Badge>}
+                        {user.isAdmin && <Badge className="text-[10px] bg-primary/20 text-primary border-primary/40">{t("Διαχειριστής", "ადმინი")}</Badge>}
                         {!user.isBanned && !user.isChatBanned && !user.isShadowBanned && !user.isAdmin && (
-                          <span className="text-xs text-muted-foreground">Active</span>
+                          <span className="text-xs text-muted-foreground">{t("Ενεργός", "აქტიური")}</span>
                         )}
                       </div>
                     </TableCell>
@@ -210,33 +212,33 @@ export function UsersTab() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56 bg-card border-primary/20">
-                          <DropdownMenuLabel className="text-primary">Actions</DropdownMenuLabel>
+                          <DropdownMenuLabel className="text-primary">{t("Ενέργειες", "მოქმედებები")}</DropdownMenuLabel>
                           <DropdownMenuSeparator className="bg-primary/10" />
                           <DropdownMenuItem onClick={() => setViewingUser(user)}>
-                            <Eye className="w-4 h-4 mr-2" /> View profile
+                            <Eye className="w-4 h-4 mr-2" /> {t("Προβολή προφίλ", "პროფილის ნახვა")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => quickToggle(user, "isVerified")}>
                             {user.isVerified ? <ShieldOff className="w-4 h-4 mr-2" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
-                            {user.isVerified ? "Remove verification" : "Verify user"}
+                            {user.isVerified ? t("Αφαίρεση επαλήθευσης", "ვერიფიკაციის მოხსნა") : t("Επαλήθευση χρήστη", "მომხმარებლის ვერიფიკაცია")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => quickToggle(user, "isChatBanned")}>
                             <MessageSquareOff className="w-4 h-4 mr-2" />
-                            {user.isChatBanned ? "Restore chat access" : "Restrict chat"}
+                            {user.isChatBanned ? t("Επαναφορά πρόσβασης συνομιλίας", "ჩატზე წვდომის აღდგენა") : t("Περιορισμός συνομιλίας", "ჩატის შეზღუდვა")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => quickToggle(user, "isShadowBanned")}>
                             <EyeOff className="w-4 h-4 mr-2" />
-                            {user.isShadowBanned ? "Lift shadow-ban" : "Shadow-ban"}
+                            {user.isShadowBanned ? t("Άρση σκιώδους αποκλεισμού", "ჩრდილ-ბლოკის მოხსნა") : t("Σκιώδης αποκλεισμός", "ჩრდილ-დაბლოკვა")}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator className="bg-primary/10" />
                           <DropdownMenuItem onClick={() => quickToggle(user, "isBanned")} className={user.isBanned ? "" : "text-red-400 focus:text-red-400"}>
                             <Ban className="w-4 h-4 mr-2" />
-                            {user.isBanned ? "Unban account" : "Ban account"}
+                            {user.isBanned ? t("Άρση αποκλεισμού", "ბლოკის მოხსნა") : t("Αποκλεισμός λογαριασμού", "ანგარიშის დაბლოკვა")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => setPendingDelete(user)}
                             className="text-red-400 focus:text-red-400"
                           >
-                            <Trash2 className="w-4 h-4 mr-2" /> Delete user
+                            <Trash2 className="w-4 h-4 mr-2" /> {t("Διαγραφή χρήστη", "მომხმარებლის წაშლა")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -258,18 +260,18 @@ export function UsersTab() {
       <AlertDialog open={!!pendingDelete} onOpenChange={(o) => !o && setPendingDelete(null)}>
         <AlertDialogContent className="bg-card border-primary/30">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this user?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Διαγραφή αυτού του χρήστη;", "წავშალოთ ეს მომხმარებელი?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently removes <strong className="text-foreground">{pendingDelete?.name}</strong> and their account data. This cannot be undone.
+              {t("Αυτό αφαιρεί οριστικά τον/την", "ეს სამუდამოდ წაშლის")} <strong className="text-foreground">{pendingDelete?.name}</strong> {t("και τα δεδομένα του λογαριασμού του/της. Δεν μπορεί να αναιρεθεί.", "და მის ანგარიშის მონაცემებს. ვერ დაბრუნდება.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Άκυρο", "გაუქმება")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => pendingDelete && deleteMutation.mutate({ id: pendingDelete.id })}
               className="bg-red-600 hover:bg-red-700 text-white"
             >
-              {deleteMutation.isPending ? "Deleting…" : "Delete user"}
+              {deleteMutation.isPending ? t("Διαγραφή…", "იშლება…") : t("Διαγραφή χρήστη", "მომხმარებლის წაშლა")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -279,6 +281,7 @@ export function UsersTab() {
 }
 
 function MembershipBadge({ type }: { type: string }) {
+  const { t } = useLanguage();
   if (type === "vip") {
     return (
       <Badge className="bg-gradient-to-r from-primary/30 to-primary/10 text-primary border border-primary/50 gap-1">
@@ -293,7 +296,7 @@ function MembershipBadge({ type }: { type: string }) {
       </Badge>
     );
   }
-  return <Badge variant="outline" className="text-muted-foreground">Regular</Badge>;
+  return <Badge variant="outline" className="text-muted-foreground">{t("Κανονικός", "ჩვეულებრივი")}</Badge>;
 }
 
 function UserProfileDialog({
@@ -305,6 +308,7 @@ function UserProfileDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useLanguage();
   const [notes, setNotes] = useState("");
   const [membership, setMembership] = useState<"regular" | "vip" | "premium">("regular");
   const [verified, setVerified] = useState(false);
@@ -369,15 +373,15 @@ function UserProfileDialog({
                 </div>
               </DialogTitle>
               <DialogDescription>
-                Joined {new Date(user.createdAt).toLocaleDateString()} · ID #{user.id}
+                {t("Εγγραφή", "რეგისტრაცია")} {new Date(user.createdAt).toLocaleDateString()} · ID #{user.id}
               </DialogDescription>
             </DialogHeader>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 py-2">
-              <ProfileStat label="Rating" value={user.rating?.toFixed(1) ?? "0.0"} />
-              <ProfileStat label="Reviews" value={user.reviewsCount ?? 0} />
-              <ProfileStat label="Followers" value={user.followersCount ?? 0} />
-              <ProfileStat label="Listings" value={user.listingsCount ?? 0} />
+              <ProfileStat label={t("Βαθμολογία", "რეიტინგი")} value={user.rating?.toFixed(1) ?? "0.0"} />
+              <ProfileStat label={t("Κριτικές", "შეფასებები")} value={user.reviewsCount ?? 0} />
+              <ProfileStat label={t("Ακόλουθοι", "გამომწერები")} value={user.followersCount ?? 0} />
+              <ProfileStat label={t("Αγγελίες", "განცხადებები")} value={user.listingsCount ?? 0} />
             </div>
 
             {user.bio && (
@@ -389,14 +393,14 @@ function UserProfileDialog({
             <div className="space-y-4 pt-2">
               <div className="space-y-2">
                 <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Membership tier
+                  {t("Επίπεδο συνδρομής", "წევრობის დონე")}
                 </Label>
                 <Select value={membership} onValueChange={(v) => setMembership(v as typeof membership)}>
                   <SelectTrigger className="bg-secondary/50 border-primary/20">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="regular">Regular</SelectItem>
+                    <SelectItem value="regular">{t("Κανονικός", "ჩვეულებრივი")}</SelectItem>
                     <SelectItem value="vip">VIP</SelectItem>
                     <SelectItem value="premium">Premium</SelectItem>
                   </SelectContent>
@@ -404,20 +408,20 @@ function UserProfileDialog({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <ToggleRow label="Verified" desc="Show verified badge" checked={verified} onChange={setVerified} />
-                <ToggleRow label="Account banned" desc="Block all access" checked={banned} onChange={setBanned} danger />
-                <ToggleRow label="Chat restricted" desc="Cannot send messages" checked={chatBanned} onChange={setChatBanned} />
-                <ToggleRow label="Shadow-banned" desc="Listings hidden from others" checked={shadowBanned} onChange={setShadowBanned} />
+                <ToggleRow label={t("Επαληθευμένος", "ვერიფიცირებული")} desc={t("Εμφάνιση σήματος επαλήθευσης", "ვერიფიკაციის ნიშნის ჩვენება")} checked={verified} onChange={setVerified} />
+                <ToggleRow label={t("Αποκλεισμένος λογαριασμός", "ანგარიში დაბლოკილია")} desc={t("Αποκλεισμός κάθε πρόσβασης", "ყველა წვდომის დაბლოკვა")} checked={banned} onChange={setBanned} danger />
+                <ToggleRow label={t("Περιορισμός συνομιλίας", "ჩატი შეზღუდულია")} desc={t("Δεν μπορεί να στείλει μηνύματα", "ვერ აგზავნის შეტყობინებებს")} checked={chatBanned} onChange={setChatBanned} />
+                <ToggleRow label={t("Σκιώδης αποκλεισμός", "ჩრდილ-დაბლოკილი")} desc={t("Οι αγγελίες κρύβονται από τους άλλους", "განცხადებები დამალულია სხვებისთვის")} checked={shadowBanned} onChange={setShadowBanned} />
               </div>
 
               <div className="space-y-2">
                 <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Internal admin notes
+                  {t("Εσωτερικές σημειώσεις διαχειριστή", "შიდა ადმინ შენიშვნები")}
                 </Label>
                 <Textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Notes are visible only to administrators…"
+                  placeholder={t("Οι σημειώσεις είναι ορατές μόνο στους διαχειριστές…", "შენიშვნები ხილულია მხოლოდ ადმინისტრატორებისთვის…")}
                   rows={4}
                   className="bg-secondary/50 border-primary/20 resize-none"
                 />
@@ -426,7 +430,7 @@ function UserProfileDialog({
 
             <DialogFooter>
               <Button variant="outline" onClick={handleClose} className="border-primary/20">
-                Cancel
+                {t("Άκυρο", "გაუქმება")}
               </Button>
               <Button
                 onClick={handleSave}
@@ -434,9 +438,9 @@ function UserProfileDialog({
                 className="bg-gradient-to-r from-primary to-primary/80 text-black font-semibold hover:opacity-90"
               >
                 {updateMutation.isPending ? (
-                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving…</>
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t("Αποθήκευση…", "ინახება…")}</>
                 ) : (
-                  "Save changes"
+                  t("Αποθήκευση αλλαγών", "ცვლილებების შენახვა")
                 )}
               </Button>
             </DialogFooter>

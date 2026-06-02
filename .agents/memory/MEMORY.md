@@ -1,0 +1,1 @@
+- [Auth single source of truth](auth-single-source.md) — auth = the shared /auth/me query only; logout must destroy server session AND reset query cache + clear localStorage, or UI shows a logged-out user as logged in.
