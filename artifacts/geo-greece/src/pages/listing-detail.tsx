@@ -33,6 +33,10 @@ export default function ListingDetail() {
     if (q.get("published") === "1") setShowPublished(true);
   }, [search]);
 
+  // Gallery: which image is shown in the large viewer. Stored as the image URL
+  // (not an index) so it stays correct even if the gallery list changes.
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
   const { data: listing, isLoading } = useGetListing(id, {
     query: { enabled: !!id, queryKey: ["/api/listings", id] },
   });
@@ -93,25 +97,61 @@ export default function ListingDetail() {
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
         {/* Main column */}
         <div className="flex-1 space-y-6">
-          <div className="bg-card border border-border rounded-2xl overflow-hidden">
-            <div className="aspect-video bg-secondary relative">
-              {listing.imageUrl
-                ? <img src={listing.imageUrl} alt={listing.title} className="w-full h-full object-cover" />
-                : <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                    {t("Χωρίς εικόνα", "სურათი არ არის")}
-                  </div>}
-            </div>
+          {(() => {
+            // Unified gallery: main image first, then any additional images,
+            // de-duplicated and emptied of falsy entries. The large viewer
+            // shows the selected image (defaulting to the first).
+            const gallery = Array.from(
+              new Set(
+                [listing.imageUrl, ...(listing.imageUrls ?? [])].filter(
+                  (u): u is string => !!u,
+                ),
+              ),
+            );
+            // Only honor the selection if it belongs to THIS listing's gallery.
+            // After client-side navigation to another listing the stale
+            // selection is ignored and we fall back to the first image.
+            const mainImage =
+              selectedImage && gallery.includes(selectedImage)
+                ? selectedImage
+                : (gallery[0] ?? null);
 
-            {listing.imageUrls && listing.imageUrls.length > 0 && (
-              <div className="flex gap-2 p-4 overflow-x-auto">
-                {listing.imageUrls.map((url, i) => (
-                  <div key={i} className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg bg-secondary flex-shrink-0 overflow-hidden border border-border">
-                    <img src={url} className="w-full h-full object-cover" alt="" />
+            return (
+              <div className="bg-card border border-border rounded-2xl overflow-hidden">
+                <div className="aspect-video bg-secondary relative">
+                  {mainImage
+                    ? <img src={mainImage} alt={listing.title} className="w-full h-full object-cover" />
+                    : <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        {t("Χωρίς εικόνα", "სურათი არ არის")}
+                      </div>}
+                </div>
+
+                {gallery.length > 1 && (
+                  <div className="flex gap-2 p-4 overflow-x-auto">
+                    {gallery.map((url, i) => {
+                      const isActive = url === mainImage;
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setSelectedImage(url)}
+                          aria-label={t("Εμφάνιση εικόνας", "სურათის ჩვენება") + ` ${i + 1}`}
+                          aria-pressed={isActive}
+                          className={`w-20 h-20 sm:w-24 sm:h-24 rounded-lg bg-secondary flex-shrink-0 overflow-hidden border transition-all ${
+                            isActive
+                              ? "border-primary ring-2 ring-primary"
+                              : "border-border hover:border-primary/60"
+                          }`}
+                        >
+                          <img src={url} className="w-full h-full object-cover" alt="" />
+                        </button>
+                      );
+                    })}
                   </div>
-                ))}
+                )}
               </div>
-            )}
-          </div>
+            );
+          })()}
 
           <div className="bg-card border border-border rounded-2xl p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-4">
