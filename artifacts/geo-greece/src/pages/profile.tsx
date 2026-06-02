@@ -75,7 +75,7 @@ export default function Profile() {
 
         <div className="grid grid-cols-3 gap-4 mt-8 pt-8 border-t border-border/50 max-w-2xl">
           <div className="text-center">
-            <div className="text-2xl font-bold text-primary">{user.listingsCount || 0}</div>
+            <div className="text-2xl font-bold text-primary">{listings?.length ?? 0}</div>
             <div className="text-xs text-muted-foreground uppercase">{t("Αγγελίες", "განცხადება")}</div>
           </div>
           <div className="text-center border-l border-border/50">
