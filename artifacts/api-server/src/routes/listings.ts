@@ -205,22 +205,44 @@ router.get("/listings/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  const [listing] = await db
-    .select()
+  // Join the seller so the detail page shows the real account name/avatar/
+  // verified state instead of the denormalized columns on the listing row,
+  // which can be stale or empty. Live user data takes precedence; the stored
+  // columns remain a fallback if the user record is somehow missing.
+  const [row] = await db
+    .select({
+      listing: listingsTable,
+      sellerName: usersTable.name,
+      sellerAvatar: usersTable.avatar,
+      sellerVerified: usersTable.isVerified,
+    })
     .from(listingsTable)
+    .leftJoin(usersTable, eq(usersTable.id, listingsTable.userId))
     .where(and(eq(listingsTable.id, params.data.id), publicVisibilityCondition));
 
-  if (!listing) {
+  if (!row) {
     res.status(404).json({ error: "Listing not found" });
     return;
   }
+
+  const { listing, sellerName, sellerAvatar, sellerVerified } = row;
 
   await db
     .update(listingsTable)
     .set({ viewsCount: sql`${listingsTable.viewsCount} + 1` })
     .where(eq(listingsTable.id, listing.id));
 
-  res.json(GetListingResponse.parse(serializeDates({ ...listing, viewsCount: listing.viewsCount + 1 })));
+  res.json(
+    GetListingResponse.parse(
+      serializeDates({
+        ...listing,
+        viewsCount: listing.viewsCount + 1,
+        userName: sellerName ?? listing.userName,
+        userAvatar: sellerAvatar ?? listing.userAvatar,
+        userVerified: sellerVerified ?? listing.userVerified,
+      }),
+    ),
+  );
 });
 
 router.patch("/listings/:id", requireAuth, async (req, res): Promise<void> => {
