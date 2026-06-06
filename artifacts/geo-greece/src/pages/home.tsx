@@ -1,10 +1,25 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/lib/language-context";
-import { useGetVipListings, useGetRecentListings, useGetCategories, useGetPlatformStats } from "@workspace/api-client-react";
+import {
+  useGetVipListings,
+  useGetRecentListings,
+  useGetCategories,
+  useGetPlatformStats,
+} from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Search, MapPin, Grid, ShieldCheck, Crown, MessageSquare, Clock, ShoppingBag, PlusCircle } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  Grid,
+  ShieldCheck,
+  Crown,
+  MessageSquare,
+  Clock,
+  ShoppingBag,
+  PlusCircle,
+} from "lucide-react";
 import { motion } from "framer-motion";
 
 const BRAND_LOGOS = [
@@ -72,8 +87,12 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       {/* Hero Section */}
       <section
-        className="relative pt-16 pb-24 overflow-hidden border-b border-border/40"
-        style={{ backgroundImage: "url(/hero-bg.jpg)", backgroundSize: "cover", backgroundPosition: "center" }}
+        className="relative pt-16 pb-5 overflow-hidden border-b border-border/40"
+        style={{
+          backgroundImage: "url(/hero-bg.jpg)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
       >
         <div className="absolute inset-0 bg-black/65 pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none" />
@@ -84,16 +103,23 @@ export default function Home() {
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/50 border border-primary/20 text-primary mb-6 text-sm font-medium"
           >
             <Crown className="w-4 h-4" />
-            {t("Κορυφαία Πλατφόρμα σε Ελλάδα", "წამყვანი პლატფორმა საბერძნეთში")}
+            {t(
+              "Κορυφαία Πλατφόρμα σε Ελλάδα",
+              "წამყვანი პლატფორმა საბერძნეთში",
+            )}
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-4xl md:text-6xl font-bold tracking-tight mb-6 max-w-4xl"
+            className="text-2xl md:text-6xl font-bold tracking-tight mb-6 max-w-4xl"
           >
-            {t(",Αγοράστε, Πουλήστε & Συνδεθείτε", "იყიდეთ, გაყიდეთ, იურთერთეთ ერთ სივრცეში.")} <br />
+            {t(
+              ",Αγοράστε, Πουλήστε & Συνδεθείτε",
+              "იყიდეთ, გაყიდეთ, იურთერთეთ ერთ სივრცეში.",
+            )}{" "}
+            <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-200">
               {t("Στην Ελλάδα", "საბერძნეთის ქართველობა")}
             </span>
@@ -111,7 +137,7 @@ export default function Home() {
               <input
                 type="text"
                 value={heroQ}
-                onChange={e => setHeroQ(e.target.value)}
+                onChange={(e) => setHeroQ(e.target.value)}
                 placeholder={t("Τι ψάχνετε;", "რას ეძებთ?")}
                 className="w-full h-14 pl-12 pr-4 bg-background border border-border rounded-xl focus:border-primary focus:ring-1 focus:ring-primary outline-none"
               />
@@ -120,15 +146,49 @@ export default function Home() {
               <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <select
                 value={heroCity}
-                onChange={e => setHeroCity(e.target.value)}
+                onChange={(e) => setHeroCity(e.target.value)}
                 className="w-full h-14 pl-12 pr-4 bg-background border border-border rounded-xl focus:border-primary focus:ring-1 focus:ring-primary outline-none appearance-none"
               >
-                <option value="">{t("Όλη η Ελλάδα", "მთელი საბერძნეთი")}</option>
-                <option value="athens">Αθήνα / ათენი</option>
-                <option value="thessaloniki">Θεσσαλονίκη / სალონიკი</option>
+                <option value="">
+                  {t("Όλη η Ελλάδα", "მთელი საბერძნეთი")}
+                </option>
+                <option value="athens">{t("Αθήνα", "ათენი")}</option>
+
+                <option value="thessaloniki">
+                  {t("Θεσσαλονίκη", "სალონიკი")}
+                </option>
+
+                <option value="patras">{t("Πάτρα", "პატრა")}</option>
+
+                <option value="larissa">{t("Λάρισα", "ლარისა")}</option>
+
+                <option value="volos">{t("Βόλος", "ვოლოსი")}</option>
+
+                <option value="ioannina">{t("Ιωάννινα", "იოანინა")}</option>
+
+                <option value="crete">{t("Κρήτη", "კრეტა")}</option>
+
+                <option value="santorini">{t("Σαντορίνη", "სანტორინი")}</option>
+
+                <option value="mykonos">{t("Μύκονος", "მიკონოსი")}</option>
+
+                <option value="corfu">{t("Κέρκυρα", "კორფუ")}</option>
+
+                <option value="rhodes">{t("Ρόδος", "როდოსი")}</option>
+
+                <option value="zakynthos">{t("Ζάκυνθος", "ზაკინთოსი")}</option>
+
+                <option value="kefalonia">{t("Κεφαλονιά", "კეფალონია")}</option>
+
+                <option value="thassos">{t("Θάσος", "თასოსი")}</option>
+
+                <option value="georgia">{t("Γεωργία", "საქართველო")}</option>
               </select>
             </div>
-            <Button type="submit" className="h-14 px-8 text-lg font-semibold bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_rgba(212,168,67,0.3)]">
+            <Button
+              type="submit"
+              className="h-14 px-8 text-lg font-semibold bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_rgba(212,168,67,0.3)]"
+            >
               {t("Αναζήτηση", "ძებნა")}
             </Button>
           </motion.form>
@@ -137,18 +197,26 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="flex flex-wrap justify-center gap-4 mt-8"
+            className="flex flex-wrap justify-center gap-4 mt-1"
           >
-            <div className="flex items-center gap-2 text-sm text-muted-foreground"><ShieldCheck className="w-4 h-4 text-primary" /> {t("Ασφαλείς Συναλλαγές", "უსაფრთხო გარიგებები")}</div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground"><MessageSquare className="w-4 h-4 text-primary" /> {t("Άμεση Επικοινωνία", "პირდაპირი კონტაქტი")}</div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground"><Clock className="w-4 h-4 text-primary" /> {t("24/7 Υποστήριξη", "24/7 მხარდაჭერა")}</div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <ShieldCheck className="w-4 h-4 text-primary" />{" "}
+              {t("Ασφαλείς Συναλλαγές", "უსაფრთხო გარიგებები")}
+            </div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <MessageSquare className="w-4 h-4 text-primary" />{" "}
+              {t("Άμεση Επικοινωνία", "პირდაპირი კონტაქტი")}
+            </div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="w-4 h-4 text-primary" />{" "}
+              {t("24/7 Υποστήριξη", "24/7 მხარდაჭერა")}
+            </div>
           </motion.div>
         </div>
       </section>
 
       {/* Main Content */}
       <main className="flex-1 container mx-auto px-4 py-12 space-y-16">
-
         {/* VIP Listings */}
         <section>
           <div className="flex items-center justify-between mb-8">
@@ -156,7 +224,10 @@ export default function Home() {
               <Crown className="text-primary w-6 h-6" />
               {t("VIP Αγγελίες", "VIP განცხადებები")}
             </h2>
-            <Link href="/listings?type=vip" className="text-primary hover:underline text-sm font-medium">
+            <Link
+              href="/listings?type=vip"
+              className="text-primary hover:underline text-sm font-medium"
+            >
               {t("Προβολή όλων", "ყველას ნახვა")}
             </Link>
           </div>
@@ -173,11 +244,19 @@ export default function Home() {
                   <Card className="vip-glow bg-card overflow-hidden group cursor-pointer border-primary/30">
                     <div className="relative aspect-[4/3] bg-secondary">
                       {listing.imageUrl ? (
-                        <img src={listing.imageUrl} alt={listing.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <img
+                          src={listing.imageUrl}
+                          alt={listing.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">{t("Χωρίς εικόνα", "სურათის გარეშე")}</div>
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                          {t("Χωρίς εικόνα", "სურათის გარეშე")}
+                        </div>
                       )}
-                      <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded">VIP</div>
+                      <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded">
+                        VIP
+                      </div>
                       <div className="absolute bottom-2 right-2 bg-background/90 backdrop-blur px-2 py-1 rounded text-sm font-bold">
                         €{listing.price}
                       </div>
@@ -201,7 +280,10 @@ export default function Home() {
         <section>
           <div
             className="promo-carousel flex gap-4 overflow-x-auto pb-2"
-            style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
+            style={{
+              scrollSnapType: "x mandatory",
+              WebkitOverflowScrolling: "touch",
+            }}
           >
             {/* Card 1 – Personal Shopper */}
             <div
@@ -220,7 +302,7 @@ export default function Home() {
                 <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
                   {t(
                     "Αγοράστε από επίσημα καταστήματα στην Ελλάδα. Εμείς ψωνίζουμε για εσάς.",
-                    "შეუკვეთეთ ბრენდული ნივთები საბერძნეთიდან. ჩვენ ვყიდულობთ და გიგზავნით."
+                    "შეუკვეთეთ ბრენდული ნივთები საბერძნეთიდან. ჩვენ ვყიდულობთ და გიგზავნით.",
                   )}
                 </p>
 
@@ -240,7 +322,10 @@ export default function Home() {
                 </div>
 
                 <Link href="/shopper">
-                  <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm px-5 h-9 shadow-[0_0_14px_rgba(212,168,67,0.35)]">
+                  <Button
+                    size="sm"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm px-5 h-9 shadow-[0_0_14px_rgba(212,168,67,0.35)]"
+                  >
                     {t("Ξεκινήστε τώρα", "დაიწყეთ ახლა")}
                   </Button>
                 </Link>
@@ -264,18 +349,25 @@ export default function Home() {
                 <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
                   {t(
                     "Η μεγαλύτερη πλατφόρμα για Έλληνες και Γεωργιανούς. Βρείτε δουλειά, σπίτι, υπηρεσίες.",
-                    "უდიდესი პლატფორმა ქართველებისთვის. იპოვეთ სამუშაო, სახლი, სერვისები ერთ სივრცეში."
+                    "უდიდესი პლატფორმა ქართველებისთვის. იპოვეთ სამუშაო, სახლი, სერვისები ერთ სივრცეში.",
                   )}
                 </p>
                 <div className="flex gap-2 flex-wrap">
                   <Link href="/post">
-                    <Button size="sm" className="bg-primary text-primary-foreground text-sm px-4 h-9">
+                    <Button
+                      size="sm"
+                      className="bg-primary text-primary-foreground text-sm px-4 h-9"
+                    >
                       <PlusCircle className="w-3.5 h-3.5 mr-1" />
                       {t("Προσθήκη", "განცხადება")}
                     </Button>
                   </Link>
                   <Link href="/listings">
-                    <Button size="sm" variant="outline" className="text-sm px-4 h-9">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-sm px-4 h-9"
+                    >
                       {t("Αναζήτηση", "ძებნა")}
                     </Button>
                   </Link>
@@ -287,7 +379,9 @@ export default function Home() {
 
         {/* Categories Grid */}
         <section>
-          <h2 className="text-2xl font-bold mb-8">{t("Κατηγορίες", "კატეგორიები")}</h2>
+          <h2 className="text-2xl font-bold mb-8">
+            {t("Κατηγορίες", "კატეგორიები")}
+          </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
             {categories?.slice(0, 12).map((cat) => (
               <Link key={cat.id} href={`/listings?category=${cat.id}`}>
@@ -295,7 +389,9 @@ export default function Home() {
                   <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center group-hover:bg-primary/20 group-hover:text-primary transition-colors mb-3">
                     <Grid className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors" />
                   </div>
-                  <span className="text-sm font-medium text-center">{t(cat.name, cat.nameGe)}</span>
+                  <span className="text-sm font-medium text-center">
+                    {t(cat.name, cat.nameGe)}
+                  </span>
                 </div>
               </Link>
             ))}
@@ -305,8 +401,13 @@ export default function Home() {
         {/* Recent Listings */}
         <section>
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold">{t("Πρόσφατες Αγγελίες", "ბოლო განცხადებები")}</h2>
-            <Link href="/listings" className="text-primary hover:underline text-sm font-medium">
+            <h2 className="text-2xl font-bold">
+              {t("Πρόσφατες Αγγελίες", "ბოლო განცხადებები")}
+            </h2>
+            <Link
+              href="/listings"
+              className="text-primary hover:underline text-sm font-medium"
+            >
               {t("Προβολή όλων", "ყველას ნახვა")}
             </Link>
           </div>
@@ -314,19 +415,31 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {recentListings?.map((listing) => (
               <Link key={listing.id} href={`/listings/${listing.id}`}>
-                <Card className={`bg-card overflow-hidden group cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg ${listing.listingType === "top" ? "top-border" : "border-border"}`}>
+                <Card
+                  className={`bg-card overflow-hidden group cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg ${listing.listingType === "top" ? "top-border" : "border-border"}`}
+                >
                   <div className="relative aspect-[4/3] bg-secondary">
                     {listing.imageUrl ? (
-                      <img src={listing.imageUrl} alt={listing.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img
+                        src={listing.imageUrl}
+                        alt={listing.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">{t("Χωρίς εικόνα", "სურათის გარეშე")}</div>
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        {t("Χωρίς εικόνα", "სურათის გარეშე")}
+                      </div>
                     )}
                     {listing.listingType === "top" && (
-                      <div className="absolute top-2 left-2 bg-secondary text-foreground border border-primary text-xs font-bold px-2 py-1 rounded shadow-sm">TOP</div>
+                      <div className="absolute top-2 left-2 bg-secondary text-foreground border border-primary text-xs font-bold px-2 py-1 rounded shadow-sm">
+                        TOP
+                      </div>
                     )}
                   </div>
                   <CardContent className="p-4">
-                    <div className="font-bold text-lg text-primary mb-1">€{listing.price}</div>
+                    <div className="font-bold text-lg text-primary mb-1">
+                      €{listing.price}
+                    </div>
                     <h3 className="font-medium line-clamp-2 text-sm text-foreground/90 leading-tight">
                       {t(listing.title, listing.titleGe || listing.title)}
                     </h3>
@@ -339,7 +452,6 @@ export default function Home() {
             ))}
           </div>
         </section>
-
       </main>
     </div>
   );

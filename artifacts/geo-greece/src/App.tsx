@@ -19,7 +19,7 @@ import Checkout from "@/pages/checkout";
 import CheckoutSuccess from "@/pages/checkout-success";
 import Shopper from "@/pages/shopper";
 import SearchResults from "@/pages/search";
-
+import About from "@/pages/about";
 // Global query defaults cut redundant refetches during in-app navigation:
 // data stays fresh for 30s and we don't refetch on every window focus. Queries
 // that need different behaviour (e.g. /auth/me re-checks on focus, banners poll
@@ -51,6 +51,7 @@ function Router() {
         <Route path="/checkout/:listingId" component={Checkout} />
         <Route path="/shopper" component={Shopper} />
         <Route path="/search" component={SearchResults} />
+        <Route path="/about" component={About} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

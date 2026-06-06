@@ -60,10 +60,10 @@ export function Header() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
             <div className="flex flex-col items-start leading-none">
-              <span className="text-xl font-bold tracking-wider text-primary">
+              <span className="text-lg md:text-xl font-bold tracking-wider text-primary">
                 GEO GREECE
               </span>
-              <span className="text-[10px] text-muted-foreground uppercase tracking-widest">
+              <span className="hidden md:block text-[10px] text-muted-foreground uppercase tracking-widest">
                 {t(
                   "Συνδεθείτε • Αγοράστε • Πουλήστε",
                   "იურთიერთეთ • იყიდეთ • გაყიდეთ",
@@ -97,7 +97,7 @@ export function Header() {
           </form>
 
           {/* Actions */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
             {/* Language toggle */}
             <div className="flex items-center bg-secondary/50 rounded-full p-1">
               <button
@@ -198,9 +198,11 @@ export function Header() {
             )}
 
             <Link href="/post">
-              <Button className="hidden sm:flex gap-2 rounded-full">
+              <Button className="flex gap-2 rounded-full">
                 <PlusCircle className="w-4 h-4" />
-                {t("Καταχώρηση", "განცხადების დამატება")}
+                <span className="hidden md:inline">
+                  {t("Καταχώρηση", "განცხადების დამატება")}
+                </span>
               </Button>
             </Link>
           </div>
