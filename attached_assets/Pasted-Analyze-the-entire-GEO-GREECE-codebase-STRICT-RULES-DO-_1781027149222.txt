@@ -1,0 +1,360 @@
+Analyze the entire GEO GREECE codebase.
+
+STRICT RULES:
+
+DO NOT modify files
+DO NOT create files
+DO NOT write code
+DO NOT install packages
+DO NOT run migrations
+DO NOT refactor
+DO NOT make assumptions
+DO NOT suggest fixes unless supported by actual code analysis
+
+Your task is DOCUMENTATION ONLY.
+
+Create a COMPLETE GEO GREECE TECHNICAL ARCHITECTURE MAP.
+
+I want a full developer-level understanding of the entire project structure.
+
+Show:
+
+Project architecture overview
+Main application flow
+Frontend structure
+Backend structure
+Shared code structure
+Database structure
+Storage structure
+
+Show ALL database tables.
+
+For every table provide:
+
+Table name
+Purpose
+Important columns
+Relationships
+Which features use it
+
+Examples:
+
+users
+listings
+messages
+conversations
+orders
+reports
+site_settings
+visitor_sessions
+banners
+categories
+
+etc.
+
+Show:
+
+Registration flow
+Login flow
+Session creation
+Session validation
+Session storage
+Logout flow
+Authorization middleware
+Admin authorization
+
+FLOW:
+
+User Action
+→ Frontend File
+→ Hook / Component
+→ API Route
+→ Backend Logic
+→ Database
+→ Response Back To UI
+
+Identify:
+
+Missing authorization
+Public routes
+Ownership checks
+Security gaps
+
+Show:
+
+Profile pages
+Profile editing
+Avatar/profile photo system
+User settings
+User data storage
+
+FLOW:
+
+User Action
+→ Frontend
+→ API
+→ Backend
+→ Database
+→ UI Update
+
+Show EXACTLY:
+
+Upload button location
+Components involved
+Hooks involved
+API routes
+Storage handlers
+Database fields
+
+FLOW:
+
+User Clicks Upload
+→ Component
+→ Function
+→ API
+→ Storage
+→ Database
+→ Profile Refresh
+
+Show:
+
+Create listing
+Edit listing
+Delete listing
+Listing ownership
+Listing visibility
+VIP listings
+FREE listings
+
+FLOW:
+
+User Action
+→ Frontend
+→ API
+→ Backend
+→ Database
+→ UI
+
+Show:
+
+Upload process
+Storage process
+Database storage
+Security validation
+Ownership validation
+
+FLOW:
+
+Image Select
+→ Upload Component
+→ Upload Route
+→ Storage
+→ Database
+→ Listing Display
+
+Show:
+
+Search system
+Filter system
+Category filters
+Location filters
+Price filters
+
+Show COMPLETE messaging architecture.
+
+Identify:
+
+Conversations
+Messages
+Conversation creation
+Message sending
+Message loading
+Chat UI
+
+FLOW:
+
+User Clicks Send Message
+→ Frontend Component
+→ Function
+→ API Route
+→ Backend Logic
+→ Database Tables
+→ Conversation View
+
+Show EXACTLY:
+
+Which files participate
+Which API routes exist
+Which routes are missing
+Which features are incomplete
+Which buttons are placeholders
+
+Show:
+
+Conversation creation
+Conversation lookup
+Conversation ownership
+Conversation loading
+
+Identify missing functionality.
+
+Show:
+
+Existing notification systems
+Missing notification systems
+Planned notification flows
+
+Show:
+
+Checkout flow
+Orders flow
+Buyer flow
+Seller flow
+Payment flow
+
+FLOW:
+
+User Checkout
+→ Frontend
+→ API
+→ Backend
+→ Database
+→ UI
+
+Show:
+
+Escrow tables
+Escrow routes
+Escrow logic
+Admin controls
+
+Show COMPLETE admin architecture.
+
+Include:
+
+Admin authentication
+Admin sessions
+Admin middleware
+Dashboard
+Analytics
+User management
+Listing management
+Reports
+Conversations moderation
+Escrow management
+Orders management
+Settings management
+Banner management
+Category management
+
+FLOW:
+
+Admin Action
+→ Frontend
+→ API
+→ Backend
+→ Database
+→ UI
+
+Show:
+
+Reports tables
+Reports routes
+Reports moderation flow
+
+Show:
+
+Visitor tracking
+Analytics tables
+Analytics API
+Dashboard widgets
+Data sources
+
+Show:
+
+Settings tables
+Settings routes
+Settings UI
+Site configuration storage
+
+Show:
+
+Banner upload
+Banner storage
+Banner activation
+Banner display
+
+Show:
+
+Categories storage
+Categories sorting
+Categories management
+
+Show:
+
+Storage provider
+Upload handlers
+Upload security
+File ownership validation
+Storage locations
+
+Identify:
+
+Missing authorization
+Missing ownership validation
+Public API risks
+IDOR risks
+Session risks
+Upload risks
+Validation gaps
+
+Show:
+
+Unused files
+Dead code
+Placeholder buttons
+Incomplete features
+TODO areas
+
+For EVERY important file show:
+
+File Path
+Purpose
+Related Features
+Dependencies
+
+Example:
+
+client/src/pages/messages.tsx
+Purpose: Messaging UI
+Related Features: Conversations, Messages
+
+Create a GEO GREECE MASTER MAP.
+
+For every major feature show:
+
+Feature Name
+Frontend Files
+Backend Files
+Database Tables
+API Routes
+Storage Components
+
+The final document must allow a developer with NO prior knowledge of GEO GREECE to immediately locate:
+
+Any feature
+Any API route
+Any database table
+Any upload flow
+Any messaging flow
+Any admin function
+Any likely bug location
+
+OUTPUT DOCUMENTATION ONLY.
+
+NO CODE CHANGES.
+NO FILE CHANGES.
+NO INSTALLATIONS.
+NO IMPLEMENTATION.
+
+ANALYZE ONLY.
