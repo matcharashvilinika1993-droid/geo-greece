@@ -1,2 +1,3 @@
 - [Auth single source of truth](auth-single-source.md) — auth = the shared /auth/me query only; logout must destroy server session AND reset query cache + clear localStorage, or UI shows a logged-out user as logged in.
 - [Messaging model](messaging-model.md) — chat is session-scoped (no body senderId); unread computed live from per-message isSeen (2-party), not the dead unreadCount column; shadow-ban via messages.isHidden hides content+preview+thread; conversations find-or-create via pg advisory lock.
+- [Replit preview session cookies](replit-preview-session-cookies.md) — preview runs app in a cross-site iframe; cookie needs SameSite=None;Secure + credentials:include or authed requests 401 after login. Pair with an Origin check (SameSite=None reopens CSRF).

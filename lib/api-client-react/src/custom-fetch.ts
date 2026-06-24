@@ -360,7 +360,11 @@ export async function customFetch<T = unknown>(
 
   const requestInfo = { method, url: resolveUrl(input) };
 
-  const response = await fetch(input, { ...init, method, headers });
+  // Always send the session cookie. The web app runs in Replit's cross-site
+  // preview iframe, so cookies must be attached explicitly; "include" is also
+  // required if the API is ever served from a different origin. An explicit
+  // credentials value in `init` (rare) still wins.
+  const response = await fetch(input, { credentials: "include", ...init, method, headers });
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);

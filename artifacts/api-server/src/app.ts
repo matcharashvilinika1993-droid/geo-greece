@@ -5,6 +5,7 @@ import session from "express-session";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { ensureAdminUser } from "./lib/admin-seed";
+import { verifyOrigin } from "./middlewares/verify-origin";
 
 const app: Express = express();
 
@@ -35,7 +36,6 @@ const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret) {
   throw new Error("SESSION_SECRET environment variable is required");
 }
-const isProd = process.env.NODE_ENV === "production";
 app.set("trust proxy", 1);
 app.use(
   session({
@@ -46,13 +46,23 @@ app.use(
     rolling: true,
     cookie: {
       httpOnly: true,
-      sameSite: "lax",
-      secure: isProd,
+      // The app is served inside Replit's preview iframe, which is a cross-site
+      // context (top-level page is replit.com, the app is on *.replit.dev). A
+      // SameSite=Lax cookie is NOT sent on requests originating from a
+      // cross-site iframe, which makes every authenticated request 401 right
+      // after login. SameSite=None lets the cookie ride those requests, and it
+      // REQUIRES Secure — which is fine because both the dev preview and
+      // production are served over HTTPS through the proxy (trust proxy is set).
+      sameSite: "none",
+      secure: true,
       maxAge: 7 * 24 * 60 * 60 * 1000,
     },
   }),
 );
 
+// CSRF protection must run before the routes, since the SameSite=None session
+// cookie no longer prevents the browser from sending it on cross-site POSTs.
+app.use("/api", verifyOrigin);
 app.use("/api", router);
 
 ensureAdminUser().catch((err) => {
