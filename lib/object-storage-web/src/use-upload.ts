@@ -20,6 +20,25 @@ interface UseUploadOptions {
   onError?: (error: Error) => void;
 }
 
+let _uploadAuthTokenGetter: (() => string | null | undefined) | null = null;
+
+/**
+ * Register a getter that supplies a bearer auth token for the presigned-URL
+ * request. Needed when the API authenticates via a token rather than only a
+ * cookie — e.g. a web app embedded in a cross-site iframe where third-party
+ * cookies are blocked. Pass `null` to clear.
+ */
+export function setUploadAuthTokenGetter(
+  getter: (() => string | null | undefined) | null,
+): void {
+  _uploadAuthTokenGetter = getter;
+}
+
+function authHeaders(): Record<string, string> {
+  const token = _uploadAuthTokenGetter?.();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 /**
  * React hook for handling file uploads with presigned URLs.
  *
@@ -66,6 +85,7 @@ export function useUpload(options: UseUploadOptions = {}) {
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
+          ...authHeaders(),
         },
         body: JSON.stringify({
           name: file.name,
@@ -142,6 +162,7 @@ export function useUpload(options: UseUploadOptions = {}) {
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
+          ...authHeaders(),
         },
         body: JSON.stringify({
           name: file.name,

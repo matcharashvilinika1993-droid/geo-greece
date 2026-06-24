@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLanguage } from "@/lib/language-context";
+import { setSessionToken } from "@/lib/session-token";
 import { Eye, EyeOff, Phone, Lock, ShieldCheck, KeyRound } from "lucide-react";
 
 type Flow = "login" | "register" | "verify" | "forgot" | "reset";
@@ -75,6 +76,8 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
       { data: { phone: phone.trim(), code: code.trim() } },
       {
         onSuccess: (user) => {
+          const tok = (user as { sessionToken?: string }).sessionToken;
+          if (tok) setSessionToken(tok);
           onSuccess(user);
           onClose();
         },
@@ -93,6 +96,8 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
       { data: { phone: phone.trim(), password } },
       {
         onSuccess: (user) => {
+          const tok = (user as { sessionToken?: string }).sessionToken;
+          if (tok) setSessionToken(tok);
           onSuccess(user);
           onClose();
         },

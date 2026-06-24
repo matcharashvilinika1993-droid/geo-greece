@@ -6,6 +6,7 @@ import {
   useLogoutUser,
   type AuthMe,
 } from "@workspace/api-client-react";
+import { setSessionToken } from "./session-token";
 
 const LEGACY_STORAGE_KEY = "geoUser";
 
@@ -66,6 +67,9 @@ export function useAuthActions() {
     } catch {
       /* private mode */
     }
+
+    // Clear the bearer-token fallback used inside the cross-site preview iframe.
+    setSessionToken(null);
 
     // 3. Reset the single source of truth and evict every user-scoped query
     //    (favorites, orders, messages, etc.) so no stale authenticated data

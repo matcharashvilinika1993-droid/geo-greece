@@ -37,3 +37,33 @@ localhost curl looks "broken" even when the config is correct. Expect
 **Why this matters:** `secure: isProd` (Secure only in production) is a common default
 that silently breaks auth in the dev preview. Do NOT gate Secure/SameSite on NODE_ENV
 in this environment.
+
+# SameSite=None is necessary but NOT sufficient — add a bearer-token fallback
+
+Even with `SameSite=None; Secure` + `credentials: "include"`, browsers **block the
+cookie as a third-party cookie** inside the cross-site preview/Canvas iframe (Chrome
+3p-cookie phase-out, Safari ITP). The cookie is never stored, so auth still 401s in
+the browser — while a cookie-jar curl test passes (curl ignores 3p-cookie policy).
+Tell-tale: `/auth/me` returns 401 even AFTER a 200 login, and the UI only *looks*
+logged in because it cached the login response body.
+
+**Fix (works in iframe AND first-party production):** accept the session via an
+`Authorization: Bearer <sid>` header in addition to the cookie.
+- Server returns `req.sessionID` in the login + verify-phone response bodies —
+  spread it AFTER the zod `.parse()` (zod strips unknown keys otherwise).
+- A pre-`session()` middleware turns `Authorization: Bearer <sid>` into a signed
+  `connect.sid` cookie so express-session loads it — ONLY when no real cookie is
+  present, so first-party cookie auth keeps precedence. Sign exactly like
+  cookie-signature: `s:${sid}.` + `HMAC-SHA256(secret, sid)` base64 with trailing
+  `=` stripped; URL-encode before injecting.
+- Client persists the token in localStorage and sends it on every request: the
+  orval `custom-fetch` already has `setAuthTokenGetter`; the object-storage
+  `useUpload` needs its own `setUploadAuthTokenGetter` (separate lib, own fetch).
+  Capture token on login/verify onSuccess; clear on logout.
+- On login/verify, call `req.session.regenerate()` BEFORE setting `userId` and
+  return the regenerated `req.sessionID` — prevents session fixation (the planted
+  id never becomes the authenticated one).
+
+**Verify** the bearer path with curl using NO cookie jar, only the `Authorization`
+header: `/auth/me` → 200 and `/storage/uploads/request-url` → 200 proves the iframe
+case is fixed (this is the one curl test that actually reproduces the browser).

@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request } from "express";
 import { eq, and, gt } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db, usersTable, phoneVerificationsTable } from "@workspace/db";
@@ -16,6 +16,16 @@ import { generateCode, sendSms } from "../lib/sms";
 import { serializeDates } from "../lib/serialize";
 
 const router: IRouter = Router();
+
+// Regenerate the session id whenever a request gains privileges (login / phone
+// verification) to prevent session fixation: a session id planted by an
+// attacker — via the cookie or the bearer fallback — must never become an
+// authenticated one. The fresh id is what we return to the client as its token.
+function regenerateSession(req: Request): Promise<void> {
+  return new Promise((resolve, reject) => {
+    req.session.regenerate((err) => (err ? reject(err) : resolve()));
+  });
+}
 
 router.post("/auth/register", async (req, res): Promise<void> => {
   const parsed = RegisterUserBody.safeParse(req.body);
@@ -97,12 +107,13 @@ router.post("/auth/verify-phone", async (req, res): Promise<void> => {
 
   // Phone verification completes registration — start the session immediately
   // so the user can proceed to checkout / posting without a second login.
+  await regenerateSession(req);
   req.session.userId = user.id;
   req.session.userName = user.name;
   req.session.userPhone = user.phone ?? "";
 
-  res.json(
-    VerifyPhoneResponse.parse(
+  res.json({
+    ...VerifyPhoneResponse.parse(
       serializeDates({
         userId: user.id,
         name: user.name,
@@ -112,7 +123,10 @@ router.post("/auth/verify-phone", async (req, res): Promise<void> => {
         membershipType: user.membershipType,
       }),
     ),
-  );
+    // Cross-site preview iframes block the session cookie; expose the session
+    // id so the client can fall back to `Authorization: Bearer` on requests.
+    sessionToken: req.sessionID,
+  });
 });
 
 router.post("/auth/login", async (req, res): Promise<void> => {
@@ -151,12 +165,13 @@ router.post("/auth/login", async (req, res): Promise<void> => {
 
   // Establish a server-side session — this cookie (not localStorage) is what
   // grants the user access to protected routes like /orders, /checkout, etc.
+  await regenerateSession(req);
   req.session.userId = user.id;
   req.session.userName = user.name;
   req.session.userPhone = user.phone ?? "";
 
-  res.json(
-    LoginUserResponse.parse(
+  res.json({
+    ...LoginUserResponse.parse(
       serializeDates({
         userId: user.id,
         name: user.name,
@@ -166,7 +181,8 @@ router.post("/auth/login", async (req, res): Promise<void> => {
         membershipType: user.membershipType,
       }),
     ),
-  );
+    sessionToken: req.sessionID,
+  });
 });
 
 router.get("/auth/me", async (req, res): Promise<void> => {
