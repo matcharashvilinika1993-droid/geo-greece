@@ -38,6 +38,7 @@ A premium luxury marketplace and community platform connecting Georgian and Gree
 - Listings are typed as `vip` (gold glow), `top` (pinned), or `regular`
 - All routes use `serializeDates()` helper to convert Drizzle `Date` objects to ISO strings before Zod parsing
 - Categories are static (hardcoded in the categories route) — no DB table needed for the 12 fixed categories
+- Phone verification is DISABLED for launch (no SMS provider configured): `/auth/register` creates already-verified accounts and the frontend auto-logs-in (register→login); the `/auth/login` phone-verified gate is removed. Password reset still needs a real SMS provider. Re-enable by restoring code/SMS generation + the login gate + the frontend verify flow (see `.agents/memory/phone-verification-disabled.md`)
 
 ## Product
 

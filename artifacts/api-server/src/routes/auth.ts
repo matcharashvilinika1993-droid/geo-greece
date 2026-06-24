@@ -48,17 +48,13 @@ router.post("/auth/register", async (req, res): Promise<void> => {
 
   const passwordHash = await bcrypt.hash(password, 10);
 
-  await db.insert(usersTable).values({ name, phone, passwordHash, isPhoneVerified: false });
+  // Phone verification is disabled for launch: no SMS provider is configured, so
+  // accounts are created already verified and the user signs in with just phone +
+  // password. To re-enable verification, set isPhoneVerified back to false, restore
+  // the code-generation + sendSms step here, and reinstate the login gate below.
+  await db.insert(usersTable).values({ name, phone, passwordHash, isPhoneVerified: true });
 
-  const code = generateCode();
-  const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-  await db.insert(phoneVerificationsTable).values({ phone, code, type: "registration", expiresAt });
-
-  await sendSms(phone, `GEO GREECE: Your verification code is ${code}. Expires in 10 minutes.`);
-
-  const devCode = process.env.NODE_ENV !== "production" ? code : undefined;
-  res.status(201).json({ message: "Verification code sent to your phone", ...(devCode ? { devCode } : {}) });
+  res.status(201).json({ message: "Account created. You can now sign in." });
 });
 
 router.post("/auth/verify-phone", async (req, res): Promise<void> => {
@@ -150,11 +146,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     return;
   }
 
-  if (!user.isPhoneVerified) {
-    res.status(403).json({ error: "Please verify your phone number first" });
-    return;
-  }
-
+  // Phone verification is disabled for launch — sign in with phone + password only.
   const valid = await bcrypt.compare(password, user.passwordHash);
   if (!valid) {
     res.status(401).json({ error: "Invalid phone number or password" });
