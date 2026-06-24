@@ -6,6 +6,7 @@ import {
   useGetAuthMe,
   getGetAuthMeQueryKey,
   useDeleteListing,
+  useCreateConversation,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { BackButton } from "@/components/back-button";
+import AuthModal from "@/components/auth-modal";
 
 export default function ListingDetail() {
   const { t } = useLanguage();
@@ -37,6 +39,10 @@ export default function ListingDetail() {
   // (not an index) so it stays correct even if the gallery list changes.
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
+  // Auth gate + pending intent for the "Send Message" buyer action.
+  const [authOpen, setAuthOpen] = useState(false);
+  const [pendingMsg, setPendingMsg] = useState(false);
+
   const { data: listing, isLoading } = useGetListing(id, {
     query: { enabled: !!id, queryKey: ["/api/listings", id] },
   });
@@ -44,9 +50,11 @@ export default function ListingDetail() {
   // SERVER-TRUSTED current user. The `retry: false` is important: a 401 here
   // simply means "guest" and we render the buyer UI; we do NOT pop the auth
   // gate just for visiting a listing.
-  const { data: me } = useGetAuthMe({
+  const { data: me, refetch: refetchMe } = useGetAuthMe({
     query: { queryKey: getGetAuthMeQueryKey(), retry: false, staleTime: 30_000 },
   });
+
+  const createConv = useCreateConversation();
 
   if (isLoading) {
     return (
@@ -67,6 +75,23 @@ export default function ListingDetail() {
   // from the server against the userId resolved from /auth/me (which itself
   // is read from the session cookie). No localStorage, no client state.
   const isOwner = !!me && me.userId === listing.userId;
+
+  // Buyer → seller chat: find-or-create a conversation for this listing, then
+  // deep-link into the messages page with it open. Guests are auth-gated first.
+  const startConversation = () => {
+    createConv.mutate(
+      { data: { listingId: id, sellerId: listing.userId } },
+      { onSuccess: (conv) => setLocation(`/messages?c=${conv.id}`) },
+    );
+  };
+  const handleMessage = () => {
+    if (!me) {
+      setPendingMsg(true);
+      setAuthOpen(true);
+      return;
+    }
+    startConversation();
+  };
 
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8">
@@ -188,10 +213,23 @@ export default function ListingDetail() {
           <div className="bg-card border border-border rounded-2xl p-5 sm:p-6 lg:sticky lg:top-24">
             {isOwner
               ? <OwnerPanel listingId={id} listingType={listing.listingType ?? "regular"} viewsCount={listing.viewsCount ?? 0} favoritesCount={listing.favoritesCount ?? 0} />
-              : <VisitorPanel listing={listing} onBuy={() => setLocation(`/checkout/${id}`)} />}
+              : <VisitorPanel listing={listing} onBuy={() => setLocation(`/checkout/${id}`)} onMessage={handleMessage} messaging={createConv.isPending} />}
           </div>
         </aside>
       </div>
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSuccess={() => {
+          setAuthOpen(false);
+          refetchMe();
+          if (pendingMsg) {
+            setPendingMsg(false);
+            startConversation();
+          }
+        }}
+      />
     </div>
   );
 }
@@ -304,9 +342,11 @@ function Stat({ icon: Icon, label, value }: { icon: React.ElementType; label: st
 }
 
 /* ───────── visitor/buyer sidebar ───────── */
-function VisitorPanel({ listing, onBuy }: {
+function VisitorPanel({ listing, onBuy, onMessage, messaging }: {
   listing: { userName?: string | null; userAvatar?: string | null; userVerified?: boolean };
   onBuy: () => void;
+  onMessage: () => void;
+  messaging?: boolean;
 }) {
   const { t } = useLanguage();
   return (
@@ -338,8 +378,10 @@ function VisitorPanel({ listing, onBuy }: {
           <Phone className="w-4 h-4" />
           {t("Εμφάνιση Τηλεφώνου", "ტელეფონის ჩვენება")}
         </Button>
-        <Button variant="outline" className="w-full h-11 gap-2" size="lg">
-          <img src="/chat.png" alt="" className="w-4 h-4 object-contain" />
+        <Button variant="outline" onClick={onMessage} disabled={messaging} className="w-full h-11 gap-2" size="lg">
+          {messaging
+            ? <Loader2 className="w-4 h-4 animate-spin" />
+            : <img src="/chat.png" alt="" className="w-4 h-4 object-contain" />}
           {t("Αποστολή Μηνύματος", "შეტყობინების გაგზავნა")}
         </Button>
       </div>

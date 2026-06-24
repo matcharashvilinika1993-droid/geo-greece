@@ -27,6 +27,7 @@ export * from './bannerUpdate';
 export * from './category';
 export * from './categoryCount';
 export * from './conversation';
+export * from './createConversationInput';
 export * from './errorResponse';
 export * from './getAdminConversationsParams';
 export * from './getAdminListingsParams';

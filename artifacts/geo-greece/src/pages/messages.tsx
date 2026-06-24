@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useSearch } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
 import { useLanguage } from "@/lib/language-context";
 import {
   useGetConversations,
@@ -8,7 +10,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Send, Image as ImageIcon, Mic } from "lucide-react";
+import { Search, Send, Image as ImageIcon, Mic, ArrowLeft } from "lucide-react";
 import { BackButton } from "@/components/back-button";
 import { RequireAuth, useCurrentUser } from "@/components/require-auth";
 
@@ -20,42 +22,47 @@ export default function Messages() {
   );
 }
 
+function fmtTime(iso?: string | null) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
 function MessagesContent() {
   const { t } = useLanguage();
+  const [, setLocation] = useLocation();
+  const searchStr = useSearch();
+  const queryClient = useQueryClient();
   const { data: me } = useCurrentUser();
   const currentUserId = me?.userId ?? 0;
-  const [activeConvId, setActiveConvId] = useState<number | null>(null);
+
+  // Deep-link support: /messages?c=<conversationId> opens that thread directly
+  // (used by the "Send Message" button on a listing).
+  const initialConvId = (() => {
+    const c = new URLSearchParams(searchStr).get("c");
+    return c ? parseInt(c, 10) : null;
+  })();
+  const [activeConvId, setActiveConvId] = useState<number | null>(initialConvId);
   const [messageText, setMessageText] = useState("");
   const sendMessageMutation = useSendMessage();
-  const handleSend = () => {
-    console.log("SEND CLICKED");
-    console.log("activeConvId:", activeConvId);
-    console.log("currentUserId:", currentUserId);
-    console.log("messageText:", messageText);
-    if (!messageText.trim() || !activeConvId) return;
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    sendMessageMutation.mutate({
-      data: {
-        conversationId: activeConvId,
-        senderId: currentUserId,
-        content: messageText,
-        messageType: "text",
+  useEffect(() => {
+    const c = new URLSearchParams(searchStr).get("c");
+    if (c) setActiveConvId(parseInt(c, 10));
+  }, [searchStr]);
+
+  const { data: conversations, isLoading: isConvsLoading } = useGetConversations(
+    { userId: currentUserId },
+    {
+      query: {
+        enabled: !!currentUserId,
+        queryKey: ["/api/conversations", currentUserId],
+        refetchInterval: 5000,
       },
-    });
-
-    setMessageText("");
-  };
-
-  const { data: conversations, isLoading: isConvsLoading } =
-    useGetConversations(
-      { userId: currentUserId },
-      {
-        query: {
-          enabled: !!currentUserId,
-          queryKey: ["/api/conversations", currentUserId],
-        },
-      },
-    );
+    },
+  );
 
   const { data: messages, isLoading: isMsgsLoading } = useGetMessages(
     { conversationId: activeConvId! },
@@ -63,16 +70,51 @@ function MessagesContent() {
       query: {
         enabled: !!activeConvId,
         queryKey: ["/api/messages", activeConvId],
+        refetchInterval: 4000,
       },
     },
   );
+
+  const activeConv = conversations?.find((c) => c.id === activeConvId);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, activeConvId]);
+
+  const handleSend = () => {
+    if (!messageText.trim() || !activeConvId) return;
+    const content = messageText.trim();
+    setMessageText("");
+    sendMessageMutation.mutate(
+      {
+        data: {
+          conversationId: activeConvId,
+          senderId: currentUserId,
+          content,
+          messageType: "text",
+        },
+      },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: ["/api/messages", activeConvId] });
+          queryClient.invalidateQueries({ queryKey: ["/api/conversations", currentUserId] });
+        },
+        onError: () => {
+          // Restore the text so the user can retry on failure.
+          setMessageText(content);
+        },
+      },
+    );
+  };
 
   return (
     <div className="container mx-auto px-4 py-8">
       <BackButton className="mb-4" />
       <div className="h-[calc(100vh-10rem)] flex gap-6">
-        {/* Sidebar: Conversations */}
-        <div className="w-full md:w-80 lg:w-96 flex-shrink-0 flex flex-col bg-card border border-border rounded-2xl overflow-hidden h-[80vh]">
+        {/* Sidebar: Conversations — hidden on mobile once a thread is open */}
+        <div
+          className={`w-full md:w-80 lg:w-96 flex-shrink-0 flex-col bg-card border border-border rounded-2xl overflow-hidden h-[80vh] ${activeConvId ? "hidden md:flex" : "flex"}`}
+        >
           <div className="p-4 border-b border-border/50">
             <h2 className="text-xl font-bold mb-4">
               {t("Μηνύματα", "შეტყობინებები")}
@@ -91,8 +133,8 @@ function MessagesContent() {
               <div className="p-4 text-center text-muted-foreground">
                 {t("Φόρτωση...", "იტვირთება...")}
               </div>
-            ) : (
-              conversations?.map((conv) => (
+            ) : conversations?.length ? (
+              conversations.map((conv) => (
                 <div
                   key={conv.id}
                   onClick={() => setActiveConvId(conv.id)}
@@ -119,15 +161,17 @@ function MessagesContent() {
                   <div className="flex-1 overflow-hidden">
                     <div className="flex justify-between items-baseline mb-1">
                       <h4 className="font-semibold text-sm truncate">
-                        {conv.otherUserName}
+                        {conv.otherUserName || t("Χρήστης", "მომხმარებელი")}
                       </h4>
                       <span className="text-xs text-muted-foreground flex-shrink-0">
-                        12:30
+                        {fmtTime(conv.lastMessageAt)}
                       </span>
                     </div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      {conv.listingTitle}
-                    </div>
+                    {conv.listingTitle && (
+                      <div className="text-xs text-muted-foreground truncate">
+                        {conv.listingTitle}
+                      </div>
+                    )}
                     <p className="text-sm truncate text-foreground/80">
                       {conv.lastMessage ||
                         t(
@@ -143,19 +187,40 @@ function MessagesContent() {
                   ) : null}
                 </div>
               ))
+            ) : (
+              <div className="p-8 text-center text-muted-foreground text-sm">
+                {t(
+                  "Δεν υπάρχουν ακόμη συνομιλίες",
+                  "ჯერ მიმოწერა არ გაქვთ",
+                )}
+              </div>
             )}
           </div>
         </div>
 
-        {/* Main: Chat Thread */}
-        <div className="hidden md:flex flex-1 flex-col bg-card border border-border rounded-2xl overflow-hidden h-[80vh]">
+        {/* Main: Chat Thread — full screen on mobile when a thread is open */}
+        <div
+          className={`flex-1 flex-col bg-card border border-border rounded-2xl overflow-hidden h-[80vh] ${activeConvId ? "flex" : "hidden md:flex"}`}
+        >
           {activeConvId ? (
             <>
               {/* Chat Header */}
               <div className="p-4 border-b border-border/50 flex items-center justify-between bg-secondary/20">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="md:hidden flex-shrink-0 -ml-2"
+                    onClick={() => setActiveConvId(null)}
+                    aria-label={t("Πίσω", "უკან")}
+                  >
+                    <ArrowLeft className="w-5 h-5" />
+                  </Button>
                   <Avatar>
-                    <AvatarImage src="/user.png" className="object-cover" />
+                    <AvatarImage
+                      src={activeConv?.otherUserAvatar || "/user.png"}
+                      className="object-cover"
+                    />
                     <AvatarFallback>
                       <img
                         src="/user.png"
@@ -164,18 +229,27 @@ function MessagesContent() {
                       />
                     </AvatarFallback>
                   </Avatar>
-                  <div>
-                    <h3 className="font-semibold">
-                      {t("Χρήστης", "მომხმარებელი")}
+                  <div className="min-w-0">
+                    <h3 className="font-semibold truncate">
+                      {activeConv?.otherUserName || t("Χρήστης", "მომხმარებელი")}
                     </h3>
-                    <div className="text-xs text-green-500">
-                      {t("Συνδεδεμένος", "ონლაინ")}
-                    </div>
+                    {activeConv?.otherUserOnline && (
+                      <div className="text-xs text-green-500">
+                        {t("Συνδεδεμένος", "ონლაინ")}
+                      </div>
+                    )}
                   </div>
                 </div>
-                <Button variant="outline" size="sm">
-                  {t("Προβολή Αγγελίας", "განცხადების ნახვა")}
-                </Button>
+                {activeConv?.listingId && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-shrink-0"
+                    onClick={() => setLocation(`/listings/${activeConv.listingId}`)}
+                  >
+                    {t("Προβολή Αγγελίας", "განცხადების ნახვა")}
+                  </Button>
+                )}
               </div>
 
               {/* Chat Messages */}
@@ -184,8 +258,8 @@ function MessagesContent() {
                   <div className="text-center text-muted-foreground mt-4">
                     {t("Φόρτωση μηνυμάτων...", "შეტყობინებები იტვირთება...")}
                   </div>
-                ) : (
-                  messages?.map((msg) => (
+                ) : messages?.length ? (
+                  messages.map((msg) => (
                     <div
                       key={msg.id}
                       className={`flex ${msg.senderId === currentUserId ? "justify-end" : "justify-start"}`}
@@ -197,14 +271,22 @@ function MessagesContent() {
                         <div
                           className={`text-[10px] mt-1 text-right ${msg.senderId === currentUserId ? "text-primary-foreground/70" : "text-muted-foreground"}`}
                         >
-                          12:35{" "}
+                          {fmtTime(msg.createdAt)}{" "}
                           {msg.senderId === currentUserId &&
                             (msg.isSeen ? "✓✓" : "✓")}
                         </div>
                       </div>
                     </div>
                   ))
+                ) : (
+                  <div className="text-center text-muted-foreground mt-4">
+                    {t(
+                      "Στείλτε το πρώτο σας μήνυμα",
+                      "გააგზავნეთ პირველი შეტყობინება",
+                    )}
+                  </div>
                 )}
+                <div ref={messagesEndRef} />
               </div>
 
               {/* Chat Input */}
@@ -227,6 +309,12 @@ function MessagesContent() {
                   <Input
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSend();
+                      }
+                    }}
                     className="w-full bg-secondary/50 border-none rounded-full pr-12 h-10"
                     placeholder={t(
                       "Γράψτε ένα μήνυμα...",
@@ -236,6 +324,7 @@ function MessagesContent() {
                   <Button
                     size="icon"
                     onClick={handleSend}
+                    disabled={!messageText.trim() || sendMessageMutation.isPending}
                     className="absolute right-1 top-1 w-8 h-8 rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
                   >
                     <Send className="w-4 h-4" />

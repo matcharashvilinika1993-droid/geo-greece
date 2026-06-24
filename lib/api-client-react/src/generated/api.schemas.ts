@@ -237,9 +237,15 @@ export const MessageInputMessageType = {
 
 export interface MessageInput {
   conversationId: number;
-  senderId: number;
+  senderId?: number;
   content: string;
   messageType?: MessageInputMessageType;
+}
+
+export interface CreateConversationInput {
+  /** @nullable */
+  listingId?: number | null;
+  sellerId: number;
 }
 
 export interface Conversation {

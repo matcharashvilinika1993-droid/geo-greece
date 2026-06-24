@@ -25,6 +25,9 @@ export const messagesTable = pgTable("messages", {
   content: text("content").notNull(),
   messageType: text("message_type").notNull().default("text"),
   isSeen: boolean("is_seen").notNull().default(false),
+  // Shadow-ban: the message is persisted and visible to its author, but hidden
+  // from the other participant. Admin moderation views still see it.
+  isHidden: boolean("is_hidden").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

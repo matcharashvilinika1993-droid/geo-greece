@@ -617,7 +617,7 @@ export const GetMessagesResponse = zod.array(GetMessagesResponseItem)
  */
 export const SendMessageBody = zod.object({
   "conversationId": zod.number(),
-  "senderId": zod.number(),
+  "senderId": zod.number().optional(),
   "content": zod.string(),
   "messageType": zod.enum(['text', 'image', 'voice']).optional()
 })
@@ -647,6 +647,15 @@ export const GetConversationsResponseItem = zod.object({
   "createdAt": zod.string()
 })
 export const GetConversationsResponse = zod.array(GetConversationsResponseItem)
+
+
+/**
+ * @summary Find or create a conversation between the current user and a seller
+ */
+export const CreateConversationBody = zod.object({
+  "listingId": zod.number().nullish(),
+  "sellerId": zod.number()
+})
 
 
 /**

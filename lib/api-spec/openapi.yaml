@@ -481,6 +481,23 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createConversation
+      tags: [messages]
+      summary: Find or create a conversation between the current user and a seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConversationInput"
+      responses:
+        "201":
+          description: Conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
 
   /stats:
     get:
@@ -2098,7 +2115,7 @@ components:
 
     MessageInput:
       type: object
-      required: [conversationId, senderId, content]
+      required: [conversationId, content]
       properties:
         conversationId:
           type: integer
@@ -2109,6 +2126,15 @@ components:
         messageType:
           type: string
           enum: [text, image, voice]
+
+    CreateConversationInput:
+      type: object
+      required: [sellerId]
+      properties:
+        listingId:
+          type: ["integer", "null"]
+        sellerId:
+          type: integer
 
     Conversation:
       type: object

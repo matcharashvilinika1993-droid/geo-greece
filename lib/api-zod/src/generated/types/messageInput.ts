@@ -9,7 +9,7 @@ import type { MessageInputMessageType } from './messageInputMessageType';
 
 export interface MessageInput {
   conversationId: number;
-  senderId: number;
+  senderId?: number;
   content: string;
   messageType?: MessageInputMessageType;
 }
