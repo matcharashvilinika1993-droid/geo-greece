@@ -12,11 +12,13 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language-context";
 import AuthModal from "@/components/auth-modal";
 import { useAuth, useAuthActions } from "@/lib/use-auth";
+import { useUnreadCount } from "@/lib/use-unread";
 
 export function Header() {
   const { language, setLanguage, t } = useLanguage();
   const { user } = useAuth();
   const { setUser, logout } = useAuthActions();
+  const unreadCount = useUnreadCount();
   const [, setLocation] = useLocation();
   const [authOpen, setAuthOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -119,13 +121,18 @@ export function Header() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="hover:bg-secondary/50"
+                className="relative hover:bg-secondary/50"
               >
                 <img
                   src="/chat.png"
                   alt={t("Μηνύματα", "შეტყობინებები")}
                   className="w-7 h-7 object-contain"
                 />
+                {unreadCount > 0 && (
+                  <span className="absolute top-0 right-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none ring-2 ring-background">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
               </Button>
             </Link>
 

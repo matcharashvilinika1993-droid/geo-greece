@@ -81,6 +81,18 @@ function MessagesContent() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, activeConvId]);
 
+  // Opening a thread marks its incoming messages as seen on the server (via the
+  // GET /messages call above). Refresh the conversation list so the header
+  // unread badge clears immediately instead of lingering until the next poll.
+  // Structural sharing keeps `messages` stable across no-op polls, so this only
+  // runs when a thread is opened or a genuinely new message arrives.
+  useEffect(() => {
+    if (!activeConvId || !messages) return;
+    queryClient.invalidateQueries({
+      queryKey: ["/api/conversations", currentUserId],
+    });
+  }, [messages, activeConvId, currentUserId, queryClient]);
+
   const handleSend = () => {
     if (!messageText.trim() || !activeConvId) return;
     const content = messageText.trim();

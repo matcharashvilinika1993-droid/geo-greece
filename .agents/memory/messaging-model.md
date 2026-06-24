@@ -22,6 +22,19 @@ do not reintroduce reliance on it).
 **Why:** one shared `unreadCount` column cannot represent two users' unread states —
 the sender saw their own message reflected as "unread" on their own list.
 
+## Client-side unread badge (header)
+The global header chat-icon badge is client-summed from each conversation's
+`unreadCount` returned by `GET /conversations` — there is no dedicated
+unread-count endpoint. The header hook and the messages page MUST share the same
+React Query key `["/api/conversations", <userId>]` so one cache entry stays
+coherent across the app; the header polls it (`refetchInterval`) so a recipient's
+badge lights up without opening a thread.
+
+**Why:** unread is derived data, not pushed (no websocket/SSE). Opening a thread
+only marks-seen server-side, so the messages page invalidates that exact query key
+after `GET /messages` settles to clear the badge instantly instead of waiting a
+poll. Diverge the key between call sites and the badge and list desync.
+
 ## Shadow-ban (messages.isHidden)
 Shadow-banned senders' messages are persisted with `isHidden=true` and must stay
 hidden from the recipient — content, preview, unread, AND thread existence:
