@@ -86,7 +86,8 @@ export function ListingsTab() {
     },
   });
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["getAdminListings"] });
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: getGetAdminListingsQueryKey() });
 
   const updateMutation = useUpdateAdminListing({ mutation: { onSuccess: () => invalidate() } });
   const deleteMutation = useDeleteAdminListing({

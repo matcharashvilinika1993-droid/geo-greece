@@ -92,7 +92,8 @@ export function UsersTab() {
     });
   }, [users, filter]);
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["getAdminUsers"] });
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: getGetAdminUsersQueryKey() });
 
   const updateMutation = useUpdateAdminUser({
     mutation: { onSuccess: () => invalidate() },
