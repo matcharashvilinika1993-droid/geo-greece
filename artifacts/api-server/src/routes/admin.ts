@@ -1,6 +1,15 @@
 import { Router, type IRouter } from "express";
-import { eq, count, desc, ilike, sql, and, gte, lte } from "drizzle-orm";
-import { db, usersTable, listingsTable, ordersTable, shopperOrdersTable, bannersTable } from "@workspace/db";
+import { eq, count, desc, ilike, sql, and, gte, lte, inArray } from "drizzle-orm";
+import {
+  db,
+  usersTable,
+  listingsTable,
+  ordersTable,
+  shopperOrdersTable,
+  bannersTable,
+  conversationsTable,
+  messagesTable,
+} from "@workspace/db";
 import {
   GetAdminStatsResponse,
   GetAdminUsersResponse,
@@ -157,7 +166,49 @@ router.delete("/admin/users/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: "You cannot delete your own account" });
     return;
   }
-  const [deleted] = await db.delete(usersTable).where(eq(usersTable.id, params.data.id)).returning();
+
+  const userId = params.data.id;
+
+  // Cascade-delete everything that references the user so no orphan listings or
+  // broken chats remain. The schema has no DB-level foreign keys (and
+  // conversations.participantIds is an array, which can't be one), so we clean
+  // up the relations explicitly inside a single transaction — either all of it
+  // goes or none of it does.
+  const deleted = await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ id: usersTable.id })
+      .from(usersTable)
+      .where(eq(usersTable.id, userId));
+    if (!existing) return null;
+
+    // Every conversation the user takes part in. Deleting these removes the
+    // thread for the other participant too, so no broken half-chat is left.
+    const convos = await tx
+      .select({ id: conversationsTable.id })
+      .from(conversationsTable)
+      .where(sql`${userId} = ANY(${conversationsTable.participantIds})`);
+    const convoIds = convos.map((c) => c.id);
+
+    // Messages inside those conversations (covers the user as both sender and
+    // recipient), plus any stray messages they authored elsewhere.
+    if (convoIds.length > 0) {
+      await tx.delete(messagesTable).where(inArray(messagesTable.conversationId, convoIds));
+    }
+    await tx.delete(messagesTable).where(eq(messagesTable.senderId, userId));
+
+    // The conversations themselves.
+    if (convoIds.length > 0) {
+      await tx.delete(conversationsTable).where(inArray(conversationsTable.id, convoIds));
+    }
+
+    // The user's listings.
+    await tx.delete(listingsTable).where(eq(listingsTable.userId, userId));
+
+    // Finally the user record.
+    await tx.delete(usersTable).where(eq(usersTable.id, userId));
+    return existing;
+  });
+
   if (!deleted) {
     res.status(404).json({ error: "User not found" });
     return;
