@@ -115,10 +115,7 @@ export default function Home() {
             transition={{ delay: 0.1 }}
             className="text-2xl md:text-6xl font-bold tracking-tight mb-6 max-w-4xl"
           >
-            {t(
-              ",Αγοράστε, Πουλήστε & Συνδεθείτε",
-              "იყიდეთ, გაყიდეთ, იურთერთეთ ერთ სივრცეში.",
-            )}{" "}
+            {t(",Αγοράστε, Πουλήστε & Συνδεθείτε", " იურთერთეთ ერთ სივრცეში.")}{" "}
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-200">
               {t("Στην Ελλάδα", "საბერძნეთის ქართველობა")}
