@@ -7,6 +7,8 @@ import {
   Globe,
   LogOut,
   ChevronDown,
+  MessageSquare,
+  User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language-context";
@@ -99,51 +101,38 @@ export function Header() {
           </form>
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
             {/* Language toggle */}
-            <div className="flex items-center bg-secondary/50 rounded-full p-1">
+            <div className="flex items-center bg-secondary/50 rounded-full p-1 scale-90">
               <button
                 onClick={() => setLanguage("el")}
-                className={`text-xs px-2 py-1 rounded-full transition-colors flex items-center gap-1 ${language === "el" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`text-[10px] font-bold px-1.5 py-1 rounded-full transition-colors flex items-center gap-0.5 ${language === "el" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
-                <Globe className="w-3 h-3" /> EL
+                EL
               </button>
               <button
                 onClick={() => setLanguage("ka")}
-                className={`text-xs px-2 py-1 rounded-full transition-colors flex items-center gap-1 ${language === "ka" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`text-[10px] font-bold px-1.5 py-1 rounded-full transition-colors flex items-center gap-0.5 ${language === "ka" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
-                <Globe className="w-3 h-3" /> KA
+                KA
               </button>
             </div>
 
             {/* Chat icon */}
             <Link href="/messages">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="relative hover:bg-secondary/50"
-              >
-                <img
-                  src="/chat.png"
-                  alt={t("Μηνύματα", "შეტყობინებები")}
-                  className="w-7 h-7 object-contain"
-                />
-                {unreadCount > 0 && (
-                  <span className="absolute top-0 right-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none ring-2 ring-background">
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </span>
-                )}
-              </Button>
-            </Link>
-
-            <Link href="/favorites">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-muted-foreground hover:text-primary hidden sm:flex"
-              >
-                <Heart className="w-5 h-5" />
-              </Button>
+              <div className="flex flex-col items-center justify-center cursor-pointer text-muted-foreground hover:text-primary transition-colors">
+                <div className="relative">
+                  <MessageSquare className="w-5 h-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[9px] font-bold leading-none ring-1 ring-background">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] font-medium mt-0.5">
+                  {t("Μηνύματα", "ჩატი")}
+                </span>
+              </div>
             </Link>
 
             {/* User area */}
@@ -151,17 +140,20 @@ export function Header() {
               <div className="relative">
                 <button
                   onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="flex items-center gap-2 rounded-full px-3 py-1.5 bg-secondary/60 hover:bg-secondary transition-colors text-sm font-medium"
+                  className="flex flex-col items-center justify-center text-muted-foreground hover:text-primary transition-colors text-sm font-medium"
                 >
-                  <img
-                    src={user.avatar || "/user.png"}
-                    alt={user.name}
-                    className="w-6 h-6 rounded-full object-cover"
-                  />
-                  <span className="max-w-[80px] truncate hidden sm:block">
+                  {user.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className="w-5 h-5 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-5 h-5" />
+                  )}
+                  <span className="text-[10px] font-medium mt-0.5 max-w-[50px] truncate">
                     {user.name}
                   </span>
-                  <ChevronDown className="w-3 h-3 text-muted-foreground" />
                 </button>
 
                 {dropdownOpen && (
@@ -171,11 +163,7 @@ export function Header() {
                       onClick={() => setDropdownOpen(false)}
                       className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-secondary transition-colors"
                     >
-                      <img
-                        src="/user.png"
-                        alt={t("Προφίλ μου", "ჩემი პროფილი")}
-                        className="w-4 h-4 object-contain"
-                      />
+                      <User className="w-4 h-4 text-muted-foreground" />
                       {t("Προφίλ μου", "ჩემი პროფილი")}
                     </Link>
                     <hr className="border-border/40 my-1" />
@@ -189,28 +177,25 @@ export function Header() {
                 )}
               </div>
             ) : (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="hover:bg-secondary/50"
+              <button
+                className="flex flex-col items-center justify-center text-muted-foreground hover:text-primary transition-colors"
                 onClick={() => setAuthOpen(true)}
-                title={t("Σύνδεση", "შესვლა")}
               >
-                <img
-                  src="/user.png"
-                  alt={t("Σύνδεση", "შესვლა")}
-                  className="w-7 h-7 object-contain"
-                />
-              </Button>
+                <User className="w-5 h-5" />
+                <span className="text-[10px] font-medium mt-0.5">
+                  {t("Σύνδεση", "შესვლა")}
+                </span>
+              </button>
             )}
 
+            {/* Post icon */}
             <Link href="/post">
-              <Button className="flex gap-2 rounded-full">
-                <PlusCircle className="w-4 h-4" />
-                <span className="hidden md:inline">
-                  {t("Καταχώρηση", "განცხადების დამატება")}
+              <div className="flex flex-col items-center justify-center cursor-pointer text-muted-foreground hover:text-primary transition-colors">
+                <PlusCircle className="w-5 h-5" />
+                <span className="text-[10px] font-medium mt-0.5">
+                  {t("Καταχώρηση", "დამატება")}
                 </span>
-              </Button>
+              </div>
             </Link>
           </div>
         </div>
@@ -221,13 +206,6 @@ export function Header() {
         onClose={() => setAuthOpen(false)}
         onSuccess={handleLogin}
       />
-
-      {dropdownOpen && (
-        <div
-          className="fixed inset-0 z-40"
-          onClick={() => setDropdownOpen(false)}
-        />
-      )}
     </>
   );
 }
