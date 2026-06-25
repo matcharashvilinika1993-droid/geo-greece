@@ -24,7 +24,10 @@ import { getObjectAclPolicy, setObjectAclPolicy } from "../lib/objectAcl";
 
 const objectStorage = new ObjectStorageService();
 
-type RouteLogger = { error: (o: object, m: string) => void; warn: (o: object, m: string) => void };
+type RouteLogger = {
+  error: (o: object, m: string) => void;
+  warn: (o: object, m: string) => void;
+};
 
 // Mark a single image object public IF the caller may do so.
 // Authorization model:
@@ -35,14 +38,21 @@ type RouteLogger = { error: (o: object, m: string) => void; warn: (o: object, m:
 //     to flip its visibility by simply quoting the path in a listing body.
 // This prevents a logged-in attacker from publishing arbitrary known private
 // objects via the listings create/update image fields.
-async function markListingImagePublic(rawUrl: string, ownerId: number, log: RouteLogger) {
+async function markListingImagePublic(
+  rawUrl: string,
+  ownerId: number,
+  log: RouteLogger,
+) {
   try {
     const objectPath = rawUrl.startsWith("/api/storage/")
       ? rawUrl.slice("/api/storage".length)
       : rawUrl;
     // Only touch private-object entities; ignore data: URLs, external URLs,
     // public-objects, etc.
-    if (!objectPath.startsWith("/objects/") && !objectPath.startsWith("https://storage.googleapis.com/")) {
+    if (
+      !objectPath.startsWith("/objects/") &&
+      !objectPath.startsWith("https://storage.googleapis.com/")
+    ) {
       return;
     }
     const normalized = objectStorage.normalizeObjectEntityPath(objectPath);
@@ -76,9 +86,15 @@ async function markListingImagePublic(rawUrl: string, ownerId: number, log: Rout
       );
       return;
     }
-    await setObjectAclPolicy(objectFile, { owner: ownerStr, visibility: "public" });
+    await setObjectAclPolicy(objectFile, {
+      owner: ownerStr,
+      visibility: "public",
+    });
   } catch (err) {
-    log.error({ err, rawUrl }, "Failed to set listing image ACL — image may not be viewable");
+    log.error(
+      { err, rawUrl },
+      "Failed to set listing image ACL — image may not be viewable",
+    );
   }
 }
 
@@ -91,7 +107,9 @@ async function publishListingImages(
   const all = new Set<string>();
   if (imageUrl) all.add(imageUrl);
   for (const u of imageUrls ?? []) all.add(u);
-  await Promise.all([...all].map((u) => markListingImagePublic(u, ownerId, log)));
+  await Promise.all(
+    [...all].map((u) => markListingImagePublic(u, ownerId, log)),
+  );
 }
 
 const router: IRouter = Router();
@@ -112,14 +130,32 @@ router.get("/listings", async (req, res): Promise<void> => {
     return;
   }
 
-  const { category, subcategory, city, listingType, search, minPrice, maxPrice, limit = 20, offset = 0 } = params.data;
+  const {
+    category,
+    subcategory,
+    city,
+    listingType,
+    search,
+    minPrice,
+    maxPrice,
+    limit = 20,
+    offset = 0,
+  } = params.data;
 
   const conditions = [publicVisibilityCondition];
   if (category) conditions.push(eq(listingsTable.category, category));
   if (subcategory) conditions.push(eq(listingsTable.subcategory, subcategory));
   if (city) conditions.push(eq(listingsTable.city, city));
   if (listingType) conditions.push(eq(listingsTable.listingType, listingType));
-  if (search) conditions.push(ilike(listingsTable.title, `%${search}%`));
+  if (search) {
+    conditions.push(
+      or(
+        ilike(listingsTable.title, `%${search}%`),
+        ilike(listingsTable.category, `%${search}%`),
+        ilike(listingsTable.subcategory, `%${search}%`),
+      ),
+    );
+  }
   if (minPrice != null) conditions.push(gte(listingsTable.price, minPrice));
   if (maxPrice != null) conditions.push(lte(listingsTable.price, maxPrice));
 
@@ -141,7 +177,10 @@ router.get("/listings", async (req, res): Promise<void> => {
 router.post("/listings", requireAuth, async (req, res): Promise<void> => {
   const parsed = CreateListingBody.safeParse(req.body);
   if (!parsed.success) {
-    req.log.warn({ issues: parsed.error.issues, body: req.body }, "Listing create validation failed");
+    req.log.warn(
+      { issues: parsed.error.issues, body: req.body },
+      "Listing create validation failed",
+    );
     res.status(400).json({ error: parsed.error.message });
     return;
   }
@@ -152,11 +191,14 @@ router.post("/listings", requireAuth, async (req, res): Promise<void> => {
   void _ignored;
   const me = req.session.userId!;
 
-  const [listing] = await db.insert(listingsTable).values({
-    ...rest,
-    userId: me,
-    imageUrls: rest.imageUrls ?? [],
-  }).returning();
+  const [listing] = await db
+    .insert(listingsTable)
+    .values({
+      ...rest,
+      userId: me,
+      imageUrls: rest.imageUrls ?? [],
+    })
+    .returning();
 
   // Mark uploaded images as publicly readable. Listings are public by design,
   // so every image attached to a listing must be visible to guests too.
@@ -218,7 +260,9 @@ router.get("/listings/:id", async (req, res): Promise<void> => {
     })
     .from(listingsTable)
     .leftJoin(usersTable, eq(usersTable.id, listingsTable.userId))
-    .where(and(eq(listingsTable.id, params.data.id), publicVisibilityCondition));
+    .where(
+      and(eq(listingsTable.id, params.data.id), publicVisibilityCondition),
+    );
 
   if (!row) {
     res.status(404).json({ error: "Listing not found" });
@@ -247,13 +291,25 @@ router.get("/listings/:id", async (req, res): Promise<void> => {
 
 router.patch("/listings/:id", requireAuth, async (req, res): Promise<void> => {
   const params = UpdateListingParams.safeParse(req.params);
-  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
   const parsed = UpdateListingBody.safeParse(req.body);
-  if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
 
   const me = req.session.userId!;
-  const [existing] = await db.select().from(listingsTable).where(eq(listingsTable.id, params.data.id));
-  if (!existing) { res.status(404).json({ error: "Listing not found" }); return; }
+  const [existing] = await db
+    .select()
+    .from(listingsTable)
+    .where(eq(listingsTable.id, params.data.id));
+  if (!existing) {
+    res.status(404).json({ error: "Listing not found" });
+    return;
+  }
   if (existing.userId !== me) {
     res.status(403).json({ error: "You can only edit your own listings" });
     return;
@@ -262,9 +318,15 @@ router.patch("/listings/:id", requireAuth, async (req, res): Promise<void> => {
   // Strip identity & moderation fields so the owner cannot reassign or self-approve.
   const body = parsed.data as Record<string, unknown>;
   const { userId: _u, status: _s, isFeatured: _f, ...safe } = body;
-  void _u; void _s; void _f;
+  void _u;
+  void _s;
+  void _f;
 
-  const [listing] = await db.update(listingsTable).set(safe).where(eq(listingsTable.id, params.data.id)).returning();
+  const [listing] = await db
+    .update(listingsTable)
+    .set(safe)
+    .where(eq(listingsTable.id, params.data.id))
+    .returning();
 
   // Re-publish ACLs for any (possibly new) images on the updated listing.
   await publishListingImages(listing.imageUrl, listing.imageUrls, me, req.log);
@@ -274,11 +336,20 @@ router.patch("/listings/:id", requireAuth, async (req, res): Promise<void> => {
 
 router.delete("/listings/:id", requireAuth, async (req, res): Promise<void> => {
   const params = DeleteListingParams.safeParse(req.params);
-  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
 
   const me = req.session.userId!;
-  const [existing] = await db.select().from(listingsTable).where(eq(listingsTable.id, params.data.id));
-  if (!existing) { res.status(404).json({ error: "Listing not found" }); return; }
+  const [existing] = await db
+    .select()
+    .from(listingsTable)
+    .where(eq(listingsTable.id, params.data.id));
+  if (!existing) {
+    res.status(404).json({ error: "Listing not found" });
+    return;
+  }
   if (existing.userId !== me) {
     res.status(403).json({ error: "You can only delete your own listings" });
     return;
@@ -306,7 +377,9 @@ router.patch("/listings/:id/favorite", async (req, res): Promise<void> => {
   }
 
   const newFavorited = !existing.isFavorited;
-  const newCount = newFavorited ? existing.favoritesCount + 1 : Math.max(0, existing.favoritesCount - 1);
+  const newCount = newFavorited
+    ? existing.favoritesCount + 1
+    : Math.max(0, existing.favoritesCount - 1);
 
   const [listing] = await db
     .update(listingsTable)
