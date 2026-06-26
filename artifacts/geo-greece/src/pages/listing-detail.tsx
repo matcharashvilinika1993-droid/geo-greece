@@ -45,7 +45,7 @@ export default function ListingDetail() {
   const [pendingPhone, setPendingPhone] = useState(false);
   const [phoneRevealed, setPhoneRevealed] = useState(false);
 
-  const { data: listing, isLoading } = useGetListing(id, {
+  const { data: listing, isLoading, refetch: refetchListing } = useGetListing(id, {
     query: { enabled: !!id, queryKey: ["/api/listings", id] },
   });
 
@@ -240,6 +240,9 @@ export default function ListingDetail() {
           }
           if (pendingPhone) {
             setPendingPhone(false);
+            // The guest fetch returned userPhone=null; refetch as an
+            // authenticated user so the number is present before revealing.
+            void refetchListing();
             setPhoneRevealed(true);
           }
         }}

@@ -285,7 +285,10 @@ router.get("/listings/:id", async (req, res): Promise<void> => {
         userName: sellerName ?? listing.userName,
         userAvatar: sellerAvatar ?? listing.userAvatar,
         userVerified: sellerVerified ?? listing.userVerified,
-        userPhone: sellerPhone ?? null,
+        // Only expose the seller's phone to authenticated users. Guests get
+        // null so the number can't be scraped from the public API, matching
+        // the client-side "Show Phone" auth gate.
+        userPhone: req.session.userId ? (sellerPhone ?? null) : null,
       }),
     ),
   );

@@ -3,4 +3,5 @@
 - [Replit preview session cookies](replit-preview-session-cookies.md) — cross-site preview iframe needs SameSite=None;Secure+credentials, but that's NOT enough (3p-cookie blocking) — add Authorization:Bearer<sid> fallback + session.regenerate on login.
 - [Admin table cache invalidation](admin-query-invalidation.md) — invalidate admin lists with the generated getGet…QueryKey() (no args = URL prefix), never a hardcoded string key — a wrong key is a silent no-op so rows don't refresh until F5.
 - [No DB foreign keys](cascade-deletes.md) — schema has zero FKs and participantIds is an array; every delete must manually cascade its references in a transaction (guard inArray with length>0).
+- [Guest gating server-side](guest-gating.md) — UI auth-gating a field isn't enough; null it on the public route when no session, and refetch the guest-cached query after login or the client shows stale null.
 - [Phone verification disabled](phone-verification-disabled.md) — registration auto-verifies (no SMS provider); never expose/hardcode the OTP (shared with password reset = account takeover); includes how to re-enable.

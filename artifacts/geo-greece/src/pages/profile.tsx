@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useRoute } from "wouter";
 import { useLanguage } from "@/lib/language-context";
 import { useAuth } from "@/lib/use-auth";
+import AuthModal from "@/components/auth-modal";
 import { useGetUser, useGetUserListings } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,6 +23,7 @@ export default function Profile() {
   const [, params] = useRoute("/profile/:id");
   const id = params?.id ? parseInt(params.id, 10) : 1;
   const isOwnProfile = !!currentUser && currentUser.userId === id;
+  const [authOpen, setAuthOpen] = useState(false);
 
   const { data: user, isLoading: isUserLoading } = useGetUser(id, {
     query: { enabled: !!id, queryKey: ["/api/users", id] },
@@ -105,7 +108,10 @@ export default function Profile() {
               </Button>
             ) : (
               <>
-                <Button className="flex-1 md:flex-none">
+                <Button
+                  onClick={!currentUser ? () => setAuthOpen(true) : undefined}
+                  className="flex-1 md:flex-none"
+                >
                   <img
                     src="/chat.png"
                     alt=""
@@ -113,7 +119,11 @@ export default function Profile() {
                   />
                   {t("Μήνυμα", "შეტყობინება")}
                 </Button>
-                <Button variant="outline" className="flex-1 md:flex-none">
+                <Button
+                  variant="outline"
+                  onClick={!currentUser ? () => setAuthOpen(true) : undefined}
+                  className="flex-1 md:flex-none"
+                >
                   {t("Ακολουθήστε", "გამოწერა")}
                 </Button>
               </>
@@ -148,6 +158,53 @@ export default function Profile() {
           </div>
         </div>
       </div>
+
+      {/* Leave a review — gated for guests */}
+      {!isOwnProfile && (
+        <div className="mb-8 p-5 bg-card border border-border rounded-2xl">
+          <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
+            <Star className="w-5 h-5 text-primary" />
+            {t("Αφήστε μια κριτική", "შეფასების დატოვება")}
+          </h2>
+          {currentUser ? (
+            <div className="flex gap-2">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  aria-label={`${star} ${t("αστέρι", "ვარსკვლავი")}`}
+                  className="text-primary hover:scale-110 transition-transform"
+                >
+                  <Star className="w-8 h-8 fill-primary/20 hover:fill-primary" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                aria-label={t("Συνδεθείτε για να αφήσετε κριτική", "შეფასებისთვის გაიარეთ ავტორიზაცია")}
+                className="flex gap-1"
+              >
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Star
+                    key={s}
+                    className="w-7 h-7 text-muted-foreground/40 hover:text-primary/60 transition-colors"
+                  />
+                ))}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="text-sm text-primary hover:underline font-medium"
+              >
+                {t("Συνδεθείτε για να αφήσετε κριτική", "შეფასებისთვის გაიარეთ ავტორიზაცია")}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Active Listings */}
       <div>
@@ -201,6 +258,12 @@ export default function Profile() {
           </div>
         )}
       </div>
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSuccess={() => setAuthOpen(false)}
+      />
     </div>
   );
 }
