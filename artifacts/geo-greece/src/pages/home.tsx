@@ -4,15 +4,12 @@ import { useLanguage } from "@/lib/language-context";
 import {
   useGetVipListings,
   useGetRecentListings,
-  useGetCategories,
-  useGetPlatformStats,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Search,
   MapPin,
-  Grid,
   ShieldCheck,
   Crown,
   MessageSquare,
@@ -22,13 +19,21 @@ import {
   Briefcase,
   Home as HomeIcon,
   Wrench,
-  Truck,
-  Car,
+  FileText,
+  Smartphone,
   Tv,
   Shirt,
-  Utensils,
+  Armchair,
+  HeartPulse,
+  Car,
+  Baby,
+  Dumbbell,
+  BookOpen,
+  Users,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 const BRAND_LOGOS = [
   { name: "ZARA" },
@@ -50,64 +55,440 @@ const BRAND_LOGOS = [
   { name: "ATTICA" },
   { name: "JUMBO" },
   { name: "KOTSOVOLOS" },
-  // duplicate set for seamless loop
-  { name: "ZARA" },
-  { name: "NIKE" },
-  { name: "ADIDAS" },
-  { name: "PUMA" },
-  { name: "MASSIMO DUTTI" },
-  { name: "BERSHKA" },
-  { name: "PULL&BEAR" },
-  { name: "STRADIVARIUS" },
-  { name: "H&M" },
-  { name: "MANGO" },
-  { name: "TOMMY HILFIGER" },
-  { name: "HUGO BOSS" },
-  { name: "LOUIS VUITTON" },
-  { name: "GUCCI" },
-  { name: "PRADA" },
-  { name: "CHANEL" },
-  { name: "ATTICA" },
-  { name: "JUMBO" },
-  { name: "KOTSOVOLOS" },
 ];
 
-// ფუნქცია შესაბამისი იკონკის დასასმელად სახელიდან გამომდინარე
-function getCategoryIcon(nameGe: string) {
-  const name = nameGe?.toLowerCase() || "";
-  if (name.includes("სამუშაო") || name.includes("ვაკანსია"))
-    return <Briefcase className="w-5 h-5" />;
-  if (
-    name.includes("უძრავი") ||
-    name.includes("ბინა") ||
-    name.includes("სახლი")
-  )
-    return <HomeIcon className="w-5 h-5" />;
-  if (name.includes("სერვის") || name.includes("მომსახურება"))
-    return <Wrench className="w-5 h-5" />;
-  if (name.includes("გადაზიდვა") || name.includes("ამანათ"))
-    return <Truck className="w-5 h-5" />;
-  if (name.includes("ავტო") || name.includes("მანქანა"))
-    return <Car className="w-5 h-5" />;
-  if (name.includes("ტექნიკა") || name.includes("ელექტრო"))
-    return <Tv className="w-5 h-5" />;
-  if (name.includes("ტანსაცმელი") || name.includes("ნივთები"))
-    return <Shirt className="w-5 h-5" />;
-  if (name.includes("საკვები") || name.includes("პროდუქტი"))
-    return <Utensils className="w-5 h-5" />;
-  return <Grid className="w-5 h-5" />;
-}
+const CATEGORIES_DATA = [
+  {
+    id: "real-estate",
+    nameEl: "Ακίνητα",
+    nameGe: "უძრავი ქონება",
+    icon: <HomeIcon className="w-5 h-5" />,
+    subs: [
+      {
+        id: "1_1",
+        el: "Ενοικιάσεις Μακροχρόνιες",
+        ge: "გრძელვადიანი გაქირავება",
+      },
+      { id: "1_2", el: "Φοιτητικά Σπίτια", ge: "სტუდენტური ბინები" },
+      {
+        id: "1_3",
+        el: "Συγκατοίκηση / Ενοικίαση Δωματίου",
+        ge: "ოთახის გაქირავება / თანამობინადრეები",
+      },
+      {
+        id: "1_4",
+        el: "Ενοικιάσεις Μικρής Διάρκειας / Εξοχικά",
+        ge: "მოკλევადიანი / საზაფხულო გაქირავება",
+      },
+      {
+        id: "1_5",
+        el: "Πωλήσεις Ακινήτων",
+        ge: "უძრავი ქონების ყიდვა / გაყიდვა",
+      },
+      {
+        id: "1_6",
+        el: "Επαγγελματικοί Χώροι & Καταστήματα",
+        ge: "კომერციული ფართები და მაღაზიები",
+      },
+      { id: "1_7", el: "Οικόπεδα & Αγροτεμάχια", ge: "მიწის ნაკვეთები" },
+    ],
+  },
+  {
+    id: "jobs",
+    nameEl: "Θέσεις Εργασίας",
+    nameGe: "დასაქმება და ვაკანსიები",
+    icon: <Briefcase className="w-5 h-5" />,
+    subs: [
+      {
+        id: "2_1",
+        el: "Τουρισμός & Εστίαση",
+        ge: "ტურიზმი, სასτუმროები და რესტორნები",
+      },
+      {
+        id: "2_2",
+        el: "Οικόδομη, Τεχνίτες & Χειρώνακτες",
+        ge: "მშენებლობა, რემონტი და ხელოსნები",
+      },
+      {
+        id: "2_3",
+        el: "Οικιακή Φροντίδα (Γηροκόμοι, Μπέιμπι σίτερ)",
+        ge: "საოჯახო საქმეები და მოვლა",
+      },
+      { id: "2_4", el: "Καθαρισμός & Υγιεινή", ge: "დასუფთავება და ჰიგიენა" },
+      {
+        id: "2_5",
+        el: "Εξ Αποστάσεως Εργασία & Call Centers",
+        ge: "დისტანციური სამუშაო და ქოლ-ცენტრები",
+      },
+      { id: "2_6", el: "Διανομείς & Οδηγοί", ge: "კურიერები და მძღოლები" },
+      {
+        id: "2_7",
+        el: "Κλάδος Ομορφιάς (Κομμωτές, Αισθητικοί)",
+        ge: "სილამაზის სფერო (სალონები)",
+      },
+      {
+        id: "2_8",
+        el: "Μερική Απασχόληση / Φοιτητική Εργασία",
+        ge: "ნახევარ განაკვეთზე / სტუდენტური სამუშაო",
+      },
+      {
+        id: "2_9",
+        el: "Αναζήτηση Εργασίας (Βιογραφικά)",
+        ge: "ვეძებ სამუშაოს (რეზიუმეები)",
+      },
+    ],
+  },
+  {
+    id: "services",
+    nameEl: "Υπηρεσίες & Τεχνικοί",
+    nameGe: "მომსახურება და საყოფაცხოვრებო ხელოსნები",
+    icon: <Wrench className="w-5 h-5" />,
+    subs: [
+      {
+        id: "3_1",
+        el: "Κλιματισμός & Θέρμανση",
+        ge: "კონდიციონერები და გათბობა",
+      },
+      {
+        id: "3_2",
+        el: "Ηλεκτρολόγοι & Υδραυλικοί",
+        ge: "ელექტრიკოსები და სანტექნიკოსები",
+      },
+      {
+        id: "3_3",
+        el: "Μετακομίσεις & Μεταφορές",
+        ge: "ბინის გადასახლება და გადაზიდვები",
+      },
+      {
+        id: "3_4",
+        el: "Ταξί & Ιδιωτικές Μεταφορές",
+        ge: "ტაქსი და კერძო გადაყვანა",
+      },
+      {
+        id: "3_5",
+        el: "Ανακαινίσεις & Οικοδομικές Εργασίες",
+        ge: "რემონტი და მშენებლობა (მომსახურება)",
+      },
+      {
+        id: "3_6",
+        el: "Περιποίηση στο Σπίτι (Μακιγιάζ, Νύχια)",
+        ge: "სილამაზე და მოვლა (სახლში გამოძახებით)",
+      },
+    ],
+  },
+  {
+    id: "education",
+    nameEl: "Γραφειοκρατία, Έγγραφα & Εκπαίδευση",
+    nameGe: "ბიუროკრატია, საბუთები და განათლება",
+    icon: <FileText className="w-5 h-5" />,
+    subs: [
+      {
+        id: "4_1",
+        el: "Μεταφράσεις & Συμβολαιογράφοι",
+        ge: "თარგმნა და ნოტარიუსი",
+      },
+      {
+        id: "4_2",
+        el: "Δικηγορικές & Νομικές Υπηρεσίες",
+        ge: "საადვოკატო და იურიდიული მომსახურება",
+      },
+      {
+        id: "4_3",
+        el: "Λογιστικά & Φοροτεχνικά",
+        ge: "ბუღალტერია და საგადასახადო",
+      },
+      { id: "4_4", el: "Μαθήματα Ελληνικών", ge: "ბერძნული ენის შესწავლა" },
+      {
+        id: "4_5",
+        el: "Ξένες Γλώσσες & Ιδιαίτερα Μαθήματα",
+        ge: "უცხო ენები და რეპეტიტორები",
+      },
+      {
+        id: "4_6",
+        el: "Φροντιστήρια & Σεμινάρια",
+        ge: "სასკოლო მომზადება და კურსები",
+      },
+    ],
+  },
+  {
+    id: "electronics",
+    nameEl: "Κινητά, Υπολογιστές & Ηλεκτρονικά",
+    nameGe: "ტელეფონები, კომპიუტერები და ელექტრონიკა",
+    icon: <Smartphone className="w-5 h-5" />,
+    subs: [
+      {
+        id: "5_1",
+        el: "Κινητά Τηλέφωνα & Αξεσουάρ",
+        ge: "ტელეფონები და აქსესუარები",
+      },
+      {
+        id: "5_2",
+        el: "Υπολογιστές & Λάπτοπ",
+        ge: "კომპიუტერული ტექნიკა და ლეპტოპები",
+      },
+      {
+        id: "5_3",
+        el: "Τηλεοράσεις, Ήχος & Φωτογραφία",
+        ge: "ტელევიზორები, აუდიო და ფოტო",
+      },
+      { id: "5_4", el: "Κονσόλες & Gaming", ge: "კონსოლები და გეიმინგი" },
+      {
+        id: "5_5",
+        el: "Έξυπνες Συσκευές & Gadgets",
+        ge: "სმარტ მოწყობილობები და გაჯეტები",
+      },
+    ],
+  },
+  {
+    id: "appliances",
+    nameEl: "Ηλεκτρικές Συσκευές",
+    nameGe: "საყოფაცხოვრებო ტექნიკა",
+    icon: <Tv className="w-5 h-5" />,
+    subs: [
+      {
+        id: "6_1",
+        el: "Μεγάλες Οικιακές Συσκευές",
+        ge: "მსხვილი ტექნიკა (მაცივრები, სარეცხი მანქანები)",
+      },
+      { id: "6_2", el: "Κουζίνες & Φούρνοι", ge: "ქურები და ღუმელები" },
+      {
+        id: "6_3",
+        el: "Μικροσυσκευές",
+        ge: "წვრილი ტექნიკა (მტვერსასრუტები, უთოები)",
+      },
+      { id: "6_4", el: "Συσκευές Κουζίνας", ge: "სამზარეულოს წვრილი ტექნიკა" },
+    ],
+  },
+  {
+    id: "fashion",
+    nameEl: "Ρούχα, Παπούτσια & Μόδα",
+    nameGe: "ტანსაცმელი, ფეხსაცმელი და მოდა",
+    icon: <Shirt className="w-5 h-5" />,
+    subs: [
+      {
+        id: "7_1",
+        el: "Γυναικεία Ρούχα & Παπούτσια",
+        ge: "ქალის ტანსაცმელი და ფეხსაცმელი",
+      },
+      {
+        id: "7_2",
+        el: "Ανδρικά Ρούχα & Παπούτσια",
+        ge: "მამაკაცის ტანსაცმელი და ფეხსაცმელი",
+      },
+      {
+        id: "7_3",
+        el: "Τσάντες, Πορτοφόλια & Αξεσουάρ",
+        ge: "ჩანθები, საფულეები და აქსესუარები",
+      },
+      { id: "7_4", el: "Ρολόγια & Γυαλιά", ge: "საათები და სათვალეები" },
+      {
+        id: "7_5",
+        el: "Παιδικά Ρούχα & Παπούτσια",
+        ge: "საბავშვო ტანსაცმელი და ფეხსაცმელი",
+      },
+    ],
+  },
+  {
+    id: "home-furniture",
+    nameEl: "Σπίτι, Έπιπλα & Διακόσμηση",
+    nameGe: "სახლი, ავეჯი და დეკორი",
+    icon: <Armchair className="w-5 h-5" />,
+    subs: [
+      {
+        id: "8_1",
+        el: "Έπιπλα Εσωτερικού Χώρου",
+        ge: "შიდა ავეჯი (მისაღები, საძინებელი)",
+      },
+      {
+        id: "8_2",
+        el: "Λευκά Είδη & Χαλιά",
+        ge: "სახლის ტექსტილი და ხალიჩები",
+      },
+      {
+        id: "8_3",
+        el: "Είδη Κουζίνας & Πιάτα",
+        ge: "სამზარეულოს ჭურჭელი და ნივთები",
+      },
+      {
+        id: "8_4",
+        el: "Φωτισμός & Διακόσμηση",
+        ge: "განათება და დეკორატიული ნივთები",
+      },
+      {
+        id: "8_5",
+        el: "Κήπος, Βεράντα & Μπάρμπεκιου",
+        ge: "ეზო, ბაღი და გრილი",
+      },
+    ],
+  },
+  {
+    id: "beauty",
+    nameEl: "Ομορφιά & Υγεία",
+    nameGe: "სილამაზე და ჯანმრთელობა",
+    icon: <HeartPulse className="w-5 h-5" />,
+    subs: [
+      {
+        id: "9_1",
+        el: "Περιποίηση Σώματος & Υγιεινή",
+        ge: "თავის მოვლა და ჰიგიენა",
+      },
+      {
+        id: "9_2",
+        el: "Περιποίηση Μαλλιών",
+        ge: "თმის მოვლა და საλონის პროდუქტები",
+      },
+      {
+        id: "9_3",
+        el: "Καλλυντικά & Μακιγιάζ",
+        ge: "დეკორატიული კოსმეტიკა და მაკიაჟი",
+      },
+      { id: "9_4", el: "Αρώματα", ge: "პარფიუმერია და სუნამოები" },
+      {
+        id: "9_5",
+        el: "Βιταμίνες & Προϊόντα Υγείας",
+        ge: "ვიტამინები და ჯანმრთელობის პროდუქტები",
+      },
+    ],
+  },
+  {
+    id: "vehicles",
+    nameEl: "Αυτοκίνητα & Μοτοσυκλέτες",
+    nameGe: "ავტო-მოტო და ტრანსპორტი",
+    icon: <Car className="w-5 h-5" />,
+    subs: [
+      {
+        id: "10_1",
+        el: "Πωλήσεις Αυτοκινήτων",
+        ge: "ავტომობილების ყიდვა / გაყიდვა",
+      },
+      {
+        id: "10_2",
+        el: "Μοτοσυκλέτες & Σκούτερ",
+        ge: "მოტოციკლეტები და სკუტერები",
+      },
+      {
+        id: "10_3",
+        el: "Ανταλλακτικά & Αξεσουάρ",
+        ge: "ავტო ნაწილები და აქსესუარები",
+      },
+      {
+        id: "10_4",
+        el: "Συνεργεία & Service",
+        ge: "ავტოტექმომსახურება და სერვისი",
+      },
+      { id: "10_5", el: "Συνταξιδιώτες", ge: "მგზავრობის გაზიარება" },
+    ],
+  },
+  {
+    id: "kids",
+    nameEl: "Παιδικά Είδη & Παιχνίδια",
+    nameGe: "საბავშვო პროდუქტები და სათამაშოები",
+    icon: <Baby className="w-5 h-5" />,
+    subs: [
+      { id: "11_1", el: "Παιχνίδια", ge: "სათამაშოები და თამაშები" },
+      {
+        id: "11_2",
+        el: "Φροντίδα Μωρού & Πάνες",
+        ge: "ბავშვის მოვლა და საფენები",
+      },
+      {
+        id: "11_3",
+        el: "Βρεφική Διατροφή",
+        ge: "ბავშვის კვება და აქსესუარები",
+      },
+      {
+        id: "11_4",
+        el: "Καρότσια & Καθίσματα Αυτοκινήτου",
+        ge: "ეტლები და მანქანის სავარძლები",
+      },
+    ],
+  },
+  {
+    id: "hobbies",
+    nameEl: "Αθλητισμός, Κάμπινγκ & Χόμπι",
+    nameGe: "სპორტი, კემპინგი და ნადირობა/თევზაობა",
+    icon: <Dumbbell className="w-5 h-5" />,
+    subs: [
+      {
+        id: "12_1",
+        el: "Όργανα Γυμναστικής & Αθλητισμός",
+        ge: "სპორტული ინვენტარი და ფიტნესი",
+      },
+      {
+        id: "12_2",
+        el: "Εξοπλισμός Κάμπινγκ & Εξοχή",
+        ge: "ტურიზმი, კემპინგი და ბუნება",
+      },
+      {
+        id: "12_3",
+        el: "Σκάφη & Θαλάσσια Σπορ",
+        ge: "ნავები და საზღვაო ინვენტარი",
+      },
+      {
+        id: "12_4",
+        el: "Είδη Ψαρέματος & Κυνηγιού",
+        ge: "სათევზაო და სანადირო ნივთები",
+      },
+    ],
+  },
+  {
+    id: "books",
+    nameEl: "Βιβλία, Σχολικά & Τέχνη",
+    nameGe: "წიგნები, საკანცელარიო და ხელოვნება",
+    icon: <BookOpen className="w-5 h-5" />,
+    subs: [
+      { id: "13_1", el: "Βιβλία", ge: "ლიტერატურა და წიგნები" },
+      {
+        id: "13_2",
+        el: "Σχολικά & Είδη Γραφείου",
+        ge: "საკანცელარიო და საოფისე ნივთები",
+      },
+      {
+        id: "13_3",
+        el: "Είδη Ζωγραφικής & Χειροτεχνία",
+        ge: "ხელოვნება, ხელსაქმე და ჰობი",
+      },
+    ],
+  },
+  {
+    id: "community",
+    nameEl: "Κοινότητα, Εκδηλώσεις & Χαρίζονται",
+    nameGe: "საზოგადოება, ივენთები და უფასო ნივთები",
+    icon: <Users className="w-5 h-5" />,
+    subs: [
+      {
+        id: "14_1",
+        el: "Χαρίζονται (Χωρίς Κόστος)",
+        ge: "უფასოდ გაცემა / ჩუქება",
+      },
+      {
+        id: "14_2",
+        el: "Ερωτήσεις & Απαντήσεις / Συζητήσεις",
+        ge: "კითხვა-პასუხი / განხილვები",
+      },
+      {
+        id: "14_3",
+        el: "Συναυλίες & Εισιτήρια",
+        ge: "კონცერτები, ფεσტივალები და ბილეთები",
+      },
+      {
+        id: "14_4",
+        el: "Συναντήσεις & Εκδηλώσεις",
+        ge: "ადგილობრივი შეხვედρები და ივენთები",
+      },
+    ],
+  },
+];
 
 export default function Home() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [, setLocation] = useLocation();
   const { data: vipListings } = useGetVipListings();
   const { data: recentListings } = useGetRecentListings({ limit: 8 });
-  const { data: categories } = useGetCategories();
-  const { data: stats } = useGetPlatformStats();
 
   const [heroQ, setHeroQ] = useState("");
   const [heroCity, setHeroCity] = useState("");
+  const [activeMobileCat, setActiveMobileCat] = useState<string | null>(null);
 
   function handleHeroSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -117,12 +498,9 @@ export default function Home() {
     setLocation(`/search?${sp.toString()}`);
   }
 
-  // ვფილტრავთ არასასურველ კატეგორიებს (მაგ. ცხოველები, ავეჯი და ა.შ.)
-  const filteredCategories =
-    categories?.filter((cat) => {
-      const name = cat.nameGe?.toLowerCase() || "";
-      return !name.includes("ცხოველები") && !name.includes("ავეჯი");
-    }) || [];
+  // აქ სწორდება 'ka' ენის კოდის აღქმა
+  const isGeorgian =
+    (language as string) === "ka" || (language as string) === "ge";
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -146,7 +524,7 @@ export default function Home() {
             <Crown className="w-4 h-4" />
             {t(
               "Κορυφαία Πλατφόρμα σε Ελλάδα",
-              "წამყვანი პლატფორმა საბერძნეთში",
+              "წამყვანი პλატფორმა საბერძნეთში",
             )}
           </motion.div>
 
@@ -156,7 +534,7 @@ export default function Home() {
             transition={{ delay: 0.1 }}
             className="text-2xl md:text-6xl font-bold tracking-tight mb-6 max-w-4xl"
           >
-            {t(",Αγοράστε, Πουλήστε & Συνδεθείτε", " იურთერთეთ ერთ სივრცეში.")}{" "}
+            {t("Αγοράστε, Πουλήστε & Συνδεθείτε", "იურთიერთეთ ერთ სივრცეში.")}{" "}
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-200">
               {t("Στην Ελλάδα", "საბერძნეთის ქართველობა")}
@@ -199,14 +577,6 @@ export default function Home() {
                 <option value="volos">{t("Βόλος", "ვოლოსი")}</option>
                 <option value="ioannina">{t("Ιωάννινα", "იოანინა")}</option>
                 <option value="crete">{t("Κρήτη", "კრეტა")}</option>
-                <option value="santorini">{t("Σαντορίνη", "σαντορίνι")}</option>
-                <option value="mykonos">{t("Μύκονος", "მიკონოსი")}</option>
-                <option value="corfu">{t("Κέρκυρα", "კორფუ")}</option>
-                <option value="rhodes">{t("Ρόδος", "როδოსი")}</option>
-                <option value="zakynthos">{t("Ζάκυνθος", "ზაკინთΟΣი")}</option>
-                <option value="kefalonia">{t("Κεφαλονιά", "კეფალონია")}</option>
-                <option value="thassos">{t("Θάσος", "თასოსი")}</option>
-                <option value="georgia">{t("Γεωργία", "საქართველო")}</option>
               </select>
             </div>
             <Button
@@ -221,7 +591,7 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="flex flex-wrap justify-center gap-4 mt-1"
+            className="flex flex-wrap justify-center gap-4 mt-4"
           >
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <ShieldCheck className="w-4 h-4 text-primary" />{" "}
@@ -309,7 +679,6 @@ export default function Home() {
               WebkitOverflowScrolling: "touch",
             }}
           >
-            {/* Card 1 – Personal Shopper */}
             <div
               className="promo-card flex-shrink-0 bg-card border border-primary/30 rounded-2xl p-5 relative overflow-hidden shadow-[0_0_24px_rgba(212,168,67,0.08)]"
               style={{ scrollSnapAlign: "start", width: "min(85vw, 440px)" }}
@@ -321,7 +690,7 @@ export default function Home() {
                   {t("Νέα Υπηρεσία", "ახალი სერვისი")}
                 </div>
                 <h2 className="text-lg font-bold mb-1 leading-tight">
-                  {t("Personal Shopper", "პირადი მყიდველი")}
+                  {t("Προσωπικός Αγοραστής", "პირადი მყიდველი")}
                 </h2>
                 <p className="text-muted-foreground text-xs mb-3 leading-relaxed">
                   {t(
@@ -329,8 +698,6 @@ export default function Home() {
                     "შეუკვეთეთ ბრენდული ნივთები საბერძნეთიდან. ჩვენ ვყიდულობთ და გიგზავნით.",
                   )}
                 </p>
-
-                {/* Brand logos marquee */}
                 <div className="relative overflow-hidden h-6 mb-3 rounded-md">
                   <div className="marquee-track flex items-center gap-6 absolute whitespace-nowrap">
                     {BRAND_LOGOS.map((b, i) => (
@@ -344,7 +711,6 @@ export default function Home() {
                     ))}
                   </div>
                 </div>
-
                 <Link href="/shopper">
                   <Button
                     size="sm"
@@ -356,7 +722,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Card 2 – Community */}
             <div
               className="promo-card flex-shrink-0 bg-card border border-border rounded-2xl p-5 relative overflow-hidden"
               style={{ scrollSnapAlign: "start", width: "min(85vw, 440px)" }}
@@ -364,11 +729,11 @@ export default function Home() {
               <div className="absolute bottom-0 left-0 w-32 h-32 bg-secondary/40 rounded-full blur-2xl pointer-events-none" />
               <div className="relative z-10">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary text-foreground mb-3 text-xs font-medium border border-border">
-                  <Grid className="w-3.5 h-3.5 text-primary" />
+                  <Briefcase className="w-3.5 h-3.5 text-primary" />
                   {t("Κοινότητα", "საზოგადოება")}
                 </div>
                 <h2 className="text-lg font-bold mb-1 leading-tight">
-                  {t("Συνδεθείτε με την κοινότητα", "ყველაფერი ერთ სივრცεში")}
+                  {t("Συνδεθείτε με την κοινότητα", "ყველაფერი ერთ სივრცეში")}
                 </h2>
                 <p className="text-muted-foreground text-xs mb-3 leading-relaxed">
                   {t(
@@ -401,30 +766,113 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── მობილურზე სქროლვადი კატეგორიები (UPDATED) ── */}
+        {/* Categories Section */}
         <section>
-          <h2 className="text-xl font-bold mb-4">
+          <h2 className="text-xl font-bold mb-6">
             {t("Κατηγορίες", "კატეგორიები")}
           </h2>
 
-          {/* მობილურზე გვერდზე სქროლვადი, დესკტოპზე ჩვეულებრივი გრიდი */}
-          <div className="flex md:grid md:grid-cols-4 lg:grid-cols-6 gap-4 overflow-x-auto md:overflow-x-visible pb-3 md:pb-0 scrollbar-none snap-x snap-mandatory">
-            {filteredCategories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/listings?category=${cat.id}`}
-                className="snap-start min-w-[105px] md:min-w-0 flex-shrink-0"
-              >
-                <div className="flex flex-col items-center justify-center p-4 md:p-6 bg-card rounded-2xl border border-border hover:border-primary transition-all active:scale-95 group">
-                  <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center group-hover:bg-primary/20 group-hover:text-primary transition-colors mb-2.5">
-                    {getCategoryIcon(cat.nameGe)}
-                  </div>
-                  <span className="text-xs font-semibold text-center line-clamp-1 px-1 text-foreground/90">
-                    {t(cat.name, cat.nameGe)}
-                  </span>
+          {/* მობილური ვერსია (ვერტიკალური აკორდეონი) */}
+          <div className="md:hidden space-y-2">
+            {CATEGORIES_DATA.map((cat) => {
+              const isOpen = activeMobileCat === cat.id;
+              const title = isGeorgian ? cat.nameGe : cat.nameEl;
+
+              return (
+                <div
+                  key={cat.id}
+                  className="border border-border bg-card rounded-xl overflow-hidden transition-all duration-200"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setActiveMobileCat(isOpen ? null : cat.id)}
+                    className="w-full flex items-center justify-between p-4 text-left active:bg-secondary/40"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-primary">
+                        {cat.icon}
+                      </div>
+                      <span className="text-sm font-semibold text-foreground/95">
+                        {title}
+                      </span>
+                    </div>
+                    {isOpen ? (
+                      <ChevronUp className="w-4 h-4 text-muted-foreground" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                    )}
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="bg-secondary/20 border-t border-border/50"
+                      >
+                        <div className="p-2 space-y-1">
+                          {cat.subs.map((sub) => (
+                            <Link
+                              key={sub.id}
+                              href={`/listings?category=${cat.id}&subcategory=${sub.id}`}
+                            >
+                              <span className="w-full p-3 text-xs font-medium text-muted-foreground rounded-lg active:bg-primary/10 active:text-primary transition-colors block cursor-pointer">
+                                {isGeorgian ? sub.ge : sub.el}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
-              </Link>
-            ))}
+              );
+            })}
+          </div>
+
+          {/* დესკტოპ ვერსია (გრიდი) */}
+          <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {CATEGORIES_DATA.map((cat) => {
+              const mainTitle = isGeorgian ? cat.nameGe : cat.nameEl;
+              return (
+                <Card
+                  key={cat.id}
+                  className="bg-card border border-border rounded-2xl p-5 shadow-sm hover:border-primary/50 transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                        {cat.icon}
+                      </div>
+                      <h3 className="font-bold text-sm tracking-tight text-foreground/90">
+                        {mainTitle}
+                      </h3>
+                    </div>
+                    <div className="space-y-2">
+                      {cat.subs.slice(0, 5).map((sub) => (
+                        <Link
+                          key={sub.id}
+                          href={`/listings?category=${cat.id}&subcategory=${sub.id}`}
+                        >
+                          <span className="text-xs text-muted-foreground hover:text-primary cursor-pointer block transition-colors truncate">
+                            • {isGeorgian ? sub.ge : sub.el}
+                          </span>
+                        </Link>
+                      ))}
+                      {cat.subs.length > 5 && (
+                        <Link href={`/listings?category=${cat.id}`}>
+                          <span className="text-[11px] text-primary/80 hover:underline font-medium block mt-2 cursor-pointer">
+                            {t("Προβολή όλων...", "ყველას ნახვა...")}
+                          </span>
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
         </section>
 
@@ -446,7 +894,7 @@ export default function Home() {
             {recentListings?.map((listing) => (
               <Link key={listing.id} href={`/listings/${listing.id}`}>
                 <Card
-                  className={`bg-card overflow-hidden group cursor-pointer transition-all active:scale-98 md:hover:-translate-y-1 md:hover:shadow-lg ${listing.listingType === "top" ? "top-border" : "border-border"}`}
+                  className={`bg-card overflow-hidden group cursor-pointer transition-all active:scale-98 md:hover:-translate-y-1 md:hover:shadow-lg border-border`}
                 >
                   <div className="relative aspect-[4/3] bg-secondary">
                     {listing.imageUrl ? (
@@ -458,11 +906,6 @@ export default function Home() {
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">
                         {t("Χωρίς εικόνα", "სურათის გარეშე")}
-                      </div>
-                    )}
-                    {listing.listingType === "top" && (
-                      <div className="absolute top-1.5 left-1.5 bg-secondary text-foreground border border-primary text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
-                        TOP
                       </div>
                     )}
                   </div>
