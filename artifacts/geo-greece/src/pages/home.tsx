@@ -19,6 +19,14 @@ import {
   Clock,
   ShoppingBag,
   PlusCircle,
+  Briefcase,
+  Home as HomeIcon,
+  Wrench,
+  Truck,
+  Car,
+  Tv,
+  Shirt,
+  Utensils,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -64,6 +72,32 @@ const BRAND_LOGOS = [
   { name: "KOTSOVOLOS" },
 ];
 
+// ფუნქცია შესაბამისი იკონკის დასასმელად სახელიდან გამომდინარე
+function getCategoryIcon(nameGe: string) {
+  const name = nameGe?.toLowerCase() || "";
+  if (name.includes("სამუშაო") || name.includes("ვაკანსია"))
+    return <Briefcase className="w-5 h-5" />;
+  if (
+    name.includes("უძრავი") ||
+    name.includes("ბინა") ||
+    name.includes("სახლი")
+  )
+    return <HomeIcon className="w-5 h-5" />;
+  if (name.includes("სერვის") || name.includes("მომსახურება"))
+    return <Wrench className="w-5 h-5" />;
+  if (name.includes("გადაზიდვა") || name.includes("ამანათ"))
+    return <Truck className="w-5 h-5" />;
+  if (name.includes("ავტო") || name.includes("მანქანა"))
+    return <Car className="w-5 h-5" />;
+  if (name.includes("ტექნიკა") || name.includes("ელექტრო"))
+    return <Tv className="w-5 h-5" />;
+  if (name.includes("ტანსაცმელი") || name.includes("ნივთები"))
+    return <Shirt className="w-5 h-5" />;
+  if (name.includes("საკვები") || name.includes("პროდუქტი"))
+    return <Utensils className="w-5 h-5" />;
+  return <Grid className="w-5 h-5" />;
+}
+
 export default function Home() {
   const { t } = useLanguage();
   const [, setLocation] = useLocation();
@@ -82,6 +116,13 @@ export default function Home() {
     if (heroCity) sp.set("city", heroCity);
     setLocation(`/search?${sp.toString()}`);
   }
+
+  // ვფილტრავთ არასასურველ კატეგორიებს (მაგ. ცხოველები, ავეჯი და ა.შ.)
+  const filteredCategories =
+    categories?.filter((cat) => {
+      const name = cat.nameGe?.toLowerCase() || "";
+      return !name.includes("ცხოველები") && !name.includes("ავეჯი");
+    }) || [];
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -150,35 +191,21 @@ export default function Home() {
                   {t("Όλη η Ελλάδα", "მთელი საბერძნეთი")}
                 </option>
                 <option value="athens">{t("Αθήνα", "ათენი")}</option>
-
                 <option value="thessaloniki">
                   {t("Θεσσαλονίκη", "სალონიკი")}
                 </option>
-
                 <option value="patras">{t("Πάτρα", "პატრა")}</option>
-
                 <option value="larissa">{t("Λάρισα", "ლარისა")}</option>
-
                 <option value="volos">{t("Βόλος", "ვოლოსი")}</option>
-
                 <option value="ioannina">{t("Ιωάννινα", "იოანინა")}</option>
-
                 <option value="crete">{t("Κρήτη", "კრეტა")}</option>
-
-                <option value="santorini">{t("Σαντορίνη", "სანტორინი")}</option>
-
+                <option value="santorini">{t("Σαντορίνη", "σαντορίνι")}</option>
                 <option value="mykonos">{t("Μύκονος", "მიკონოსი")}</option>
-
                 <option value="corfu">{t("Κέρκυρα", "კორფუ")}</option>
-
-                <option value="rhodes">{t("Ρόδος", "როდოსი")}</option>
-
-                <option value="zakynthos">{t("Ζάκυνθος", "ზაკინთოსი")}</option>
-
+                <option value="rhodes">{t("Ρόδος", "როδოსი")}</option>
+                <option value="zakynthos">{t("Ζάκυνθος", "ზაკინთΟΣი")}</option>
                 <option value="kefalonia">{t("Κεφαλονιά", "კეფალონია")}</option>
-
                 <option value="thassos">{t("Θάσος", "თასოსი")}</option>
-
                 <option value="georgia">{t("Γεωργία", "საქართველო")}</option>
               </select>
             </div>
@@ -213,23 +240,23 @@ export default function Home() {
       </section>
 
       {/* Main Content */}
-      <main className="flex-1 container mx-auto px-4 py-12 space-y-16">
+      <main className="flex-1 container mx-auto px-4 py-8 space-y-12">
         {/* VIP Listings */}
         <section>
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold flex items-center gap-2">
-              <Crown className="text-primary w-6 h-6" />
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+              <Crown className="text-primary w-5 h-5" />
               {t("VIP Αγγελίες", "VIP განცხადებები")}
             </h2>
             <Link
               href="/listings?type=vip"
-              className="text-primary hover:underline text-sm font-medium"
+              className="text-primary hover:underline text-xs md:text-sm font-medium"
             >
               {t("Προβολή όλων", "ყველას ნახვა")}
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {vipListings?.slice(0, 4).map((listing, i) => (
               <motion.div
                 key={listing.id}
@@ -247,22 +274,22 @@ export default function Home() {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">
                           {t("Χωρίς εικόνα", "სურათის გარეშე")}
                         </div>
                       )}
-                      <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded">
+                      <div className="absolute top-1.5 left-1.5 bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded">
                         VIP
                       </div>
-                      <div className="absolute bottom-2 right-2 bg-background/90 backdrop-blur px-2 py-1 rounded text-sm font-bold">
+                      <div className="absolute bottom-1.5 right-1.5 bg-background/90 backdrop-blur px-1.5 py-0.5 rounded text-xs font-bold">
                         €{listing.price}
                       </div>
                     </div>
-                    <CardContent className="p-4">
-                      <h3 className="font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+                    <CardContent className="p-3">
+                      <h3 className="font-semibold text-sm line-clamp-1 group-hover:text-primary transition-colors">
                         {t(listing.title, listing.titleGe || listing.title)}
                       </h3>
-                      <div className="flex items-center text-muted-foreground text-xs mt-2 gap-1">
+                      <div className="flex items-center text-muted-foreground text-[11px] mt-1 gap-1">
                         <MapPin className="w-3 h-3" /> {listing.city}
                       </div>
                     </CardContent>
@@ -273,7 +300,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Promo Carousel ── placed just above categories */}
+        {/* Promo Carousel */}
         <section>
           <div
             className="promo-carousel flex gap-4 overflow-x-auto pb-2"
@@ -284,8 +311,8 @@ export default function Home() {
           >
             {/* Card 1 – Personal Shopper */}
             <div
-              className="promo-card flex-shrink-0 bg-card border border-primary/30 rounded-2xl p-6 relative overflow-hidden shadow-[0_0_24px_rgba(212,168,67,0.08)]"
-              style={{ scrollSnapAlign: "start", width: "min(85vw, 480px)" }}
+              className="promo-card flex-shrink-0 bg-card border border-primary/30 rounded-2xl p-5 relative overflow-hidden shadow-[0_0_24px_rgba(212,168,67,0.08)]"
+              style={{ scrollSnapAlign: "start", width: "min(85vw, 440px)" }}
             >
               <div className="absolute top-0 right-0 w-40 h-40 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
               <div className="relative z-10">
@@ -293,10 +320,10 @@ export default function Home() {
                   <ShoppingBag className="w-3.5 h-3.5" />
                   {t("Νέα Υπηρεσία", "ახალი სერვისი")}
                 </div>
-                <h2 className="text-xl font-bold mb-2 leading-tight">
+                <h2 className="text-lg font-bold mb-1 leading-tight">
                   {t("Personal Shopper", "პირადი მყიდველი")}
                 </h2>
-                <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
+                <p className="text-muted-foreground text-xs mb-3 leading-relaxed">
                   {t(
                     "Αγοράστε από επίσημα καταστήματα στην Ελλάδα. Εμείς ψωνίζουμε για εσάς.",
                     "შეუკვეთეთ ბრენდული ნივთები საბერძნეთიდან. ჩვენ ვყიდულობთ და გიგზავნით.",
@@ -304,13 +331,13 @@ export default function Home() {
                 </p>
 
                 {/* Brand logos marquee */}
-                <div className="relative overflow-hidden h-7 mb-4 rounded-md">
-                  <div className="marquee-track flex items-center gap-8 absolute whitespace-nowrap">
+                <div className="relative overflow-hidden h-6 mb-3 rounded-md">
+                  <div className="marquee-track flex items-center gap-6 absolute whitespace-nowrap">
                     {BRAND_LOGOS.map((b, i) => (
                       <span
                         key={i}
-                        className="text-[11px] font-black select-none text-foreground/40"
-                        style={{ letterSpacing: "0.18em" }}
+                        className="text-[10px] font-black select-none text-foreground/40"
+                        style={{ letterSpacing: "0.15em" }}
                       >
                         {b.name}
                       </span>
@@ -321,7 +348,7 @@ export default function Home() {
                 <Link href="/shopper">
                   <Button
                     size="sm"
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm px-5 h-9 shadow-[0_0_14px_rgba(212,168,67,0.35)]"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs px-4 h-8 shadow-[0_0_14px_rgba(212,168,67,0.35)]"
                   >
                     {t("Ξεκινήστε τώρα", "დაიწყეთ ახლა")}
                   </Button>
@@ -331,8 +358,8 @@ export default function Home() {
 
             {/* Card 2 – Community */}
             <div
-              className="promo-card flex-shrink-0 bg-card border border-border rounded-2xl p-6 relative overflow-hidden"
-              style={{ scrollSnapAlign: "start", width: "min(85vw, 480px)" }}
+              className="promo-card flex-shrink-0 bg-card border border-border rounded-2xl p-5 relative overflow-hidden"
+              style={{ scrollSnapAlign: "start", width: "min(85vw, 440px)" }}
             >
               <div className="absolute bottom-0 left-0 w-32 h-32 bg-secondary/40 rounded-full blur-2xl pointer-events-none" />
               <div className="relative z-10">
@@ -340,10 +367,10 @@ export default function Home() {
                   <Grid className="w-3.5 h-3.5 text-primary" />
                   {t("Κοινότητα", "საზოგადოება")}
                 </div>
-                <h2 className="text-xl font-bold mb-2 leading-tight">
-                  {t("Συνδεθείτε με την κοινότητα", "ყველაფერი ერთ სივრცეში")}
+                <h2 className="text-lg font-bold mb-1 leading-tight">
+                  {t("Συνδεθείτε με την κοινότητα", "ყველაფერი ერთ სივრცεში")}
                 </h2>
-                <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
+                <p className="text-muted-foreground text-xs mb-3 leading-relaxed">
                   {t(
                     "Η μεγαλύτερη πλατφόρμα για Έλληνες και Γεωργιανούς. Βρείτε δουλειά, σπίτι, υπηρεσίες.",
                     "უდიდესი პლატფორმა ქართველებისთვის. იპოვეთ სამუშაო, სახლი, სერვისები ერთ სივრცეში.",
@@ -353,7 +380,7 @@ export default function Home() {
                   <Link href="/post">
                     <Button
                       size="sm"
-                      className="bg-primary text-primary-foreground text-sm px-4 h-9"
+                      className="bg-primary text-primary-foreground text-xs px-3 h-8"
                     >
                       <PlusCircle className="w-3.5 h-3.5 mr-1" />
                       {t("Προσθήκη", "განცხადება")}
@@ -363,7 +390,7 @@ export default function Home() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-sm px-4 h-9"
+                      className="text-xs px-3 h-8"
                     >
                       {t("Αναζήτηση", "ძებნა")}
                     </Button>
@@ -374,19 +401,25 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Categories Grid */}
+        {/* ── მობილურზე სქროლვადი კატეგორიები (UPDATED) ── */}
         <section>
-          <h2 className="text-2xl font-bold mb-8">
+          <h2 className="text-xl font-bold mb-4">
             {t("Κατηγορίες", "კატეგორიები")}
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {categories?.slice(0, 12).map((cat) => (
-              <Link key={cat.id} href={`/listings?category=${cat.id}`}>
-                <div className="flex flex-col items-center justify-center p-6 bg-card rounded-xl border border-border hover:border-primary transition-colors group">
-                  <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center group-hover:bg-primary/20 group-hover:text-primary transition-colors mb-3">
-                    <Grid className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors" />
+
+          {/* მობილურზე გვერდზე სქროლვადი, დესკტოპზე ჩვეულებრივი გრიდი */}
+          <div className="flex md:grid md:grid-cols-4 lg:grid-cols-6 gap-4 overflow-x-auto md:overflow-x-visible pb-3 md:pb-0 scrollbar-none snap-x snap-mandatory">
+            {filteredCategories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/listings?category=${cat.id}`}
+                className="snap-start min-w-[105px] md:min-w-0 flex-shrink-0"
+              >
+                <div className="flex flex-col items-center justify-center p-4 md:p-6 bg-card rounded-2xl border border-border hover:border-primary transition-all active:scale-95 group">
+                  <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center group-hover:bg-primary/20 group-hover:text-primary transition-colors mb-2.5">
+                    {getCategoryIcon(cat.nameGe)}
                   </div>
-                  <span className="text-sm font-medium text-center">
+                  <span className="text-xs font-semibold text-center line-clamp-1 px-1 text-foreground/90">
                     {t(cat.name, cat.nameGe)}
                   </span>
                 </div>
@@ -397,23 +430,23 @@ export default function Home() {
 
         {/* Recent Listings */}
         <section>
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl md:text-2xl font-bold">
               {t("Πρόσφατες Αγγελίες", "ბოლო განცხადებები")}
             </h2>
             <Link
               href="/listings"
-              className="text-primary hover:underline text-sm font-medium"
+              className="text-primary hover:underline text-xs md:text-sm font-medium"
             >
               {t("Προβολή όλων", "ყველას ნახვა")}
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
             {recentListings?.map((listing) => (
               <Link key={listing.id} href={`/listings/${listing.id}`}>
                 <Card
-                  className={`bg-card overflow-hidden group cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg ${listing.listingType === "top" ? "top-border" : "border-border"}`}
+                  className={`bg-card overflow-hidden group cursor-pointer transition-all active:scale-98 md:hover:-translate-y-1 md:hover:shadow-lg ${listing.listingType === "top" ? "top-border" : "border-border"}`}
                 >
                   <div className="relative aspect-[4/3] bg-secondary">
                     {listing.imageUrl ? (
@@ -423,24 +456,24 @@ export default function Home() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">
                         {t("Χωρίς εικόνα", "სურათის გარეშე")}
                       </div>
                     )}
                     {listing.listingType === "top" && (
-                      <div className="absolute top-2 left-2 bg-secondary text-foreground border border-primary text-xs font-bold px-2 py-1 rounded shadow-sm">
+                      <div className="absolute top-1.5 left-1.5 bg-secondary text-foreground border border-primary text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
                         TOP
                       </div>
                     )}
                   </div>
-                  <CardContent className="p-4">
-                    <div className="font-bold text-lg text-primary mb-1">
+                  <CardContent className="p-3">
+                    <div className="font-bold text-base text-primary mb-0.5">
                       €{listing.price}
                     </div>
-                    <h3 className="font-medium line-clamp-2 text-sm text-foreground/90 leading-tight">
+                    <h3 className="font-medium line-clamp-2 text-xs md:text-sm text-foreground/90 leading-tight min-h-[32px]">
                       {t(listing.title, listing.titleGe || listing.title)}
                     </h3>
-                    <div className="flex items-center text-muted-foreground text-xs mt-3 gap-1">
+                    <div className="flex items-center text-muted-foreground text-[10px] mt-2 gap-1">
                       <MapPin className="w-3 h-3" /> {listing.city}
                     </div>
                   </CardContent>
