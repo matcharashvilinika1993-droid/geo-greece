@@ -257,6 +257,7 @@ router.get("/listings/:id", async (req, res): Promise<void> => {
       sellerName: usersTable.name,
       sellerAvatar: usersTable.avatar,
       sellerVerified: usersTable.isVerified,
+      sellerPhone: usersTable.phone,
     })
     .from(listingsTable)
     .leftJoin(usersTable, eq(usersTable.id, listingsTable.userId))
@@ -269,7 +270,7 @@ router.get("/listings/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  const { listing, sellerName, sellerAvatar, sellerVerified } = row;
+  const { listing, sellerName, sellerAvatar, sellerVerified, sellerPhone } = row;
 
   await db
     .update(listingsTable)
@@ -284,6 +285,7 @@ router.get("/listings/:id", async (req, res): Promise<void> => {
         userName: sellerName ?? listing.userName,
         userAvatar: sellerAvatar ?? listing.userAvatar,
         userVerified: sellerVerified ?? listing.userVerified,
+        userPhone: sellerPhone ?? null,
       }),
     ),
   );

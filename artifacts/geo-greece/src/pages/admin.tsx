@@ -12,7 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Lock, LayoutDashboard, LogOut, ShieldCheck, Loader2 } from "lucide-react";
+import {
+  Lock,
+  LayoutDashboard,
+  LogOut,
+  ShieldCheck,
+  Loader2,
+} from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
 import { UsersTab } from "@/components/admin/users-tab";
 import { ListingsTab } from "@/components/admin/listings-tab";
@@ -27,7 +33,11 @@ import { OverviewCharts } from "@/components/admin/overview-charts";
 export default function Admin() {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
-  const { data: session, isLoading, isError } = useAdminMe({
+  const {
+    data: session,
+    isLoading,
+    isError,
+  } = useAdminMe({
     query: {
       queryKey: getAdminMeQueryKey(),
       retry: false,
@@ -61,11 +71,13 @@ export default function Admin() {
     <div className="flex flex-1 min-h-[calc(100vh-4rem)]">
       <aside className="w-64 border-r border-primary/10 bg-card/50 p-4 space-y-2 hidden md:flex md:flex-col">
         <div className="font-bold text-xl mb-6 text-primary flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5" /> {t("Πίνακας Διαχείρισης", "ადმინ პანელი")}
+          <ShieldCheck className="w-5 h-5" />{" "}
+          {t("Πίνακας Διαχείρισης", "ადმინ პანელი")}
         </div>
         <div className="space-y-1 flex-1">
           <div className="p-2 bg-secondary text-primary rounded-lg font-medium flex items-center gap-2">
-            <LayoutDashboard className="w-4 h-4" /> {t("Επισκόπηση", "მიმოხილვა")}
+            <LayoutDashboard className="w-4 h-4" />{" "}
+            {t("Επισκόπηση", "მიმოხილვა")}
           </div>
         </div>
         <div className="border-t border-primary/10 pt-4 space-y-3">
@@ -80,7 +92,9 @@ export default function Admin() {
             disabled={logoutMutation.isPending}
           >
             <LogOut className="w-4 h-4" />
-            {logoutMutation.isPending ? t("Αποσύνδεση…", "გასვლა…") : t("Αποσύνδεση", "გასვლა")}
+            {logoutMutation.isPending
+              ? t("Αποσύνδεση…", "გასვლა…")
+              : t("Αποσύνδεση", "გასვლა")}
           </Button>
         </div>
       </aside>
@@ -120,9 +134,17 @@ function AdminLoginPage() {
       },
       onError: (err: unknown) => {
         const message =
-          err && typeof err === "object" && "data" in err && err.data && typeof err.data === "object" && "error" in err.data
+          err &&
+          typeof err === "object" &&
+          "data" in err &&
+          err.data &&
+          typeof err.data === "object" &&
+          "error" in err.data
             ? String((err.data as { error: unknown }).error)
-            : t("Η σύνδεση απέτυχε. Δοκιμάστε ξανά.", "შესვლა ვერ მოხერხდა. სცადეთ თავიდან.");
+            : t(
+                "Η σύνδεση απέτυχε. Δοκιμάστε ξανά.",
+                "შესვლა ვერ მოხერხდა. სცადეთ თავიდან.",
+              );
         setError(message);
       },
     },
@@ -132,7 +154,12 @@ function AdminLoginPage() {
     e.preventDefault();
     setError(null);
     if (!phone.trim() || !password) {
-      setError(t("Απαιτούνται τηλέφωνο και κωδικός", "ტელეფონი და პაროლი სავალდებულოა"));
+      setError(
+        t(
+          "Απαιτούνται τηλέφωνο και κωδικός",
+          "ტელეფონი და პაროლი სავალდებულოა",
+        ),
+      );
       return;
     }
     loginMutation.mutate({ data: { phone: phone.trim(), password } });
@@ -149,12 +176,19 @@ function AdminLoginPage() {
             <span className="text-primary">GEO GREECE</span>
             <span className="text-foreground"> Admin</span>
           </CardTitle>
-          <p className="text-sm text-muted-foreground">{t("Συνδεθείτε με τα διαπιστευτήρια διαχειριστή σας", "შედით ადმინისტრატორის მონაცემებით")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t(
+              "Συνδεθείτε με τα διαπιστευτήρια διαχειριστή σας",
+              "შედით ადმინისტრატორის მონაცემებით",
+            )}
+          </p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t("Τηλέφωνο", "ტელეფონი")}</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                {t("Τηλέφωνο", "ტელეფონი")}
+              </label>
               <Input
                 type="tel"
                 placeholder="+995 000 000 001"
@@ -165,7 +199,9 @@ function AdminLoginPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t("Κωδικός", "პაროლი")}</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                {t("Κωδικός", "პაროლი")}
+              </label>
               <Input
                 type="password"
                 placeholder={t("Εισάγετε κωδικό", "შეიყვანეთ პაროლი")}
@@ -189,7 +225,8 @@ function AdminLoginPage() {
             >
               {loginMutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t("Σύνδεση…", "შესვლა…")}
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />{" "}
+                  {t("Σύνδεση…", "შესვლა…")}
                 </>
               ) : (
                 t("Σύνδεση", "შესვლა")
@@ -215,66 +252,110 @@ function AdminContent() {
   return (
     <Tabs defaultValue="overview" className="w-full">
       <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 lg:grid-cols-10 mb-8 bg-secondary/50 p-1">
-        <TabsTrigger value="overview">{t("Επισκόπηση", "მიმოხილვა")}</TabsTrigger>
+        <TabsTrigger value="overview">
+          {t("Επισκόπηση", "მიმოხილვა")}
+        </TabsTrigger>
         <TabsTrigger value="users">{t("Χρήστες", "მომხმარებლები")}</TabsTrigger>
-        <TabsTrigger value="listings">{t("Αγγελίες", "განცხადებები")}</TabsTrigger>
-        <TabsTrigger value="messaging">{t("Μηνύματα", "შეტყობინებები")}</TabsTrigger>
+        <TabsTrigger value="listings">
+          {t("Αγγελίες", "განცხადებები")}
+        </TabsTrigger>
+        <TabsTrigger value="messaging">
+          {t("Μηνύματα", "შეტყობინებები")}
+        </TabsTrigger>
         <TabsTrigger value="reports">{t("Αναφορές", "რეპორტები")}</TabsTrigger>
-        <TabsTrigger value="escrow">{t("Μεσεγγύηση", "ესქроუ")}</TabsTrigger>
-        <TabsTrigger value="shopper">{t("Αγοραστής", "შოპერი")}</TabsTrigger>
-        <TabsTrigger value="content">{t("Περιεχόμενο", "კონტენტი")}</TabsTrigger>
-        <TabsTrigger value="analytics">{t("Στατιστικά", "ანალიტიკა")}</TabsTrigger>
-        <TabsTrigger value="settings">{t("Ρυθμίσεις", "პარამეტრები")}</TabsTrigger>
+        <TabsTrigger value="escrow">
+          {t("Μεσεγγύηση", "საიტზე დაკავებული თანხა")}
+        </TabsTrigger>
+        <TabsTrigger value="shopper">{t("Αγοραστής", "მყიდველი")}</TabsTrigger>
+        <TabsTrigger value="content">
+          {t("Περιεχόμενο", "კონტენტი")}
+        </TabsTrigger>
+        <TabsTrigger value="analytics">
+          {t("Στατιστικά", "ანალიტიკა")}
+        </TabsTrigger>
+        <TabsTrigger value="settings">
+          {t("Ρυθμίσεις", "პარამეტრები")}
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="overview" className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="bg-card border-border">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("Σύνολο Χρηστών", "სულ მომხმარებლები")}</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("Σύνολο Χρηστών", "სულ მომხმარებლები")}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-primary">{stats?.totalUsers ?? 0}</div>
+              <div className="text-3xl font-bold text-primary">
+                {stats?.totalUsers ?? 0}
+              </div>
             </CardContent>
           </Card>
           <Card className="bg-card border-border">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("Σύνολο Αγγελιών", "სულ განცხადებები")}</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("Σύνολο Αγγελιών", "სულ განცხადებები")}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-primary">{stats?.totalListings ?? 0}</div>
+              <div className="text-3xl font-bold text-primary">
+                {stats?.totalListings ?? 0}
+              </div>
             </CardContent>
           </Card>
           <Card className="bg-card border-border">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("Σύνολο Παραγγελιών", "სულ შეკვეთები")}</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("Σύνολο Παραγγελιών", "სულ შეკვეთები")}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-primary">{stats?.totalOrders ?? 0}</div>
+              <div className="text-3xl font-bold text-primary">
+                {stats?.totalOrders ?? 0}
+              </div>
             </CardContent>
           </Card>
           <Card className="bg-card border-primary/30">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-primary">{t("Κρατημένη Μεσεγγύηση (EUR)", "ესქроუში დაკავებული (EUR)")}</CardTitle>
+              <CardTitle className="text-sm font-medium text-primary">
+                {t(
+                  "Κρατημένη Μεσεγγύηση (EUR)",
+                  "რა მოცულობის თანხაა ამ წუთას საიტზე გაყინული (EUR)",
+                )}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-primary">€{stats?.escrowHeld ?? 0}</div>
+              <div className="text-3xl font-bold text-primary">
+                €{stats?.escrowHeld ?? 0}
+              </div>
             </CardContent>
           </Card>
           <Card className="bg-card border-border">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("Εκκρεμή Αιτήματα Αγοραστή", "მოლოდინში შოპერის მოთხ.")}</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t(
+                  "Εκκρεμή Αιτήματα Αγοραστή",
+                  "მოლოდინში მყიდველის მოთხოვნა.",
+                )}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">{stats?.pendingShopperOrders ?? 0}</div>
+              <div className="text-3xl font-bold">
+                {stats?.pendingShopperOrders ?? 0}
+              </div>
             </CardContent>
           </Card>
           <Card className="bg-card border-border">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("Νέοι Χρήστες Σήμερα", "ახალი მომხმარებლები დღეს")}</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {t("Νέοι Χρήστες Σήμερα", "ახალი მომხმარებლები დღეს")}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">{stats?.newUsersToday ?? 0}</div>
+              <div className="text-3xl font-bold">
+                {stats?.newUsersToday ?? 0}
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -298,8 +379,19 @@ function AdminContent() {
       </TabsContent>
       <TabsContent value="shopper">
         <Card>
-          <CardHeader><CardTitle>{t("Παραγγελίες Αγοραστή", "შოპერის შეკვეთები")}</CardTitle></CardHeader>
-          <CardContent><p className="text-muted-foreground">{t("Οι παραγγελίες αγοραστή έρχονται σύντομα.", "შოპერის შეკვეთები მალე დაემატება.")}</p></CardContent>
+          <CardHeader>
+            <CardTitle>
+              {t("Παραγγελίες Αγοραστή", "მყიდველის შეკვეთები")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              {t(
+                "Οι παραγγελίες αγοραστή έρχονται σύντομα.",
+                "მყიდველის შეკვეთები მალე დაემატება.",
+              )}
+            </p>
+          </CardContent>
         </Card>
       </TabsContent>
       <TabsContent value="content">

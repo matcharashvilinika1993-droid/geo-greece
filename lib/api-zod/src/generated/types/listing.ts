@@ -36,6 +36,8 @@ export interface Listing {
   /** @nullable */
   userAvatar?: string | null;
   userVerified?: boolean;
+  /** @nullable */
+  userPhone?: string | null;
   favoritesCount?: number;
   viewsCount?: number;
   isFavorited?: boolean;

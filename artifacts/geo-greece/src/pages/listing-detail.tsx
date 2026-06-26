@@ -39,9 +39,11 @@ export default function ListingDetail() {
   // (not an index) so it stays correct even if the gallery list changes.
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-  // Auth gate + pending intent for the "Send Message" buyer action.
+  // Auth gate + pending intents for guest-restricted actions.
   const [authOpen, setAuthOpen] = useState(false);
   const [pendingMsg, setPendingMsg] = useState(false);
+  const [pendingPhone, setPendingPhone] = useState(false);
+  const [phoneRevealed, setPhoneRevealed] = useState(false);
 
   const { data: listing, isLoading } = useGetListing(id, {
     query: { enabled: !!id, queryKey: ["/api/listings", id] },
@@ -91,6 +93,14 @@ export default function ListingDetail() {
       return;
     }
     startConversation();
+  };
+  const handlePhone = () => {
+    if (!me) {
+      setPendingPhone(true);
+      setAuthOpen(true);
+      return;
+    }
+    setPhoneRevealed(true);
   };
 
   return (
@@ -213,7 +223,7 @@ export default function ListingDetail() {
           <div className="bg-card border border-border rounded-2xl p-5 sm:p-6 lg:sticky lg:top-24">
             {isOwner
               ? <OwnerPanel listingId={id} listingType={listing.listingType ?? "regular"} viewsCount={listing.viewsCount ?? 0} favoritesCount={listing.favoritesCount ?? 0} />
-              : <VisitorPanel listing={listing} onBuy={() => setLocation(`/checkout/${id}`)} onMessage={handleMessage} messaging={createConv.isPending} />}
+              : <VisitorPanel listing={listing} onBuy={() => setLocation(`/checkout/${id}`)} onMessage={handleMessage} messaging={createConv.isPending} onPhone={handlePhone} phoneRevealed={phoneRevealed} />}
           </div>
         </aside>
       </div>
@@ -227,6 +237,10 @@ export default function ListingDetail() {
           if (pendingMsg) {
             setPendingMsg(false);
             startConversation();
+          }
+          if (pendingPhone) {
+            setPendingPhone(false);
+            setPhoneRevealed(true);
           }
         }}
       />
@@ -342,11 +356,13 @@ function Stat({ icon: Icon, label, value }: { icon: React.ElementType; label: st
 }
 
 /* ───────── visitor/buyer sidebar ───────── */
-function VisitorPanel({ listing, onBuy, onMessage, messaging }: {
-  listing: { userName?: string | null; userAvatar?: string | null; userVerified?: boolean };
+function VisitorPanel({ listing, onBuy, onMessage, messaging, onPhone, phoneRevealed }: {
+  listing: { userName?: string | null; userAvatar?: string | null; userVerified?: boolean; userPhone?: string | null };
   onBuy: () => void;
   onMessage: () => void;
   messaging?: boolean;
+  onPhone: () => void;
+  phoneRevealed: boolean;
 }) {
   const { t } = useLanguage();
   return (
@@ -374,10 +390,17 @@ function VisitorPanel({ listing, onBuy, onMessage, messaging }: {
           <ShoppingCart className="w-4 h-4" />
           {t("Αγορά τώρα", "ყიდვა ახლავე")}
         </Button>
-        <Button className="w-full h-11 bg-primary text-primary-foreground hover:bg-primary/90 gap-2" size="lg">
-          <Phone className="w-4 h-4" />
-          {t("Εμφάνιση Τηλεφώνου", "ტელეფონის ჩვენება")}
-        </Button>
+        {phoneRevealed && listing.userPhone ? (
+          <div className="w-full h-11 flex items-center justify-center gap-2 rounded-lg border border-primary/40 bg-primary/10 text-primary font-bold text-sm px-4">
+            <Phone className="w-4 h-4 flex-shrink-0" />
+            <span className="truncate">{listing.userPhone}</span>
+          </div>
+        ) : (
+          <Button onClick={onPhone} className="w-full h-11 bg-primary text-primary-foreground hover:bg-primary/90 gap-2" size="lg">
+            <Phone className="w-4 h-4" />
+            {t("Εμφάνιση Τηλεφώνου", "ტელეფონის ჩვენება")}
+          </Button>
+        )}
         <Button variant="outline" onClick={onMessage} disabled={messaging} className="w-full h-11 gap-2" size="lg">
           {messaging
             ? <Loader2 className="w-4 h-4 animate-spin" />
